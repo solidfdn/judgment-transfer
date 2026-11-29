@@ -1,124 +1,70 @@
 # Judgment Transfer — by SOLIFAN
 
-**Turn a task owner’s judgment into conditions the next person can apply and verify.**
+[日本語](README_ja.md) · [Open Judgment Transfer](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en) · [Explore the recorded expense cases](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en) · [Contractor invoices](#contractor-invoices)
 
-Upload the procedures and documents behind a workflow. Gemini identifies missing decision criteria, cites the relevant passages, and proposes a question for the task owner. Once the owner approves the clarification, Judgment Transfer applies the approved conditions and compares the results for the same cases.
-
-[Open Judgment Transfer](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en) · [Open the expense walkthrough](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en) · [日本語](README_ja.md)
-
-The public application and this repository’s application source are **v1.0.98**. The Grand Finale also includes a locally recorded contractor invoice walkthrough. [Release and source verification](docs/distribution.md)
-
-## How it works
-
-1. **Start with the documents.** Upload a policy and supporting records. Gemini reviews the materials and cites the passages that need clarification.
-2. **Record the owner’s decision.** The owner adds the missing condition and approves a specific version. The approval record includes who approved it and when.
-3. **Compare the same cases.** The shared rule engine applies each approved version to the same confirmed facts and starting states. The comparison shows what changed, why, and who acts next.
+**How does the next person know when to proceed and when to ask?** A procedure may say how to check a hotel receipt and still leave out what to do when it is addressed to the employee. Judgment Transfer helps a task owner make that judgment explicit. Gemini reads the source material, points to the gap and proposes conditions. A person approves a version. The team can then see exactly which decisions change when those conditions are applied to the same cases.
 
 ## Grand Finale walkthrough
 
-### 1. Find the missing condition
+### From the receipt to the owner’s decision
 
-The expense policy covers receipts issued to the company. Gemini points to line 10 and asks when a receipt addressed to the employee can be accepted.
+In a new workspace, the task owner adds the expense policy as a text file and the claim and hotel receipt as a PDF, then selects **Organize the work**.
 
-[![Gemini’s question about an employee-addressed hotel receipt, alongside line 10 of the expense policy and the task owner’s explanation](docs/screenshots/01-missing-rule.jpg)](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#1)
+![The policy and supporting PDF uploaded in the workspace before material review](docs/screenshots/00-uploaded-documents.jpg)
 
-### 2. Compare the four claims
+Sam Rivera claims **$348**. His hotel receipt shows that he paid the full amount, but it is in his own name. Line 10 of the expense policy leaves that case open. Gemini cites the line and asks when a receipt in the employee’s name can be accepted. [Read the policy at line 10](app/web/samples/expense_policy.txt#L10) · [See Sam’s claim and receipt (PDF)](app/web/samples/receipts/USD-261002.pdf)
 
-After the task owner approves the clarification, document checks are complete for two of the four claims. Sam Rivera’s **$348** claim is the only one that changes. It is ready for the manager’s decision.
+![Gemini’s recorded question about Sam’s receipt, the cited policy passage and the task owner’s answer](docs/screenshots/01-missing-rule.jpg)
 
-[![Comparison of the same four claims before and after clarification, with Sam Rivera selected](docs/screenshots/02-verify-change.jpg)](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#2)
+The owner confirms that the addressee and guest must match the claimant, the stay dates must match the approved dates, and the employee’s payment must be stated and marked paid. JT records the approver, time and version. In a separate reading check, changing the employee-paid amount on the receipt from $348 to $349 prompted Gemini to flag the **$1 discrepancy** with the claim. [Approval record](docs/screenshots/02-approved-guidance.jpg) · [See the $1 check](docs/screenshots/06-changed-amount-en.jpg)
 
-| Claim | Original conditions | With approved guidance |
+### What changed for the same four claims?
+
+Sam’s claim is the only one that moves. Document checks are complete for **two claims, up from one**. The manager still decides whether to approve the expense.
+
+![The same four claims before and after the owner’s clarification, with Sam’s change selected](docs/screenshots/02-verify-change.jpg)
+
+| Claimant | Original instructions | After clarification |
 |---|---|---|
-| Alex Morgan | Document check complete | Document check complete |
-| Sam Rivera | On hold | Document check complete; manager approval pending |
-| Jordan Chen | Awaiting a receipt | Awaiting a receipt |
-| Taylor Brooks | Manager’s decision on changed stay pending | Manager’s decision on changed stay pending |
+| Alex Morgan | Documents verified | Documents verified |
+| Sam Rivera | On hold | Documents verified, ready for the manager |
+| Jordan Chen | Receipt required | Receipt required |
+| Taylor Brooks | Changed stay requires a manager’s decision | Still requires the manager’s decision |
 
-Two additional claims were kept out of the rule-setting cases. Casey Lee’s **$276** passed the document checks. Jamie Patel’s **$424** claim was returned for correction because the receipt showed **$264** paid by the employee and **$160** prepaid by the company.
+Jordan’s replacement attachment is a booking confirmation. JT checked it separately against both rule versions. On two further claims held back when the rule was set, Casey Lee’s **$276** passed. Jamie Patel claimed **$424**. The receipt shows **$264** paid by Jamie and **$160** prepaid by the company, so the claim went back for correction. [Compare the four claims](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#2) · [Try the two additional cases](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#3)
 
-The six claims produced **10 matching decisions** in a recheck against the published results. A separate document-reading check changed only the employee payment line from **$348 to $349**. Gemini surfaced the resulting **$1 difference** with an evidence reference.
+The v1.0.98 recheck used the approved explanation and confirmed case facts. The new run matched the published example on **all 10 decisions** across four claims before clarification, the same four afterward, and two new claims. The walkthrough displays saved results. To have Gemini read new material, start a workspace and upload a file. [How the 10 decisions were checked](evaluation/finale-recheck.md) · [Start with your own material](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en#workbench)
 
-[Published comparison data](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/demo/expense) · [Additional cases](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#3) · [Screenshot details](docs/screenshots/README.md)
+### Contractor invoices
 
-### 3. Apply it to contractor invoices
+A contractor started mid-month. The agreement gives a monthly fee but leaves the first month’s calculation open. In the locally recorded Grand Finale workflow, the owner approves calendar-day proration. The first invoice matches **¥90,000 × 15 ÷ 30 = ¥45,000** and moves to draft journal review. A second invoice asks for ¥34,000 against a calculated ¥33,333. The **¥667 difference** keeps that invoice on hold. [See the second invoice](docs/screenshots/07-invoice-on-hold-en.jpg)
 
-The Grand Finale also shows Judgment Transfer pairing a service agreement with an invoice, reading the original documents and applying the task owner’s calendar-day rule for a partial first month. **¥90,000 × 15 ÷ 30 = ¥45,000**, so the invoice can proceed to draft journal review. A second invoice is **¥667** above its calculated amount and stays on hold for a person to review. The screenshots are from the locally recorded workflow.
+![The contractor invoice and agreement match at ¥45,000, and the record is ready for draft journal review](docs/screenshots/04-contractor-invoice-en.jpg)
 
-![Contractor invoice review showing the matching ¥45,000 amount and readiness for draft journal review](docs/screenshots/04-contractor-invoice-en.jpg)
+To try a different job in the public application, the invoice-routing starter kit includes instructions, case files and a task owner’s explanation for checking whether an invoice is ready to go to Finance for approval. [Open the invoice-routing kit](https://judgment-transfer-unql76xapq-an.a.run.app/help/starter-kits/invoice-routing?lang=en) · [Browse all walkthrough screenshots](docs/screenshots/README.md)
 
 ## Architecture
 
-The diagram shows the current approved-workflow path on Google Cloud.
+Gemini helps turn source material into a proposed rule. Once approved, the shared rule engine applies that version to confirmed facts. It can complete a document check, return a claim or hold it for a person. These actions update the practice workspace.
 
 ```mermaid
 flowchart TD
-    USER["Task owner · browser"]
-
-    subgraph CLOUD["Google Cloud"]
-        subgraph RUN["Cloud Run · Python / Flask"]
-            API["Web interface and API"]
-            PREP["Material review and guidance preparation"]
-            GATE["Approval and version checks"]
-            ENGINE["Approved-rule engine and executor"]
-            DATA["Evidence and record storage"]
-
-            API -->|"Materials, explanations and cases"| PREP
-            PREP -->|"Validated proposals"| GATE
-            API -->|"Human approval and confirmed facts"| GATE
-            GATE -->|"Approved conditions and case state"| ENGINE
-            PREP <--> DATA
-            GATE <--> DATA
-            ENGINE -->|"Atomic case state and receipt"| DATA
-            DATA -->|"Saved results, comparisons and history"| API
-        end
-
-        GEMINI["Gemini · global"]
-        FIRESTORE[("Firestore Native")]
-        FILES[("Private Cloud Storage")]
-
-        PREP <-->|"Google GenAI SDK"| GEMINI
-        DATA <-->|"Versions, approvals, runs and traces"| FIRESTORE
-        DATA <-->|"Source files"| FILES
-        FILES -.->|"Image and video URI input"| GEMINI
-    end
-
-    USER <-->|"HTTPS"| API
-
-    classDef interface fill:#244E95,color:#FFFFFF,stroke:#244E95
-    classDef application fill:#F8F9FB,color:#2E426B,stroke:#244E95
-    classDef approval fill:#F8FAFC,color:#406783,stroke:#406783,stroke-width:2px
-    classDef managed fill:#FFFFFF,color:#2E426B,stroke:#244E95
-    class USER,API interface
-    class PREP,ENGINE,DATA application
-    class GATE approval
-    class GEMINI,FIRESTORE,FILES managed
+    UI["Task owner · Cloud Run workspace"] -->|"Upload source files"| FILES[("Private Cloud Storage")]
+    UI -->|"Organize the work"| QUEUE["Cloud Tasks"]
+    QUEUE -->|"Dispatch review"| REVIEW["Cloud Run · material review"]
+    REVIEW <-->|"Read evidence and propose conditions"| GEMINI["Gemini on Vertex AI"]
+    FILES -.->|"Image and video URIs"| GEMINI
+    REVIEW -->|"Citations and draft"| UI
+    UI -->|"Approve a version and confirm facts"| ENGINE["Cloud Run · approved-rule engine"]
+    ENGINE -->|"Commit case state and execution receipt together"| DB[("Firestore Native")]
+    classDef action fill:#F8F9FB,color:#244E95,stroke:#244E95
+    classDef service fill:#F8FAFC,color:#406783,stroke:#406783
+    class UI,REVIEW,ENGINE action
+    class FILES,QUEUE,GEMINI,DB service
 ```
 
-### Technology stack
+The public app and repository source are **v1.0.98**. The Python/Flask backend checks approvals and evidence versions before a case can advance. Firestore retains versions, approvals and execution history. [Architecture and code map](docs/architecture.md) · [Release verification](docs/distribution.md) · [SOLIFAN’s development notes](https://www.solid-fdn.co.jp/en/readinessops/judgment-transfer-development.html)
 
-| Component | Role |
-|---|---|
-| Gemini through the Google GenAI SDK | Material review, questions and workflow or guidance proposals |
-| Cloud Run · Python 3.12 / Flask / vanilla JavaScript | Application, browser interface and shared approved-rule engine |
-| Firestore Native | Versioned workflows, approvals, runs and history; atomic case-state and receipt updates |
-| Private Cloud Storage | Source files and evidence tied to the recorded versions |
+A new workflow supplies its own fields, conditions and actions to the same engine. A team can start with one task, have its owner approve the conditions, and test them on additional cases before handing the work to someone else. [Workflow contract](app/contracts/jt_contracts.schema.json)
 
-[Architecture details and implementation map](docs/architecture.md)
-
-## Try your own workflow
-
-Open the application, enter the work and intended result, add the material or task owner’s explanation, and select **Organize the work**. Review the evidence and proposed conditions before trying them on cases.
-
-[English setup and operation](START_HERE.md) · [日本語の操作ガイド](START_HERE_ja.md)
-
-## Repository
-
-| Path | Contents |
-|---|---|
-| [app/](app/) | Cloud Run application, approved-rule engine, browser UI and evidence viewer |
-| [tests/](tests/) | Local tests for file admission, citation accuracy, approvals and retries |
-| [docs/](docs/) | Architecture, distribution and screenshots |
-| [evaluation/](evaluation/) | Original evaluation protocol and recorded results |
-
-[Distribution notes](docs/distribution.md) · [Change history](CHANGELOG.md) · [SOLIFAN](https://www.solid-fdn.co.jp/)
+[Operation and local setup](START_HERE.md) · [Application source](app/) · [Tests](tests/) · [Original evaluation](evaluation/EVALUATION_REPORT.md) · [SOLIFAN](https://www.solid-fdn.co.jp/en/)

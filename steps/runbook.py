@@ -21,7 +21,7 @@ import uuid
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
-PRIVATE=ROOT/'.jt';PRIVATE.mkdir(exist_ok=True);PRIVATE.chmod(0o700)
+PRIVATE=ROOT/'.jt'
 STATE=PRIVATE/'state.json';CONFIG=PRIVATE/'config.json'
 STEPS={'00':'パッケージ確認','01':'Google認証と新規環境の設定','02':'専用プロジェクトと基盤の作成','03':'固定したオフライン受入試験','04':'Cloud Runへ非公開デプロイ','05':'Google上のLIVE接続・素材読取確認','06':'審査用URLの公開','07':'人の承認後に正式比較を実行','08':'実測証跡と提出用ソースを出力'}
 
@@ -325,8 +325,7 @@ def status():
     pending=next((n for n in STEPS if s['steps'].get(n,{}).get('status')!='DONE'),None)
     print('次のコマンド: '+('bash jt '+pending if pending else 'なし。提出チェックリストを確認。'))
 
-def main():
-    parser=argparse.ArgumentParser(description='Judgment Transfer 固定実行パッケージ');parser.add_argument('step',nargs='?',default='status');parser.add_argument('--retry',action='store_true');args=parser.parse_args()
+def run_legacy(args):
     if args.step=='status':status();return
     if args.step=='support':support();return
     if args.step=='admin-token':
@@ -339,9 +338,6 @@ def main():
         c=config();gc('run','services','update',c['service'],'--region='+c['region'],'--invoker-iam-check');print('公開アクセスを停止しました。リソースは削除していません。');return
     if args.step not in STEPS:raise Stop('UNKNOWN_STEP','00〜08、status、support、local、admin-token、close のいずれかを指定してください。')
     number=args.step;m=integrity();s=state()
-    if m.get('app_version') != '1.0.39':
-        raise Stop('RUNBOOK_VERSION_MISMATCH',
-                   'この番号付き手順は v1.0.39 用です。START_HERE_ja.md の Google Cloud への配備を確認してください。')
     if s['steps'].get(number,{}).get('status')=='DONE':print(number+' は完了済み。再実行しません。');return
     earlier=[n for n in STEPS if n<number and s['steps'].get(n,{}).get('status')!='DONE']
     if earlier:raise Stop('PREVIOUS_STEP','先に bash jt '+earlier[0]+' を実行してください。')
@@ -354,12 +350,61 @@ def main():
         s=state();s['steps'][number].update(status='FAILED',error_code=getattr(error,'code','USER_INTERRUPTED'),stopped_at=stamp());save(STATE,s);raise
     s=state();s['steps'][number].update(status='DONE',finished_at=stamp());save(STATE,s);print(number+' DONE');status()
 
+def verify_distribution():
+    release = integrity()
+    expected = {name: value for name, value in release['files'].items() if name.startswith('app/')}
+    actual_files = {path.relative_to(ROOT).as_posix() for path in (ROOT / 'app').rglob('*')
+                    if path.is_file() and '__pycache__' not in path.parts and path.suffix != '.pyc'}
+    extra = actual_files.difference(expected)
+    if extra:
+        raise Stop('PACKAGE_CHANGED', 'Unlisted application files: ' + ', '.join(sorted(extra)[:8]))
+    encoded = json.dumps(expected, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()
+    actual_hash = hashlib.sha256(encoded).hexdigest()
+    if actual_hash != release['code_hash']:
+        raise Stop('PACKAGE_CHANGED', 'Application digest does not match the manifest.')
+    print(f"Verified {len(release['files'])} files, including {len(expected)} application files.")
+    print(f"Application {release['app_version']} · SHA-256 {actual_hash}")
+
+def main():
+    parser = argparse.ArgumentParser(description='Judgment Transfer repository tools')
+    parser.add_argument('step', nargs='?', default='status')
+    parser.add_argument('--retry', action='store_true')
+    args = parser.parse_args()
+    release = manifest()
+    if not release:
+        raise Stop('MANIFEST_MISSING', 'package-manifest.json is missing.')
+    if args.step == 'verify':
+        verify_distribution()
+        return
+    if release.get('app_version') != '1.0.39':
+        if args.step == 'status':
+            print(f"Judgment Transfer {release['app_version']} · repository {release['version']}")
+            print('Verify this checkout: bash jt verify')
+            print('Setup and operation: START_HERE.md / START_HERE_ja.md')
+            return
+        if args.step == 'local':
+            python = ROOT / '.venv/bin/python'
+            if not python.is_file():
+                raise Stop('LOCAL_SETUP_REQUIRED', 'Create the Python environment first (START_HERE.md / START_HERE_ja.md).')
+            PRIVATE.mkdir(mode=0o700, exist_ok=True)
+            data = PRIVATE / 'local-data'
+            data.mkdir(mode=0o700, exist_ok=True)
+            os.environ.update(JT_MODE='MOCK', JT_STORE='local', JT_BUCKET='', JT_DATA=str(data))
+            os.execv(str(python), [str(python), str(ROOT / 'app/main.py')])
+        if args.step in STEPS or args.step in ('admin-token', 'close', 'support'):
+            raise Stop('RUNBOOK_VERSION_MISMATCH', 'This command belongs to the v1.0.39 Cloud Shell runbook. '
+                       '現行版の手順は START_HERE_ja.md / START_HERE.md を参照してください。')
+        raise Stop('UNKNOWN_STEP', 'Choose status, verify or local. See START_HERE.md / START_HERE_ja.md.')
+    PRIVATE.mkdir(exist_ok=True)
+    PRIVATE.chmod(0o700)
+    with (PRIVATE / 'runbook.lock').open('a') as lock:
+        try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:raise Stop('RUNBOOK_BUSY','別の工程が実行中です。並行して実行しないでください。')
+        run_legacy(args)
+
 if __name__=='__main__':
     try:
-        with (PRIVATE/'runbook.lock').open('a') as lock:
-            try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-            except BlockingIOError:raise Stop('RUNBOOK_BUSY','別の工程が実行中です。並行して実行しないでください。')
-            main()
+        main()
     except Stop as e:print('\nSTOP '+e.code+'\n'+str(e));sys.exit(1)
     except KeyboardInterrupt:print('\nSTOP USER_INTERRUPTED / 状態を保存しました。bash jt status で確認してください。');sys.exit(130)
-    except Exception as e:print('\nSTOP RUNBOOK_ERROR / '+type(e).__name__+'。bash jt support の結果を共有してください。');sys.exit(1)
+    except Exception as e:print('\nSTOP RUNBOOK_ERROR / '+type(e).__name__+'。START_HERE_ja.md / START_HERE.md を確認してください。');sys.exit(1)

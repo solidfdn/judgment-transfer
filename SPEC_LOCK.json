@@ -15,9 +15,13 @@
       "before": 4
     },
     "design": "verification/RECEIPT139_DESIGN.md",
-    "evidence": "verification/RELEASE139_STATUS.md",
+    "evidence": "evaluation/finale-recheck.md",
     "execution_model_calls": 0,
     "fixture": "app/fixtures/expense_review_usd139",
+    "historical_record": "verification/RELEASE139_STATUS.md",
+    "read_only_exhibit_version": "1.0.39",
+    "read_only_expense_record": "/api/v1/demo/expense",
+    "rule_recheck_version": "1.0.98",
     "scenario": "PERSONAL_RECEIPT_139"
   },
   "current_execution": {
@@ -33,17 +37,18 @@
   },
   "distribution_revision": {
     "application_code_sha256": "61ef0f1ab993bfec4e59483aebe7506a87323e26b9cf469e8449cd6b258e0b01",
-    "scope": "public application synchronization and Grand Finale documentation",
-    "source_commit": "3f84e79f7c096f913b837f67bec7554e70051517"
+    "scope": "bilingual walkthrough, public evidence and version-matched operations",
+    "source_commit": "8c61ff5237b449bf5a7f9ec45213c2098678b21e"
   },
   "fixed": {
     "approval": "explicit human approval, immutable versions, CAS",
     "cloud": [
       "Cloud Run",
       "Firestore Native",
-      "private Cloud Storage"
+      "private Cloud Storage",
+      "Cloud Tasks for queued material reviews in LIVE mode"
     ],
-    "delivery": "one ZIP with complete code and numbered Google Cloud Shell runbook",
+    "delivery": "Current repository source and build files. Numbered Cloud Shell provisioning is archived with its matching application release.",
     "model": "gemini-3.5-flash",
     "model_location": "global",
     "modes": [
@@ -53,9 +58,9 @@
     ],
     "runtime": "Python 3.12 / Flask / vanilla JS",
     "screens": [
-      "Sources",
-      "Teach",
-      "Results"
+      "English and Japanese workspace",
+      "Recorded expense walkthrough",
+      "Decision history"
     ]
   },
   "implementation_bounds": {
@@ -77,7 +82,7 @@
     "report": "evaluation/EVALUATION_REPORT.md"
   },
   "owner": "SOLIFAN",
-  "package_version": "1.0.98+docs.1",
+  "package_version": "1.0.98+docs.2",
   "product": "Judgment Transfer",
   "spec_version": "1.0"
 }

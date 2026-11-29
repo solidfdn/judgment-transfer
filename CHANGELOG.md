@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.98+docs.2 — 29 November 2026 (JST)
+
+- Add the original source documents and case-by-case evidence to the English and Japanese walkthroughs, including the revised booking confirmation.
+- Document the separate Gemini reading test, the approved-rule comparison and both contractor invoice outcomes with frames from the Grand Finale recordings.
+- Align the setup guides with the current workspace and document the Cloud Tasks review worker. Direct legacy Cloud Shell commands to their matching edition.
+
 ## 1.0.98+docs.1 — 29 November 2026 (JST)
 
 - Synchronize the application source with public Cloud Run release **1.0.98**.

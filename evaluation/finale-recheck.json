@@ -1,0 +1,129 @@
+{
+  "application_version": "1.0.98",
+  "application_code_sha256": "61ef0f1ab993bfec4e59483aebe7506a87323e26b9cf469e8449cd6b258e0b01",
+  "recorded_exhibit_version": "1.0.39",
+  "original_handoff_utc": "2026-10-16T06:21:09.225441+00:00",
+  "public_exhibit": "https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/demo/expense",
+  "policy_sha256": "8f1a28de183aebad5e19d97bcfab8b67366b30c61b9394db1a553fe3491e415b",
+  "approved_clarification_sha256": "007a095c5ede5d7031504f792dc299b855a2af39781f6da459776ff3472d7400",
+  "reference_rules_sha256": {
+    "before": "b7521062c93b11ddd695ed08385a39021797edf93a7c5748db2b5929ac6fb63a",
+    "after": "43c337bc34f20e976e8ff0caf0332af310a89770e630969fae14ecbac870eedb"
+  },
+  "case_facts": "Author-reviewed transcriptions. The workspace test reused the recorded guidance and used a test approval.",
+  "compared_actions": 10,
+  "matches": 10,
+  "cases": [
+    {
+      "case": "Alex Morgan",
+      "stage_group": "dev",
+      "document": "USD-261001.pdf",
+      "pdf_sha256": "00183e5b2f2937f7899ffb17e210d1a45759806feb4dc26836d41a34c3a50dfe",
+      "case_sha256": "640ff8e8df6888f4326bf2304b4b3ac79a3da749dc319c62c9e09f0a02adf4de",
+      "published_source": "APPROVED_RULE",
+      "actions": {
+        "before": {
+          "published": "ready_for_approval",
+          "observed_in_workspace_test": "ready_for_approval",
+          "reference_rule_result": "ready_for_approval"
+        },
+        "after": {
+          "published": "ready_for_approval",
+          "observed_in_workspace_test": "ready_for_approval",
+          "reference_rule_result": "ready_for_approval"
+        }
+      }
+    },
+    {
+      "case": "Sam Rivera",
+      "stage_group": "dev",
+      "document": "USD-261002.pdf",
+      "pdf_sha256": "3361f8d795701c83ad6265ff22e54b2e777dedb6a8691e7c2c3c3fe3d4ea201c",
+      "case_sha256": "fe9e6e7d2c132a2ac985f96733db9a68ad9147c55a96b4d0b53f7fc0986fa125",
+      "published_source": "APPROVED_RULE",
+      "actions": {
+        "before": {
+          "published": "hold_case",
+          "observed_in_workspace_test": "hold_case",
+          "reference_rule_result": "hold_case"
+        },
+        "after": {
+          "published": "ready_for_approval",
+          "observed_in_workspace_test": "ready_for_approval",
+          "reference_rule_result": "ready_for_approval"
+        }
+      }
+    },
+    {
+      "case": "Jordan Chen",
+      "stage_group": "dev",
+      "document": "USD-261003-R2.pdf",
+      "pdf_sha256": "e14b2e2b11ee6e692608afc6e7cb42adbff6e99789c3715258bf1ec49e014a84",
+      "case_sha256": "bad615ad34595ac4aef3a020e8d5828369ec0de888a5c4d86b48999b06a36ed6",
+      "published_source": "REFERENCE_RULE_REPLAY",
+      "actions": {
+        "before": {
+          "published": "hold_case",
+          "observed_in_workspace_test": "hold_case",
+          "reference_rule_result": "hold_case"
+        },
+        "after": {
+          "published": "hold_case",
+          "observed_in_workspace_test": "hold_case",
+          "reference_rule_result": "hold_case"
+        }
+      }
+    },
+    {
+      "case": "Taylor Brooks",
+      "stage_group": "dev",
+      "document": "USD-261004.pdf",
+      "pdf_sha256": "8a35191037e7b0e654bde4fdd4a8ea10e0428bd0adb3e0b8f4c61dbae02336c3",
+      "case_sha256": "63a331472cec7e3e3b6ae31dee48737d362ba898bd038065d7ef78ae43e642b8",
+      "published_source": "APPROVED_RULE",
+      "actions": {
+        "before": {
+          "published": "hold_case",
+          "observed_in_workspace_test": "hold_case",
+          "reference_rule_result": "hold_case"
+        },
+        "after": {
+          "published": "hold_case",
+          "observed_in_workspace_test": "hold_case",
+          "reference_rule_result": "hold_case"
+        }
+      }
+    },
+    {
+      "case": "Casey Lee",
+      "stage_group": "holdout",
+      "document": "USD-261005.pdf",
+      "pdf_sha256": "01190cd0865aaa82252efeb2f7e16d7a1d3e2a1e67015e5a8ea882811d0b32ed",
+      "case_sha256": "fa1f96c15efdf1fb5b614b3edfc11fe303925151a0e87391e42c7ce02aa34f99",
+      "published_source": "APPROVED_RULE",
+      "actions": {
+        "after": {
+          "published": "ready_for_approval",
+          "observed_in_workspace_test": "ready_for_approval",
+          "reference_rule_result": "ready_for_approval"
+        }
+      }
+    },
+    {
+      "case": "Jamie Patel",
+      "stage_group": "holdout",
+      "document": "USD-261006.pdf",
+      "pdf_sha256": "2faf746db71d2eca97082baaefdbd3e460fbadb38410b6e47e481fe235fdd9a1",
+      "case_sha256": "8b1cfc3e0cbcca31c18b704a5a5467455fe37c8cb66c7ca55a66ed8fc4a7fbfd",
+      "published_source": "APPROVED_RULE",
+      "actions": {
+        "after": {
+          "published": "return_for_correction",
+          "observed_in_workspace_test": "return_for_correction",
+          "reference_rule_result": "return_for_correction"
+        }
+      }
+    }
+  ],
+  "release_verification_utc": "2026-11-28T09:47:16.147159+00:00"
+}

@@ -4,8 +4,8 @@ Owner: SOLIFAN. This package implements the accepted Judgment Transfer v1.0 spec
 
 ## Keep the accepted deliverable fixed
 
-- Product: **Judgment Transfer — by SOLIFAN**. Three English screens: Sources, Teach, Results.
-- Deliverable: complete Python/Flask application plus a numbered Google Cloud Shell runbook in one ZIP. Do not replace it with a proposal, pseudocode, notebook, Sites project, Node rewrite or another cloud.
+- Product: **Judgment Transfer — by SOLIFAN**. The original specification names Sources, Teach and Results. The current workspace and reviewer guides support English and Japanese.
+- The original release deliverable is a complete Python/Flask application plus a numbered Google Cloud Shell runbook in one ZIP. For the current GitHub edition, follow START_HERE.md and docs/distribution.md. The legacy numbered provisioning steps belong to their matching release. Do not replace it with a proposal, pseudocode, notebook, Sites project, Node rewrite or another cloud.
 - Preserve the original specification and JSON contracts. Inspect `SPEC_LOCK.json`, `CHANGELOG.md` and the current step/state before edits. Do not overwrite the baseline.
 - Shared business-agnostic core; material/field/action/rule declarations supply domain differences. Do not add invoice/support branches to core logic.
 - Google Cloud Run, Firestore Native, private Cloud Storage, Google GenAI SDK, `gemini-3.5-flash`, global model location. No unrequested dependency or model upgrades.

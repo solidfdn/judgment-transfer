@@ -1,34 +1,38 @@
-# Judgment Transfer：操作・運用ガイド
+# Judgment Transfer 操作ガイド
 
-[English setup and operation guide](START_HERE.md)
+[English](START_HERE.md) · [製品概要](README_ja.md) · [公開アプリ](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=ja)
 
-[公開アプリを開く](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=ja) · [経費精算の実演](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=ja) · [決勝の収録画像](README_ja.md)
+| 試したいこと | 開く場所 |
+|---|---|
+| 経費規程を読み、判断が変わった理由を追う | [経費精算の検証記録](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=ja#1)で、根拠となった条文、同じ4件の比較、追加2件の順に進みます。 |
+| 新しい資料をGeminiに読み取らせる | [自分の作業画面](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=ja#workbench)を開き、下の手順で資料を登録します。 |
+| 用意された資料で別の業務を試す | [スターターキット](https://judgment-transfer-unql76xapq-an.a.run.app/help/starter-kits?lang=ja)から「請求書の承認回付」または「会議室の鍵返却」を選びます。手順書、案件、担当者の説明がそろっています。 |
 
-公開アプリは **v1.0.98** です。経費精算の実演では、担当者が社員本人宛ての領収書を受け付ける条件を承認し、Samの書類確認が完了します。領収書や上長の判断を待つ案件は、確認待ちに残ります。
+## 自分の資料で試す
 
-## 画面での操作
+1. **「チームで何を判断する必要がありますか。」** に、対象業務と判断したいことを書きます。**「ファイルを追加する」** で手順書を登録します。文章で補うときは **「業務担当者はどう判断していますか。」** に記入し、**「説明を追加する」** を選びます。
+2. **「業務を整理する」** を選ぶと受付記録が表示されます。処理が終わったら、Geminiが示した根拠箇所と質問を読み、**「案件を試す準備をする」** を選びます。
+3. **「条件案を確認して記録する」** を選び、確認した担当者と承認する業務責任者の氏名を入力します。根拠資料を確認して承認リンクを作成し、責任者は別のブラウザセッションでリンクを開いて承認します。元のタブで **「承認状況を確認する」** を選びます。[判断条件の承認手順](https://judgment-transfer-unql76xapq-an.a.run.app/help/approval?lang=ja)
+4. 案件をファイルか手入力で追加し、事実と初期状態を確認して **「元の手順で試す」** を選びます。**「説明が必要な箇所を探す」** で表示された質問に担当者が回答し、**「説明から条件案を作る」** を選びます。補足後の版も、内容を確認して責任者の承認を受けます。
+5. **「補足した条件で同じ案件を試す」** を選び、前後の判断と次の担当を見比べます。**「この結果を確定する」** を選ぶと、責任者名・日時・根拠・任意のメモを記録できます。別の案件を試すときは **「新しい案件で確かめる」** を選び、先に自分の判断を書いてからJTの結果と照合します。
 
-1. **Job and intended result** に対象業務と目的を記入します。**Upload file** で資料を入れるか、**Explanation or comment** に説明を書いて **Add explanation** で保存します。
-2. **Organize the work** で確認事項と根拠を読みます。**Prepare a practice test** から検証条件の案を作成します。
-3. **Responsible person** に担当者名を記入し、条件を確認して承認します。案件ファイルを読み込むか手入力で例を追加し、各案件の事実と初期状態を確認・確定します。
-4. **Try the original instructions** で試します。画面のステップ2に進み、**Find what needs explaining** の質問に回答して **Draft the guidance** を選びます。作成された補足条件を確認・承認します。
-5. **Try the same cases with the guidance** で前後の結果と各案件の根拠を確認します。**Finalize this result** で確定すると、担当者名・日時・任意のメモとともに結果を記録できます。
+**手順書などの登録上限**　合計5ファイル・20 MiBまで。1ファイルあたり、TXTは1 MiB、文字情報を含むPDFは5 MiB・10ページ、PNG/JPEGは2 MiB、MP4は10 MiB・60秒までです。文章で追加した担当者の説明も1ファイルとして数えます。個別の案件資料は案件欄から登録します。検証結果は作業スペース内に記録されます。
 
-資料はTXT、テキストPDF、PNG/JPEG、短いMP4に対応し、合計5ファイル・20 MiBまで追加できます。ファイル別の上限はアップロード欄に表示されます。読み取られた事実は確定前に確認し、不明な項目は不明のまま扱います。検証中の操作は、隔離された練習用の案件状態に反映されます。
-
-**Continue saved work** は同じタブで以前開いた作業を再開します。**Saved tests** は過去の検証結果を開きます。**Decision history** では確定済みの記録と版の比較を確認できます。確定済みの記録は編集できず、選択した記録の削除や履歴のリセットには確認が必要です。
+**作業を再開するには**　処理中の資料整理は受付時のリンクから開けます。同じブラウザで **「保存した作業を再開する」** を選ぶと、再開可能な作業が開きます。個々の検証は **「保存した検証」** から、確定した記録と根拠は **「判断の履歴」** から確認できます。[資料の登録方法](https://judgment-transfer-unql76xapq-an.a.run.app/help/materials?lang=ja) · [前後比較と新しい案件の試し方](https://judgment-transfer-unql76xapq-an.a.run.app/help/compare?lang=ja)
 
 ## ローカルで実行する
 
-Python 3.12を使い、リポジトリのルートで以下を実行します。
+Python 3.12を使用します。MP4を扱う場合はFFmpegをインストールし、`ffprobe` を実行できる状態にします。リポジトリのルートで、以下をPOSIXシェルから実行します。
 
 ```bash
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.lock
-JT_MODE=MOCK .venv/bin/python app/main.py
+bash jt local
 ```
 
-`http://127.0.0.1:8080` を開きます。Geminiでの資料確認と条件案の作成は公開アプリで試せます。
+`http://127.0.0.1:8080/?lang=ja` を開きます。**「すべての事例を見る」** から事例を選ぶと、Google Cloudの認証情報を使わずに付属の手順と説明を試せます。実行モードの表示は **「シミュレーション」** です。新しい資料のGeminiによる読み取りと公開済みの比較記録の閲覧は公開アプリで行えます。
+
+この版の単体テストを実行するには、次のコマンドを使います。
 
 ```bash
 PYTHONPATH=app .venv/bin/python -m unittest discover -s tests
@@ -36,8 +40,6 @@ PYTHONPATH=app .venv/bin/python -m unittest discover -s tests
 
 ## Google Cloudへの配備
 
-`Dockerfile` は v1.0.98 のCloud Run用イメージを構築します。LIVE環境ではFirestore Native、非公開のCloud Storage、Vertex AI用のCloud Runサービスアカウント、Secret Managerのセッション・管理者用シークレットを使います。[技術構成](docs/architecture.md)
+`Dockerfile` は公開版v1.0.98のアプリケーションをビルドします。LIVE環境では `JT_MODE=LIVE` を指定し、サービスアカウントによるVertex AIへのアクセス、Firestore Native、非公開のCloud Storage、セッション・管理者用シークレット、およびワーカーURLを設定したCloud Tasksの資料整理キューを用意します。[技術構成と実装箇所](docs/architecture.md) · [公開版とソースの照合](docs/distribution.md)
 
-番号付きのCloud Shell手順は [v1.0.39の運用ガイド](https://github.com/solidfdn/judgment-transfer/blob/3f84e79f7c096f913b837f67bec7554e70051517/START_HERE_ja.md) で確認できます。既存環境は、導入済みの版に対応する更新手順を使い、`.jt/` の記録を保管してください。
-
-[版と配布ファイルの確認](docs/distribution.md)
+番号付きのCloud Shell手順は、対象版の [v1.0.39の運用ガイド](https://github.com/solidfdn/judgment-transfer/blob/3f84e79f7c096f913b837f67bec7554e70051517/START_HERE_ja.md) にあります。既存環境を更新するときは導入済みの版に対応する手順を使い、`.jt/` の記録を保管してください。

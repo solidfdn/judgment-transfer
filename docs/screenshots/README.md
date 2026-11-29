@@ -1,17 +1,38 @@
-# Grand Finale screenshots
+# Inside the Judgment Transfer demo
 
-These images are frames from the English and Japanese Judgment Transfer Grand Finale recordings completed on **29 November 2026 (JST)**. The images show the application or document viewer. The presentation caption band and outer margins are cropped.
+[Project overview](../../README.md) · [日本語](README_ja.md)
 
-| Image | What to look for |
+These frames come from the English and Japanese Grand Finale recordings. The expense walkthrough is available on Cloud Run. The contractor invoice example was recorded in the local application used for the final.
+
+## What did Gemini read?
+
+The owner uploaded the expense policy (`expense_policy.txt`) and Sam Rivera’s claim and hotel receipt (`USD-261002.pdf`) to the same workspace. Both files are visible before **Organize the work** starts the review.
+
+![The two uploaded files and the button that starts the review](00-uploaded-documents.jpg)
+
+The receipt lists Sam’s payment. The policy says when a company-addressed receipt is acceptable, but leaves employee-addressed receipts to the task owner. Gemini asks about that gap and points to line 10. After the owner clarifies the rule, the approval record shows who approved version 1 and when.
+
+[Gemini’s question and policy excerpt](01-missing-rule.jpg) · [The approved version](02-approved-guidance.jpg) · [Open the policy and receipt in the public walkthrough](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#1)
+
+To test whether the actual file contents mattered, the team changed one receipt field. The claim stayed at **$348** and the receipt’s employee-paid amount became **$349**. This detail from the recording pairs the payment lines with Gemini’s question and its citation of policy line 8.
+
+![Claim amount of $348, employee payment of $349, and Gemini’s question about returning the claim for correction](06-changed-amount-en.jpg)
+
+## Which decisions changed?
+
+Sam’s original **$348** claim moved from hold to manager review. Three other claims kept their outcomes. In two subsequent cases, Casey’s documents passed and Jamie’s claim was returned because it included a company prepayment.
+
+| Inspect the recording | What to verify |
 |---|---|
-| [Missing receipt rule](01-missing-rule.jpg) | Gemini cites line 10 of the original policy and asks when an employee-addressed receipt can be accepted. |
-| [Approved guidance](02-approved-guidance.jpg) | The task owner, approval date and version sit beside Gemini’s proposal. |
-| [The same four claims](02-verify-change.jpg) | Sam’s document check is complete after approval. The other three outcomes retain their status. |
-| [Additional claim review](03-new-cases-handover.jpg) | Jamie’s amount and supporting receipt lead to a correction request. |
-| [Contractor invoice review · EN](04-contractor-invoice-en.jpg) · [JA](04-contractor-invoice-ja.jpg) | The calendar-day calculation reaches ¥45,000 after the task owner approves the condition. |
-| [Contract evidence · JA](05-contract-evidence-ja.jpg) | The extracted agreement fields link to their original page. |
-| [Changed receipt amount](06-changed-amount.jpg) | The receipt’s employee-paid line shows $349 while the claim stays at $348. Gemini asks about the difference. |
+| [The same four claims](02-verify-change.jpg) | Document checks complete rose from one to two. Sam’s record gives the reason and next action. |
+| [Jamie’s correction](03-new-cases-handover.jpg) | The claim is $424. The employee paid $264, and the company prepaid $160. The record cites line 8. |
 
-The expense walkthrough is available in the public application. The contractor invoice screens were recorded in the local application used for the Grand Finale.
+[Compare the original four](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#2) · [Try the two additional claims](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#3)
 
-[Open the expense walkthrough](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en) · [README](../../README.md) · [日本語](../../README_ja.md)
+## What happens with a contractor invoice?
+
+The service agreement gives a monthly fee. The owner supplies the missing rule for a partial first month. With calendar-day proration, invoice **014** matches the calculated **¥45,000** and can proceed to draft journal review. For invoice **016**, the calculated fee is **¥33,333** and the contractor billed **¥34,000**. The **¥667** difference stays with a person for review.
+
+![Invoice 016 remains on hold after approval, with the monthly fee, billed amount, and prorated calculation visible](07-invoice-on-hold-en.jpg)
+
+[Contract fields and link to the original PDF (Japanese screen)](05-contract-evidence-ja.jpg) · [Matching invoice 014](04-contractor-invoice-en.jpg)

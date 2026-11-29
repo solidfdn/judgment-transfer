@@ -1,25 +1,37 @@
-# Repository distribution
+# Verify the repository and public release
 
-| Item | Current edition |
+| What you are checking | Version or location |
 |---|---|
-| Public application and repository application code | **1.0.98** |
-| Repository distribution | **1.0.98+docs.1** |
-| Application code SHA-256 | `61ef0f1ab993bfec4e59483aebe7506a87323e26b9cf469e8449cd6b258e0b01` |
+| Application source in this checkout | **1.0.98** |
+| Repository documentation and tools | **1.0.98+docs.2** |
+| Application SHA-256 | `61ef0f1ab993bfec4e59483aebe7506a87323e26b9cf469e8449cd6b258e0b01` |
+| Running public service | [Cloud Run health and version](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/health) |
 
-The application files match the release manifest for the public Cloud Run deployment. The application code hash is calculated from the SHA-256 entries for the `app/` files, sorted by path.
+## Verify a checkout
 
-[Cloud Run health and version](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/health) · [Operating guide](../START_HERE.md)
+From the repository root, run the following command with Bash and Python 3. It checks the bytes of each file listed in the distribution manifest, detects extra application files and prints the application version and SHA-256. It runs offline and does not access Google Cloud.
 
-## Repository verification
+```bash
+bash jt verify
+```
 
-`package-manifest.json` records the application hash and the individual hashes of the application, build and test files, documentation, runbook and evidence. `SPEC_LOCK.json` records the application and distribution versions.
+Compare the printed digest with `code_hash` in the public health response. On 29 November 2026, the public service reported the version and digest above. The running service reports the hash supplied at deployment. A local simulation started without that setting reports `local-unpackaged`.
 
-The package manifest excludes itself and the historical, self-contained installers in `releases/`. The installers retain the payloads and checks for their respective editions.
+To reproduce the digest independently, take the SHA-256 of each file under `app/` (excluding Python bytecode caches), encode the mapping of repository-relative paths to lowercase hexadecimal hashes as UTF-8 JSON with sorted keys and comma/colon separators without spaces, then take its SHA-256. The [distribution manifest](../package-manifest.json) lists the file hashes. It excludes itself and the self-contained installers in `releases/`.
 
-## Demonstration materials
+## Reproduce a workflow
 
-The public walkthrough displays recorded expense cases and their approved conditions. The Grand Finale screenshots also include the contractor invoice workflow recorded locally. [Screenshot details](screenshots/README.md)
+| Goal | Where to start |
+|---|---|
+| Upload new material and see what Gemini found | [Live workspace](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en#workbench) |
+| Inspect the four matched claims, two additional cases and original evidence | [Published expense walkthrough](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en) · [Saved comparison JSON](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/demo/expense) |
+| Run the interface and test approvals or input handling offline | [Local setup and tests](../START_HERE.md) |
+| Inspect contractor invoice matching from the Grand Finale | [Local recording frames and captions](screenshots/README.md) |
 
-The original repository distribution and its runbook are available at the [v1.0.39 documentation release](https://github.com/solidfdn/judgment-transfer/tree/3f84e79f7c096f913b837f67bec7554e70051517). For an existing Cloud Shell installation, use the updater built for its installed version and preserve its `.jt` checkpoint.
+A fresh local database starts without the published expense record. The public walkthrough reads the saved comparison from the running service. For implementation details, including the live material-review queue, see the [architecture guide](architecture.md).
 
-[Change history](../CHANGELOG.md) · [README](../README.md)
+## Earlier installations
+
+The numbered Cloud Shell runbook and installers in `releases/` belong to earlier editions. An installation based on v1.0.39 has its own [version-matched guide and tools](https://github.com/solidfdn/judgment-transfer/tree/3f84e79f7c096f913b837f67bec7554e70051517). Keep that installation’s `.jt/` checkpoint with its checkout. The current checkout reports its edition with `bash jt status`.
+
+[Change history](../CHANGELOG.md) · [English guide](../START_HERE.md) · [日本語の操作ガイド](../START_HERE_ja.md)

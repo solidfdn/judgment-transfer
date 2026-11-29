@@ -1,36 +1,38 @@
-# Setup and operation
+# Use Judgment Transfer
 
-[日本語の運用ガイド](START_HERE_ja.md)
+[日本語](START_HERE_ja.md) · [Project overview](README.md) · [Public application](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en)
 
-[Open the public application](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en) · [Expense walkthrough](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en) · [Grand Finale screenshots](README.md#grand-finale-walkthrough)
+| What would you like to do? | Where to start |
+|---|---|
+| Read a case from the original policy to the decision | [Open the saved expense walkthrough](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#1). Follow the policy citation, compare the same four claims, then try the two additional claims. |
+| Have Gemini review a new file | [Open a workspace](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en#workbench) and follow the steps below. |
+| Try another job with documents supplied | [Choose a starter kit](https://judgment-transfer-unql76xapq-an.a.run.app/help/starter-kits?lang=en). Invoice routing and meeting-room key return each include procedures, cases and the owner’s explanation. |
 
-The current public application is **v1.0.98**. In the expense walkthrough, the task owner approves when an employee-addressed receipt can be accepted. Sam’s document check moves to complete. The cases awaiting evidence or a manager’s decision remain on hold.
+## Work with your own materials
 
-## Use the application
+1. Under **What decision does your team need to make?**, describe the task and the outcome. Select **Upload file** to add the procedure. You can also enter the owner’s account under **How the task owner decides** and select **Add explanation**.
+2. Select **Organize the work**. The workspace shows a receipt while the review runs. When it is ready, open the passages Gemini cites, check the questions and select **Prepare a practice test**.
+3. Select **Record review of these conditions**, enter the reviewer and designated approver, check the cited material, then create the approval link. The approver opens it in a separate browser session to confirm the conditions. Back in the original tab, select **Check approval status**. [Approval guide](https://judgment-transfer-unql76xapq-an.a.run.app/help/approval?lang=en)
+4. Read a case file or enter the case manually, confirm the facts and initial state, then select **Try the original instructions**. For a case that needs clarification, select **Find what needs explaining**. Enter what the owner checks, select **Draft the guidance**, and have the new version reviewed and approved.
+5. Select **Try the same cases with the guidance**. Check what changed and who acts next. **Finalize this result** saves the responsible person, time, evidence and optional note. To test the rule on a different case, select **Check a new case** and record your own judgment before revealing JT’s result.
 
-1. Enter **Job and intended result**. Select **Upload file**, or write an **Explanation or comment** and select **Add explanation**.
-2. Select **Organize the work** and review the clarification questions and evidence. Select **Prepare a practice test** to create proposed conditions.
-3. Enter the **Responsible person**, review the conditions, and approve them. Read a case file or enter example cases manually; confirm each case’s facts and initial state.
-4. Select **Try the original instructions**. In step 2, select **Find what needs explaining**, answer the question, and select **Draft the guidance**. Review and approve the proposed guidance.
-5. Select **Try the same cases with the guidance**, then inspect the comparison and each case’s evidence. **Finalize this result** records the result with the responsible person, timestamp and optional note.
+**Procedure files.** A workspace accepts up to five files totalling 20 MiB. Per-file limits are TXT 1 MiB, text PDF 5 MiB and 10 pages, PNG/JPEG 2 MiB, and MP4 10 MiB and 60 seconds. An explanation saved as text counts as one file. Add individual case documents in the case section. Operations are recorded in the practice workspace.
 
-Supported materials are TXT, text PDF, PNG/JPEG and short MP4, up to five files and 20 MiB in total. Individual file limits appear beside the upload control. Review extracted facts before confirming them; missing facts remain unknown. Test actions affect only the isolated practice workspace.
-
-**Continue saved work** reopens work previously used in the same tab. **Saved tests** opens earlier runs. **Decision history** lets you inspect finalized records and compare versions. Finalized records cannot be edited; deleting a selected record or resetting its history requires confirmation.
+**Return to a review.** Use the link on the review receipt while a request is processing. **Continue saved work** reopens available work on the same browser. **Saved tests** reopens an earlier run. Finalized records and supporting evidence are available in **Decision history**. [Help with materials](https://judgment-transfer-unql76xapq-an.a.run.app/help/materials?lang=en) · [Help with results and new cases](https://judgment-transfer-unql76xapq-an.a.run.app/help/compare?lang=en)
 
 ## Run a local simulation
 
-Requires Python 3.12. From the repository root:
+Use Python 3.12. For MP4 validation, install FFmpeg so `ffprobe` is on the command path. Run these commands from the repository root on a POSIX shell:
 
 ```bash
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.lock
-JT_MODE=MOCK .venv/bin/python app/main.py
+bash jt local
 ```
 
-Open `http://127.0.0.1:8080`. The **Local workspace** label identifies this offline mode. Use the LIVE application for Gemini-assisted material review and guidance preparation. Approved workflow cases execute through the application’s rule engine.
+Open `http://127.0.0.1:8080/?lang=en`. In **Explore all examples**, an example workspace lets you try the supplied procedure and explanation without cloud credentials. The local mode label reads **Simulation**. Use the public application for new Gemini reviews and the published comparison records.
 
-Run the current release’s local tests:
+Run the release’s local unit tests:
 
 ```bash
 PYTHONPATH=app .venv/bin/python -m unittest discover -s tests
@@ -38,8 +40,6 @@ PYTHONPATH=app .venv/bin/python -m unittest discover -s tests
 
 ## Google Cloud deployment
 
-The `Dockerfile` builds the v1.0.98 application for Cloud Run. It runs in LIVE mode with Firestore Native, a private Cloud Storage bucket, Vertex AI credentials through the Cloud Run service account, and the session and admin secrets in Secret Manager. [Architecture and implementation](docs/architecture.md)
+The `Dockerfile` builds the public v1.0.98 application. A LIVE deployment requires `JT_MODE=LIVE`, Vertex AI access for the service account, Firestore Native, a private Cloud Storage bucket, session and admin secrets, and a Cloud Tasks review queue with a configured worker URL. [Architecture and implementation](docs/architecture.md) · [Release and source verification](docs/distribution.md)
 
-The original numbered Cloud Shell runbook remains available in its [v1.0.39 checkout](https://github.com/solidfdn/judgment-transfer/blob/3f84e79f7c096f913b837f67bec7554e70051517/START_HERE.md#deploy-a-new-google-cloud-environment). Follow that checkout’s procedures for installations based on that release. For an existing installation, use the update procedure supplied for its version and keep its `.jt/` checkpoint.
-
-[Distribution and verification](docs/distribution.md)
+The original numbered Cloud Shell runbook is preserved with the [v1.0.39 release](https://github.com/solidfdn/judgment-transfer/blob/3f84e79f7c096f913b837f67bec7554e70051517/START_HERE.md#deploy-a-new-google-cloud-environment). For an existing installation, follow its version-specific updater and preserve its `.jt/` checkpoint.
