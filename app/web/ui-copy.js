@@ -21,15 +21,28 @@ globalThis.JTUiCopy=(()=>{
   },actions:{route_approval:['route approval','APPROVAL_QUEUE','Send to the approval team'],hold_case:['hold case','HELD','Wait for clarification']},states:{NEW:'Not yet processed',APPROVAL_QUEUE:'Waiting for the approval team',HELD:'Waiting for clarification'}}
  };
  const humanize=v=>{const s=String(v??'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();return /^[A-Z\d ]+$/.test(s)?s.charAt(0)+s.slice(1).toLowerCase():s.charAt(0)+s.slice(1);};
- const value=v=>v===null||v===undefined?'Not supplied':v===true?'Yes':v===false?'No':Array.isArray(v)?v.map(value).join(', '):String(v);
+ const copy=text=>globalThis.JTLocale?.copy(text) ?? text;
+ const value=v=>v===null||v===undefined?copy('Not supplied'):v===true?copy('Yes'):v===false?copy('No'):Array.isArray(v)?v.map(value).join(', '):String(v);
  function sample(domain){const s=samples[domain?.domain_id];return s&&domain.source_hashes?.[s.source]===s.hash?s:null;}
  function definition(domain,id){return [...(domain?.input_fields||[]),...(domain?.state_fields||[])].find(f=>f.field_id===id);}
- function field(domain,id){const f=definition(domain,id),p=sample(domain)?.fields[id];return f&&p&&f.label===p[0]&&f.description===p[1]?{label:p[2],description:p[3]}:{label:f?.label||humanize(id),description:f?.description||''};}
- function title(domain){const p=sample(domain)?.title;return p&&domain.title===p[0]?p[1]:domain?.title||'';}
- function goal(domain){const p=sample(domain)?.goal;return p&&domain.goal===p[0]?p[1]:domain?.goal||'';}
- function state(domain,id,v){const s=sample(domain),f=definition(domain,id),p=s?.fields[id];return id==='status'&&typeof v==='string'&&s?.states[v]&&f&&p&&f.label===p[0]&&f.description===p[1]?s.states[v]:value(v);}
- function action(domain,id){const a=domain?.actions?.find(a=>a.action_id===id),p=sample(domain)?.actions[id];if(a&&p&&a.label===p[0]&&a.effects?.length===1&&a.effects[0].field_id==='status'&&a.effects[0].value===p[1])return p[2];return a?.label||humanize(id||'No action');}
- function condition(domain,c){const label=field(domain,c.field_id).label,op={eq:'is',ne:'is not',gt:'is more than',gte:'is at least',lt:'is less than',lte:'is at most',in:'is one of'};return c.operator==='exists'?label+(c.value===false?' is not supplied':' must be known'):label+' '+(op[c.operator]||c.operator)+' '+(c.rhs_field_id?field(domain,c.rhs_field_id).label:value(c.value));}
+ function field(domain,id){const f=definition(domain,id),p=sample(domain)?.fields[id];return f&&p&&f.label===p[0]&&f.description===p[1]?{label:copy(p[2]),description:copy(p[3])}:{label:f?.label||humanize(id),description:f?.description||''};}
+ function title(domain){const p=sample(domain)?.title;return p&&domain.title===p[0]?copy(p[1]):domain?.title||'';}
+ function goal(domain){const p=sample(domain)?.goal;return p&&domain.goal===p[0]?copy(p[1]):domain?.goal||'';}
+ function state(domain,id,v){const s=sample(domain),f=definition(domain,id),p=s?.fields[id];return id==='status'&&typeof v==='string'&&s?.states[v]&&f&&p&&f.label===p[0]&&f.description===p[1]?copy(s.states[v]):value(v);}
+ function action(domain,id){const a=domain?.actions?.find(a=>a.action_id===id),p=sample(domain)?.actions[id];if(a&&p&&a.label===p[0]&&a.effects?.length===1&&a.effects[0].field_id==='status'&&a.effects[0].value===p[1])return copy(p[2]);return a?.label||(id?humanize(id):copy('No action'));}
+ function condition(domain,c) {
+  const label=field(domain,c.field_id).label;
+  const target=c.rhs_field_id?field(domain,c.rhs_field_id).label:value(c.value);
+  if(globalThis.JTLocale?.language==='ja') {
+   if(c.operator==='exists')return label+(c.value===false?'：情報なし':'：情報が必要');
+   if(c.operator==='eq'&&!c.rhs_field_id)return label+'：'+target;
+   const test={eq:'と一致',ne:'と異なる',gt:'より大きい',gte:'以上',lt:'未満',lte:'以下',in:'のいずれか'};
+   return label+'：'+target+(test[c.operator]||' '+c.operator);
+  }
+  if(c.operator==='exists')return label+(c.value===false?' is not supplied':' must be known');
+  const op={eq:'is',ne:'is not',gt:'is more than',gte:'is at least',lt:'is less than',lte:'is at most',in:'is one of'};
+  return label+' '+(op[c.operator]||c.operator)+' '+target;
+ }
  function summary(c,fallback){if(!c)return fallback;return String(c.raw_text||'').replace(/\s*Recorded facts are authoritative; null means unknown\.\s*$/,'').split(/The recorded facts below|\s*\{/)[0].trim()||fallback;}
  return Object.freeze({field,title,goal,state,action,condition,summary,value,humanize});
 })();

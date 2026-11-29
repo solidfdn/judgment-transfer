@@ -20,14 +20,30 @@ def preparation_transport_pair(a,b):
     return b.get('code_hash')=='d45fc6052024e9852054fff188aec41b9558c1886d4950c1876bc6cc82f6d036'
 
 def compare(service,before_id,after_id,ctx):
-    before=service.run_view(before_id,ctx);after=service.run_view(after_id,ctx)
+    return compare_views(service.run_view(before_id, ctx), service.run_view(after_id, ctx), before_id, after_id)
+
+
+def completed_cases(view):
+    """A stopped run can be inspected even when it produced no final decision."""
+    tasks = view.get('tasks', [])
+    return (view['metrics']['complete'] and bool(tasks)
+            and all(t['status'] == 'COMPLETED' and t['receipt_ids'] for t in tasks))
+
+
+def compare_views(before, after, before_id, after_id):
     a,b=before['run'],after['run']
     same_code=a.get('code_hash')==b.get('code_hash') and bool(a.get('code_hash'))
     audited=frozenset((a.get('code_hash'),b.get('code_hash')))==AUDITED_TEACHING_PATCH
     preparation_patch=preparation_transport_pair(a,b)
     checks={k:a.get(k) is not None and a.get(k)==b.get(k) for k in
             ('workspace_id','mode','split','dataset_hash','repeats','case_ids','model_settings')}
-    checks.update(execution_protocol=a.get('execution_protocol')==b.get('execution_protocol'),code=same_code or audited or preparation_patch,complete=before['metrics']['complete'] and after['metrics']['complete'],
+    checks['linked_baseline'] = not b.get('restart_of_run_id') and b.get('practice_role') != 'baseline' and (not b.get('baseline_run_id') or b['baseline_run_id'] == before_id)
+    # The formal model research comparisons count failed attempts in their scores.
+    # A before/after practice pair must have a final recorded decision for every case.
+    complete = before['metrics']['complete'] and after['metrics']['complete']
+    if a['arm'] == b['arm'] == 'C_JT_RULES' and a['split'] == b['split'] == 'dev':
+        complete = completed_cases(before) and completed_cases(after)
+    checks.update(execution_protocol=a.get('execution_protocol')==b.get('execution_protocol'),code=same_code or audited or preparation_patch,complete=complete,
                   current_evidence=not before['metrics']['stale'] and not after['metrics']['stale'],
                   guidance_order=a['domain']['version']<b['domain']['version'],
                   arms=a['arm'] in ('A_SOURCE_ONLY','C_JT_RULES') and b['arm']=='C_JT_RULES',

@@ -1,6 +1,6 @@
 # Architecture and implementation
 
-The [README diagram](../README.md#architecture) shows the approved-workflow path in application **1.0.39**.
+The [README diagram](../README.md#architecture) shows the approved-workflow path in application **1.0.98**.
 
 ## Preparation and approval
 
@@ -27,7 +27,7 @@ The application checks approval, source versions and case-state freshness before
 
 A comparison pairs the original and revised conditions with the same cases, facts, starting states and execution protocol. The application exposes saved results, evidence, history and exports for inspection.
 
-The recorded demo reads a separately published snapshot through a read-only endpoint. Its case outcomes and handover checklist are described in the [current example](../README.md#a-concrete-example-expense-document-checks).
+The recorded demo reads a separately published snapshot through a read-only endpoint. Its case outcomes and handover checklist are described in the [current example](../README.md#grand-finale-walkthrough).
 
 ## Original evaluation paths
 

@@ -1,5 +1,6 @@
 """Named, non-editable snapshots with explicit owner-confirmed deletion."""
 import copy
+import time
 from core.models import JTError, digest
 from service import ident, now, required
 from storage.repository import DELETE
@@ -13,14 +14,24 @@ def actor(body):
 
 def prepared(service, ws, ctx, body, kind, snapshot, sources):
     person = actor(body); rid = ident('record', ctx, kind); key = ('history', rid)
+    gated = ws.get('approval_process') == 'review_then_approve' and kind in ('workflow_approval', 'teaching_approval', 'workflow_reuse')
+    review = ctx.get('approval_review') if gated else None
+    if gated and not review:
+        raise JTError('REVIEW_REQUIRED', 'Record the task owner’s review and open the responsible person’s approval link.', 403)
     record = {'record_id': rid, 'workspace_id': ws['workspace_id'], 'kind': kind,
               **person, 'recorded_at': now(), 'snapshot': copy.deepcopy(snapshot),
               'source_metadata': copy.deepcopy(sources),
               'source_hashes': {s['source_id']: s['version_hash'] for s in sources},
-              'actor_session_hash': digest(ctx['owner'])[:24]}
+              'actor_session_hash': digest(ctx.get('signing_session',ctx['owner']))[:24]}
+    if review:
+        record['task_owner_review'] = {k:review[k] for k in ('request_id','reviewer_name','reviewed_at','review_note','approver_name','proposal_hash')}
     def append(values):
         w = values[('workspaces', ws['workspace_id'])]
         if values[key] is not None: raise JTError('VERSION_CONFLICT', 'This record already exists and cannot be overwritten.', 409)
+        if review:
+            if w.get('pending_approval_id') != review['request_id'] or w['source_ids'] != review['source_ids'] or review['expires'] <= time.time() or (review['kind'] == 'workflow' and w.get('draft_id') != review['target']):
+                raise JTError('STALE', 'This proposal was replaced or the approval link expired.', 409)
+            w.pop('pending_approval_id')
         ids = w.setdefault('history_ids', [])
         if len(ids) >= 200: raise JTError('INPUT_TOO_LARGE', 'Maximum 200 finalized records per workspace.', 413)
         record['previous_record_id'] = ids[-1] if ids else None

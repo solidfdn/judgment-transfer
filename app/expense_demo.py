@@ -8,6 +8,15 @@ from service import now
 
 FIXTURE=Path(__file__).parent/'fixtures/expense_review_usd'
 
+EXPENSE_RECORD_FIELDS = {
+    'claimant_name': 'claimant_name', 'guest_name': 'receipt_guest_name',
+    'approved_start_date': 'approved_stay_start', 'approved_end_date': 'approved_stay_end',
+    'actual_start_date': 'receipt_stay_start', 'actual_end_date': 'receipt_stay_end',
+    'receipt_addressed_to': 'receipt_addressee_name', 'claimed_amount': 'claimed_amount_usd',
+    'receipt_employee_paid_amount': 'employee_payment_amount_usd',
+    'receipt_payment_status': 'employee_payment_status',
+}
+
 
 def recorded_decision_matches(view, task, case, target):
     traces={t['trace_id']:t for t in view.get('traces',[])}
@@ -119,11 +128,11 @@ def publish(service, body, ctx):
     rows=[]
     for i,c in enumerate(cases):
         f=c['facts'];task=(b if i<4 else h)['tasks'][i if i<4 else i-4]
-        facts={new:f[old] for old,new in [('claimant_name','claimant_name'),('receipt_guest_name','guest_name'),('approved_stay_start','approved_start_date'),('approved_stay_end','approved_end_date'),('receipt_stay_start','actual_start_date'),('receipt_stay_end','actual_end_date'),('receipt_addressee_name','receipt_addressed_to'),('claimed_amount_usd','claimed_amount'),('employee_payment_amount_usd','receipt_employee_paid_amount'),('employee_payment_status','receipt_payment_status')]}
+        facts={published:f[original] for published,original in EXPENSE_RECORD_FIELDS.items()}
         rows.append({'id':c['case_id'],'split':c['split'],'title':titles[i],'facts':facts,
             'before':a['tasks'][i]['decision']['action_id'] if i<4 else None,'after':task['decision']['action_id'],
             'trace_id':task['trace_ids'][-1],'run_id':(b if i<4 else h)['run']['run_id'],
-            'decision_origin':task.get('decision_origin','MODEL'),
+            'decision_origin':task.get('decision_origin','MODEL'),'rule_ids':task['decision']['rule_ids'],
             'explanation':task['decision']['explanation'],'note':notes[i]})
     traces={t['trace_id']:t for v in (b,h) for t in v.get('traces',[])}
     data={'demo_version':'1.0.39' if personal else '1.0.38','execution_protocol':PROTOCOL,'currency':'USD','kind':'RECORDED_LIVE_EXECUTION','recorded_at':now(),

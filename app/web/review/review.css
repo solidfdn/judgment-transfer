@@ -10,3 +10,29 @@ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px
 table{width:100%;border-collapse:collapse;font-size:13px;margin:14px 0}th{text-align:left;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}td,th{padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}td:first-child{font-weight:650}.scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}.scroll table{min-width:520px}.state{font-family:monospace;font-size:13px;background:var(--soft);padding:12px;margin:8px 0;overflow-wrap:anywhere}details{margin:16px 0;font-size:13px;min-width:0}summary{cursor:pointer;font-weight:650;color:var(--green);line-height:1.6;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.65;background:var(--soft);border-radius:6px;padding:14px;max-width:100%;overflow:auto}footer{font-size:11px;line-height:1.75;color:var(--muted);border-top:1px solid var(--line);margin-top:30px;padding:18px 0 0}#status:empty{display:none}#status{font-size:13px;color:var(--muted)}[hidden]{display:none!important}
 @media(max-width:760px){header{padding:15px 18px;gap:12px}.brand{font-size:19px}.badge{font-size:10px;padding:4px 7px}.heading{align-items:flex-start;flex-direction:column;gap:14px}.heading>.button{font-size:12px;padding:8px 12px}.grid{grid-template-columns:1fr;gap:18px}.toolbar{padding:21px 0 14px}.toolbar span{flex-basis:100%;font-size:12px}main{padding:24px 18px}h1{font-size:27px}h2{font-size:20px}.card{padding:20px;margin-bottom:18px}nav{gap:0;margin-bottom:20px}nav button{padding:12px 4px;font-size:12px}.metrics{gap:8px}.metric{padding:13px 11px;font-size:12px}.metric strong{font-size:24px}.result-action{font-size:17px}#case-detail>.grid{gap:20px}#case-detail>.grid>.card+article{padding-left:0;padding-top:20px;border-left:0;border-top:1px solid var(--line)}}
 @media(max-width:480px){header{align-items:flex-start;flex-wrap:wrap}.badge{font-size:9px;margin-left:auto}.metrics{grid-template-columns:1fr;gap:8px}.metric{padding:14px 16px}.metric strong{font-size:25px;margin:3px 0}.decision{min-height:0}.result-action{font-size:18px;margin:6px 0}.decision p{margin-top:4px}nav button{font-size:11px;padding:11px 3px}.toolbar select{flex:1}.row select{max-width:100%}.spread{align-items:flex-start}.spread .tag{font-size:9px}blockquote{font-size:15px}}
+.review-settings,.review-language {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.review-settings {justify-content:flex-end}
+.review-language {gap:2px}
+.review-language button {color:var(--jt-muted);background:#fff;border:1px solid transparent;padding:7px 8px;font-size:12px}
+.review-language [aria-pressed="true"] {color:var(--jt-blue);border-color:var(--jt-blue)}
+.review-translation{margin-top:12px;white-space:pre-line;overflow-wrap:anywhere}
+.review-source-language{display:block;color:var(--muted);font-size:12px;font-weight:600;margin-top:12px}
+.jt-review .source,.jt-review blockquote,.jt-review .result-questions li {overflow-wrap:anywhere}
+@media(max-width:640px){.jt-review .jt-masthead {gap:8px}.review-settings{gap:3px}.review-settings .badge{white-space:normal}.review-language button{font-size:12px;padding:6px}}
+
+/* The Japanese heading separates the added explanation from the question. */
+.jt-review .heading h1:lang(ja) {
+  white-space: pre-line;
+  line-break: strict;
+  font-size: clamp(1.125rem, 5.55vw, 3rem);
+  line-height: 1.26;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 1000px) {
+  html:lang(ja) .jt-review .heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+}

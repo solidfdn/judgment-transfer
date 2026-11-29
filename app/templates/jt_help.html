@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ item.title if item is defined else (topics[topic].title if topic in topics else ui.title) }} · Judgment Transfer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='help/help.css', v='1.0.86') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='brand/japanese-type.css', v='ui87') }}">
+</head>
+<body class="jt-help">
+<header class="help-header">
+  <div class="help-shell help-header-inner">
+    <a href="{{ url_for('home', lang=lang) }}" class="help-brand"><img src="{{ url_for('static', filename='brand/jt-logo.png') }}" alt="Judgment Transfer"></a>
+    <a class="help-workspace" href="{{ workspace }}">{{ ui.open_workspace }}</a>
+    <nav class="help-language" aria-label="Language / 言語">
+      {% for code, label in [('ja', 'JP'), ('en', 'EN')] %}
+      {% if item is defined %}
+      {% set target = url_for('help_kit', kit=kit, lang=code) %}
+      {% elif topic == 'home' %}
+      {% set target = url_for('help_center', lang=code) %}
+      {% else %}
+      {% set target = url_for('help_center', topic=topic, lang=code) %}
+      {% endif %}
+      <a href="{{ target }}" lang="{{ code }}" hreflang="{{ code }}"{% if code == lang %} aria-current="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+</header>
+<main class="help-shell help-main">
+  <nav class="help-tabs" aria-label="{{ ui.categories }}">
+    {% for key, label in [('home', ui.title), ('starter-kits', ui.kits), ('materials', ui.manual), ('troubleshooting', ui.troubleshooting)] %}
+    {% set active = topic == key or key == 'materials' and topic in ['approval', 'compare', 'resume'] %}
+    <a href="{{ url_for('help_center', lang=lang) if key == 'home' else url_for('help_center', topic=key, lang=lang) }}"{% if active %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  {% if topic == 'home' %}
+  <div class="help-intro">
+    <h1>{{ ui.welcome }}</h1>
+    <p>{{ ui.welcome_body }}</p>
+    <a class="help-primary" href="{{ url_for('help_center', topic='starter-kits', lang=lang) }}">{{ ui.browse_kits }}</a>
+  </div>
+  <h2>{{ ui.by_task }}</h2>
+  <div class="help-grid">
+    {% for key, page in topics.items() %}
+    <a class="help-card" href="{{ url_for('help_center', topic=key, lang=lang) }}">
+      <h3>{{ page.title }}</h3><p>{{ page.intro }}</p>
+    </a>
+    {% endfor %}
+  </div>
+  {% elif topic == 'starter-kits' and item is undefined %}
+  <div class="help-intro">
+    <h1>{{ ui.kits }}</h1>
+    <p>{{ ui.kits_body }}</p>
+  </div>
+  <div class="help-grid">
+    {% for key, sample in kits.items() %}
+    <article class="help-card help-kit-card">
+      <h2>{{ sample.title }}</h2><p>{{ sample.intro }}</p>
+      <p class="help-case-count">{{ sample.scope }}</p>
+      <div class="help-actions">
+        <a class="help-primary" href="{{ url_for('help_kit', kit=key, lang=lang) }}">{{ ui.open_kit }}</a>
+        <a class="help-secondary" href="{{ url_for('help_kit_download', kit=key, lang=lang) }}" download>{{ ui.download_zip }}<span class="help-sr"> · {{ sample.title }}</span></a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% elif item is defined %}
+  <div class="help-intro">
+    <a href="{{ url_for('help_center', topic='starter-kits', lang=lang) }}">{{ ui.back_to_kits }}</a>
+    <h1>{{ item.title }}</h1>
+    <p>{{ item.intro }}</p>
+    <div class="help-actions">
+      <a class="help-primary" href="{{ workspace }}" target="_blank" rel="noopener">{{ ui.open_practice }}</a>
+      <a class="help-secondary" href="{{ url_for('help_kit_download', kit=kit, lang=lang) }}" download>{{ ui.download_zip }}</a>
+    </div>
+  </div>
+  <div class="help-reading">
+    <div class="help-article">
+      <h2 id="steps">{{ ui.steps }}</h2>
+      <ol class="help-steps">
+        {% for heading, paragraphs in item.steps %}
+        <li><h3>{{ heading }}</h3>{% for paragraph in paragraphs %}<p>{{ paragraph }}</p>{% endfor %}</li>
+        {% endfor %}
+      </ol>
+      <h2 id="new-cases">{{ ui.new_cases }}</h2>
+      <p>{{ ui.new_cases_note }}</p>
+      {% include 'jt_kit_cases.html' %}
+      <details class="help-disclosure" id="expected-decisions">
+        <summary>{{ ui.reveal_expected }}</summary>
+        {% include 'jt_kit_answers.html' %}
+      </details>
+    </div>
+    <aside class="help-side">
+      <h2>{{ ui.files }}</h2>
+      {% for folder, label in [('procedure', ui.procedure), ('cases', ui.cases), ('explanation', ui.explanation)] %}
+      <h3>{{ label }}</h3>
+      <ul>
+      {% for key, doc in item.documents.items() if doc.group == folder %}
+        <li><a href="{{ url_for('help_kit_file', kit=kit, key=key, lang=lang) }}" download>{{ doc.label }} <span class="help-type">TXT</span></a></li>
+      {% endfor %}
+      </ul>
+      {% endfor %}
+      <p>{{ ui.keep_separate }}</p>
+      <p><a href="{{ url_for('help_center', topic='troubleshooting', lang=lang) }}">{{ ui.troubleshooting }}</a></p>
+    </aside>
+  </div>
+  {% else %}
+  {% set page = topics[topic] %}
+  <div class="help-intro"><h1>{{ page.title }}</h1><p>{{ page.intro }}</p></div>
+  <div class="help-reading">
+    <div class="help-article">
+      {% for item in page.sections %}
+      <section id="{{ item.id }}" class="help-section">
+        <h2>{{ item.title }}</h2>
+        {% for paragraph in item.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+        {% if item.action is defined %}
+        <p><a href="{{ url_for('home', lang=lang) }}{{ item.action[0] }}" target="_blank" rel="noopener">{{ item.action[1] }}</a></p>
+        {% endif %}
+      </section>
+      {% endfor %}
+      {% if page.next %}
+      <a class="help-secondary" href="{{ url_for('help_center', topic=page.next, lang=lang) }}">{{ ui.next_guide }} {{ topics[page.next].title }}</a>
+      {% endif %}
+    </div>
+    <aside class="help-side">
+      <h2>{{ ui.on_this_page }}</h2>
+      <ul>{% for item in page.sections %}<li><a href="#{{ item.id }}">{{ item.title }}</a></li>{% endfor %}</ul>
+      <h3>{{ ui.related }}</h3>
+      <ul>{% for key, other in topics.items() if key != topic %}<li><a href="{{ url_for('help_center', topic=key, lang=lang) }}">{{ other.title }}</a></li>{% endfor %}</ul>
+    </aside>
+  </div>
+  {% endif %}
+</main>
+<footer class="help-shell help-footer">Judgment Transfer · SOLIFAN</footer>
+</body>
+</html>

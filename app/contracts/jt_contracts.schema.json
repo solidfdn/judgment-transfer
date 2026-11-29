@@ -222,6 +222,13 @@
         },
         "terminal": {
           "type": "boolean"
+        },
+        "disposition": {
+          "type": "string",
+          "enum": [
+            "HOLD",
+            "PROPOSE"
+          ]
         }
       },
       "required": [
@@ -267,6 +274,16 @@
             "string",
             "null"
           ]
+        },
+        "followup_step": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 480
+        },
+        "followup_owner": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
         }
       },
       "required": [
@@ -339,6 +356,28 @@
           "properties": {},
           "required": [],
           "additionalProperties": true
+        },
+        "default_handoff": {
+          "type": "object",
+          "properties": {
+            "followup_step": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 480
+            },
+            "followup_owner": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "source_ref": {
+              "$ref": "#/$defs/SourceRef"
+            }
+          },
+          "required": [
+            "source_ref"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -395,6 +434,11 @@
           "properties": {},
           "required": [],
           "additionalProperties": true
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
         }
       },
       "required": [

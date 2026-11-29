@@ -1,30 +1,49 @@
 {
-  "product": "Judgment Transfer",
-  "owner": "SOLIFAN",
-  "spec_version": "1.0",
-  "package_version": "1.0.39+docs.1",
-  "app_version": "1.0.39",
+  "app_version": "1.0.98",
   "baseline_spec": {
     "path": "baseline/Judgment_Transfer_Development_Spec_v1.0_20261010.docx",
     "sha256": "8585fe58d7fdf3511771c0214e960ee7c4091209f7cf60ab5826ca984fb82e07"
   },
   "contracts": {
     "path": "app/contracts/jt_contracts.schema.json",
-    "sha256": "fd1cde811044a19a89e4090d17f62e18e010e4b6b272abdf57b7a6f767a10648"
+    "sha256": "83ce9365f70f760c5c920ed54ff8a03ac6339acfdff18cc542c68d2aeffd216f"
+  },
+  "current_demo": {
+    "case_executions": {
+      "additional": 2,
+      "after": 4,
+      "before": 4
+    },
+    "design": "verification/RECEIPT139_DESIGN.md",
+    "evidence": "verification/RELEASE139_STATUS.md",
+    "execution_model_calls": 0,
+    "fixture": "app/fixtures/expense_review_usd139",
+    "scenario": "PERSONAL_RECEIPT_139"
+  },
+  "current_execution": {
+    "commit": "Approval, source versions and case-state freshness are checked; case state and execution receipt are committed atomically.",
+    "comparison": "Original and revised conditions use the same engine, code, cases, facts and starting states.",
+    "execution": "The shared three-valued rule engine applies approved declarative conditions to confirmed facts and a frozen starting state.",
+    "hold_conditions": [
+      "A required condition is unknown.",
+      "Applicable actions conflict."
+    ],
+    "preparation": "Gemini proposes material reviews, questions, workflows and guidance; people review and approve the conditions.",
+    "protocol": "APPROVED_RULE_ENGINE_V1"
+  },
+  "distribution_revision": {
+    "application_code_sha256": "61ef0f1ab993bfec4e59483aebe7506a87323e26b9cf469e8449cd6b258e0b01",
+    "scope": "public application synchronization and Grand Finale documentation",
+    "source_commit": "3f84e79f7c096f913b837f67bec7554e70051517"
   },
   "fixed": {
-    "delivery": "one ZIP with complete code and numbered Google Cloud Shell runbook",
-    "screens": [
-      "Sources",
-      "Teach",
-      "Results"
-    ],
-    "runtime": "Python 3.12 / Flask / vanilla JS",
+    "approval": "explicit human approval, immutable versions, CAS",
     "cloud": [
       "Cloud Run",
       "Firestore Native",
       "private Cloud Storage"
     ],
+    "delivery": "one ZIP with complete code and numbered Google Cloud Shell runbook",
     "model": "gemini-3.5-flash",
     "model_location": "global",
     "modes": [
@@ -32,52 +51,33 @@
       "MOCK",
       "RECORDED read-only"
     ],
-    "approval": "explicit human approval, immutable versions, CAS"
-  },
-  "current_execution": {
-    "protocol": "APPROVED_RULE_ENGINE_V1",
-    "preparation": "Gemini proposes material reviews, questions, workflows and guidance; people review and approve the conditions.",
-    "execution": "The shared three-valued rule engine applies approved declarative conditions to confirmed facts and a frozen starting state.",
-    "commit": "Approval, source versions and case-state freshness are checked; case state and execution receipt are committed atomically.",
-    "comparison": "Original and revised conditions use the same engine, code, cases, facts and starting states.",
-    "hold_conditions": [
-      "A required condition is unknown.",
-      "Applicable actions conflict."
+    "runtime": "Python 3.12 / Flask / vanilla JS",
+    "screens": [
+      "Sources",
+      "Teach",
+      "Results"
     ]
   },
   "implementation_bounds": {
-    "case_step_cap": 8,
-    "domain_fields_max": 60,
-    "domain_actions_max": 20,
-    "domain_rules_max": 100,
+    "admin_judgment_allowance_including_preparation_and_retries": 320,
+    "browser_owner_cookie_max_age_days": 31,
     "case_import_max": 40,
-    "source_max_files": 5,
-    "source_max_total_MiB": 20,
+    "case_step_cap": 8,
+    "domain_actions_max": 20,
+    "domain_fields_max": 60,
+    "domain_rules_max": 100,
     "public_session_minutes": 60,
     "public_session_minutes_scope": "CSRF renewal; preserve the owner in a valid signed browser cookie.",
-    "browser_owner_cookie_max_age_days": 31,
-    "admin_judgment_allowance_including_preparation_and_retries": 320
-  },
-  "current_demo": {
-    "scenario": "PERSONAL_RECEIPT_139",
-    "fixture": "app/fixtures/expense_review_usd139",
-    "case_executions": {
-      "before": 4,
-      "after": 4,
-      "additional": 2
-    },
-    "execution_model_calls": 0,
-    "design": "verification/RECEIPT139_DESIGN.md",
-    "evidence": "verification/RELEASE139_STATUS.md"
+    "source_max_files": 5,
+    "source_max_total_MiB": 20
   },
   "original_evaluation": {
     "application_version": "1.0.15",
     "design": "24 unique holdout cases x 3 arms x 3 repeats = 216 nominal judgments",
     "report": "evaluation/EVALUATION_REPORT.md"
   },
-  "distribution_revision": {
-    "scope": "public documentation and package metadata",
-    "source_commit": "71efc3cc6178d996fb62bbc78543aeb5c38a986a",
-    "application_code_sha256": "285bf2e577cecbcece2c9a178975d0fd908f4d9818d8109f1e149c861543b76b"
-  }
+  "owner": "SOLIFAN",
+  "package_version": "1.0.98+docs.1",
+  "product": "Judgment Transfer",
+  "spec_version": "1.0"
 }

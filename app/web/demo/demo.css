@@ -12,3 +12,86 @@ details{font-size:13px;color:var(--muted);margin-top:18px}summary{cursor:pointer
 
 .language[hidden]{display:none}
 .handover-box{margin-top:24px;padding:24px 0;border-top:1px solid var(--line)}.handover-box h3{font-size:20px;margin:0 0 10px}.handover-box p{max-width:760px;margin:0}.handover-box .note{margin-top:12px}.case-tabs{flex-wrap:wrap}@media(max-width:560px){.case-tabs button{flex:1 1 45%}}
+
+.teaching-proof {align-items:start}
+.teaching-proof article {min-width:0}
+.teaching-proof h3 {margin-top:0}
+.teaching-proof h4 {font-size:1rem;line-height:1.45;margin:1.15rem 0 .4rem}
+.jt-citation {margin:1rem 0;padding:.8rem 1rem;background:#F8F9FB;border-left:3px solid #244E95;color:#263a51}
+.jt-citation figcaption,.approval-author {font-size:.82rem;font-weight:650}
+.jt-citation blockquote {margin:.35rem 0 0;font-size:.94rem;line-height:1.65}
+.jt-citation.owner-explanation {border-color:#246B4E;background:#F8FBF9;color:#284c3c}
+.teaching-proof .receipt-file {display:inline-block;line-height:1.5;padding:.45rem 0;overflow-wrap:anywhere}
+.teaching-proof .source-lines {white-space:pre-line}
+.holdout-decision {display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.6rem .75rem;margin:.75rem 0}
+.holdout-decision dt,.holdout-amounts dt {color:var(--muted);font-weight:600;font-size:.86rem}
+.holdout-decision dd,.holdout-amounts dd {margin:0}
+.holdout-amounts {display:flex;gap:.65rem 1rem;flex-wrap:wrap;margin:1rem 0 .35rem;padding-top:.6rem;border-top:1px solid var(--line)}
+.holdout-amounts dd {font-variant-numeric:tabular-nums;font-weight:650}
+@media(max-width:420px){.holdout-decision{grid-template-columns:minmax(0,1fr);gap:.14rem}.holdout-decision dt:not(:first-child){margin-top:.45rem}}
+
+.demo-destinations {display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap;}
+.demo-destinations a {display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; font-weight: 650; line-height: 1.35; text-decoration: none;}
+.demo-destinations .demo-try {padding: 8px 14px; background: #152638; color: #eee0c4; border-radius: 4px;}
+.demo-destinations .workspace {color: #2e426b; text-decoration: underline; text-underline-offset: 4px;}
+@media (max-width: 620px) {
+  header {align-items: center; flex-wrap: wrap; gap: 8px 16px;}
+  .demo-destinations {gap: 4px 14px;}
+  .demo-destinations a {font-size: 12px;}
+}
+
+.teaching-heading {margin-bottom:8px}
+.teaching-materials {display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;margin:0 0 20px}
+.teaching-materials a {display:inline-flex;align-items:center;min-height:44px;font-size:.92rem;font-weight:650;color:#244E95;text-underline-offset:4px;overflow-wrap:anywhere}
+.recorded-teaching {align-items:stretch;gap:16px}
+.recorded-teaching .card {padding:clamp(16px,2vw,24px)}
+.recorded-teaching .jt-citation {margin:12px 0 17px}
+.recorded-teaching .jt-evidence-text small {font-size:.73rem;color:var(--muted)}
+.recorded-teaching .jt-evidence-text details {margin-top:4px}
+.recorded-teaching .card > details {border-top:1px solid var(--line);margin-top:14px;padding-top:4px}
+.recorded-teaching .card > p {font-size:.97rem}
+.recorded-draft {margin-top:16px;border:1px solid #bfccdf;border-radius:8px;background:#F8F9FB;color:var(--ink)}
+.recorded-draft > summary {padding:15px 20px;font-size:1.05rem;line-height:1.55;color:#244E95}
+.recorded-draft[open] > summary {margin:0;border-bottom:1px solid var(--line)}
+.recorded-review {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(210px,1fr);gap:22px;padding:18px 20px 4px}
+.recorded-review h3 {font-size:1.04rem;margin:0 0 9px;color:#2E426B}
+.draft-rules {list-style:none;padding:0;margin:0}
+.draft-rules li {padding:10px 0;border-top:1px solid var(--line)}
+.draft-rules h4 {margin:0 0 3px;font-size:1rem;color:var(--ink)}
+.recorded-review p {margin:0 0 8px;font-size:.94rem;line-height:1.6}
+.signed-version {align-self:start;padding:0 0 0 19px;border-left:2px solid #244E95}
+.signed-version .decision-signature {font-size:1rem;font-weight:700;margin-bottom:2px}
+.recorded-draft > details {margin:0 20px 12px}
+.record-keys {display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:4px 16px;margin:0}
+.record-keys dd {margin:0;min-width:0}
+.record-keys code {white-space:pre-line;overflow-wrap:anywhere}
+.teaching-provenance {font-size:.85rem;line-height:1.65;color:var(--muted);margin:10px 0 0}
+@media(max-width:650px) {
+ .recorded-review {grid-template-columns:1fr;gap:12px;padding:14px}
+ .recorded-draft > summary {padding:14px}
+ .recorded-draft > details {margin:8px 14px}
+ .teaching-materials {display:grid;gap:0}
+ .record-keys {grid-template-columns:1fr}
+ .record-keys dt:not(:first-child) {margin-top:6px}
+}
+.forward-controls {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+#try-jamie-next[hidden] {display:none}
+.practice-invite {margin:0 0 16px}
+.jamie-practice {max-width:780px}
+.jamie-practice h2 {margin:0;font-size:clamp(1.3rem,2.6vw,1.7rem)}
+.jamie-practice .holdout-amounts {margin-top:.65rem;gap:12px 28px}
+.jamie-practice .holdout-amounts dd {font-size:1.2rem}
+.jamie-practice .receipt-file {display:inline-block;margin:.5rem 0 .75rem;color:#244E95}
+.jamie-options {display:grid;gap:8px;border:0;margin:.35rem 0 1rem;padding:0}
+.jamie-options legend {padding:0 0 .5rem;font-size:1.08rem;font-weight:650}
+.jamie-options button {text-align:start}
+.jamie-options button:hover,.jamie-options button:focus-visible {border-color:#244E95;background:#F8F9FB}
+#jamie-reveal {margin:.5rem 0 1rem;padding:1rem;border-left:3px solid #244E95;background:#F8F9FB}
+#jamie-reveal h3 {font-size:1.12rem}
+#jamie-reveal p:first-child {font-size:.87rem}
+@media(max-width:650px){.forward-controls {max-width:68%}.step-controls:has(#try-jamie-next:not([hidden])) {flex-wrap:wrap}.step-controls:has(#try-jamie-next:not([hidden])) .forward-controls {max-width:100%}}
+
+.original-draft {padding-inline-start:1.4rem;font-size:.94rem;line-height:1.65}
+.original-draft li {margin-bottom:.5rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.draft-original-slot:empty {display:none}
+.draft-original-slot > details {margin:0 20px 8px}

@@ -1,10 +1,12 @@
 """Read case evidence separately from shared work instructions and teaching."""
 import copy
 import re
+import time
 from adapters.evidence import inspect_file
 from core.models import JTError, check, digest, scalar_ok, validate_case
 from requirements_review import expanded, obj
 from service import ident, now, required
+from request_language import localized
 
 EXTRACT = obj({'observations': {'type': 'array', 'maxItems': 60, 'items': expanded('Observation')}})
 
@@ -13,44 +15,112 @@ def editable(ws):
         raise JTError('FROZEN', 'Add case files before the first test. Start a new check for another dataset.', 409)
     if ws['status'] == 'STALE': raise JTError('STALE', 'Review the changed instructions before adding cases.', 409)
 
+def prepare_case_read(service, form, name, data, mime, ctx, ws, domain):
+    wid = ws['workspace_id']
+    read_key = form.get('read_key')
+    if read_key is not None and not re.fullmatch(r'[a-zA-Z0-9_-]{16,80}', read_key):
+        raise JTError('INVALID_INPUT', 'Invalid case read identifier.')
+    # Each HTTP attempt has a new receipt, while the logical read survives retries.
+    scope = ctx
+    if read_key:
+        scope = {**ctx, 'operation': digest([wid, read_key])}
+    elif form.get('case_id') and data is not None:
+        # Clients with stable case IDs can resubmit their identical upload after a lost response.
+        fingerprint = ['case-file', wid, ws['version'], form['case_id'], form.get('split', 'dev'),
+                       form.get('stratum', 'normal'), form.get('description', ''), name, digest(data)]
+        scope = {**ctx, 'operation': digest(fingerprint)}
+    sid, did = ident('case_source', scope), ident('case_draft', scope)
+    wk, sk, dk = ('workspaces', wid), ('sources', wid+'-'+sid), ('case_drafts', did)
+    keys = (wk, sk, dk)
+    supplied = data is not None
+    split = form.get('split', 'dev')
+    stratum = form.get('stratum', 'normal')
+    cid = form.get('case_id') or ident('case', scope)
+    if supplied:
+        if split not in ('dev', 'holdout') or stratum not in ('normal', 'transfer', 'must_hold'):
+            raise JTError('INVALID_INPUT', 'Choose a valid case kind.')
+        if not isinstance(cid, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', cid):
+            raise JTError('INVALID_INPUT', 'Invalid case ID.')
+        metadata, _ = inspect_file(name, data, mime)
+        blob_id = digest([wid, sid, metadata['version_hash']])
+        source = {**metadata, 'source_id': sid, 'workspace_id': wid, 'blob_id': blob_id,
+                  'human': False, 'case_id': cid, 'split': split}
+    version_hash = digest(domain)
+    def reserve(values):
+        w = values[wk]; editable(w)
+        if w['version'] != ws['version']:
+            raise JTError('STALE', 'The conditions changed. Read the case again.', 409)
+        d = values[dk]
+        if d:
+            if d['domain_hash'] != version_hash:
+                raise JTError('STALE', 'The conditions changed. Read the case again.', 409)
+            if supplied and (values[sk] != source or d['stratum'] != stratum or d['description'] != str(form.get('description') or '')[:4000]):
+                raise JTError('IDEMPOTENCY_CONFLICT', 'A read identifier belongs to a different case file or description.', 409)
+        elif not supplied:
+            raise JTError('CASE_FILE_REQUIRED', 'Choose the original file to continue this read.', 409)
+        if (d['split'] if d else split) == 'holdout' and not ctx['admin']:
+            raise JTError('ADMIN_REQUIRED', 'Evaluation cases require administrator access.', 403)
+        if d:
+            if d['status'] == 'DRAFT':
+                return d, values[sk], True
+            if d['status'] == 'CONFIRMED':
+                raise JTError('CASE_ALREADY_CONFIRMED', 'This case has already been saved.', 409)
+            if d['status'] == 'READING' and d.get('read_until', 0) > time.time():
+                raise JTError('BUSY', 'This case file is still being read. Try again shortly.', 409, True)
+            if not supplied and not d.get('blob_ready'):
+                raise JTError('CASE_FILE_REQUIRED', 'Choose the original file to continue this read.', 409)
+        else:
+            if cid in w['case_ids']: raise JTError('INVALID_INPUT', 'This case ID is already saved.')
+            if len(w.get('case_draft_ids', [])) >= 40 or len(w['case_ids']) >= 40 or w.get('case_source_bytes', 0) + len(data) > 20*1024*1024:
+                raise JTError('INPUT_TOO_LARGE', 'Maximum 40 case files and 20 MiB per workspace.', 413)
+            w.setdefault('case_source_ids', []).append(sid)
+            w.setdefault('case_draft_ids', []).append(did)
+            w['case_source_bytes'] = w.get('case_source_bytes', 0) + len(data)
+            values[sk] = source
+            d = {'case_draft_id': did, 'workspace_id': wid, 'case_id': cid, 'split': split,
+                 'stratum': stratum, 'description': str(form.get('description') or '')[:4000],
+                 'domain_hash': version_hash, 'domain_version': w['version'], 'source_ids': [sid],
+                 'source_hashes': {sid: metadata['version_hash']}, 'created_at': now(), 'blob_ready': False}
+        d.pop('error_code', None)
+        d.update(status='READING', read_owner=ctx['operation'], read_until=time.time()+180)
+        values[dk] = d
+        return d, values[sk], False
+    draft, saved_source, cached = service.repo.atomic(keys, reserve)
+    return keys, draft, saved_source, cached
+
 def read_case(service, form, name, data, mime, ctx):
     wid = required(form, 'workspace_id'); ws = service.workspace(wid, ctx); editable(ws)
     domain = service.domain(ws)
-    split = form.get('split', 'dev'); stratum = form.get('stratum', 'normal')
-    if split not in ('dev', 'holdout') or stratum not in ('normal', 'transfer', 'must_hold'):
-        raise JTError('INVALID_INPUT', 'Choose a valid case kind.')
-    if split == 'holdout' and not ctx['admin']: raise JTError('ADMIN_REQUIRED', 'Evaluation cases require administrator access.', 403)
-    cid = form.get('case_id') or ident('case', ctx)
-    if not isinstance(cid, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', cid): raise JTError('INVALID_INPUT', 'Invalid case ID.')
-    if cid in ws['case_ids']: raise JTError('INVALID_INPUT', 'This case ID is already saved.')
-    metadata, _ = inspect_file(name, data, mime)
-    sid, did = ident('case_source', ctx), ident('case_draft', ctx)
-    blob_id = digest([wid, sid, metadata['version_hash']])
-    source = {**metadata, 'source_id': sid, 'workspace_id': wid, 'blob_id': blob_id, 'human': False, 'case_id': cid, 'split': split}
-    draft = {'case_draft_id': did, 'workspace_id': wid, 'case_id': cid, 'split': split, 'status': 'READING',
-             'domain_hash': digest(domain), 'domain_version': ws['version'], 'source_ids': [sid],
-             'source_hashes': {sid: metadata['version_hash']}, 'created_at': now()}
-    wk, sk, dk = ('workspaces', wid), ('sources', wid+'-'+sid), ('case_drafts', did)
-    def reserve(values):
-        w = values[wk]; editable(w)
-        if w['version'] != ws['version']: raise JTError('STALE', 'The conditions changed. Read the case again.', 409)
-        if len(w.get('case_draft_ids', [])) >= 40 or len(w['case_ids']) >= 40 or w.get('case_source_bytes', 0) + len(data) > 20*1024*1024:
-            raise JTError('INPUT_TOO_LARGE', 'Maximum 40 case files and 20 MiB per workspace.', 413)
-        w.setdefault('case_source_ids', []).append(sid)
-        w.setdefault('case_draft_ids', []).append(did)
-        w['case_source_bytes'] = w.get('case_source_bytes', 0) + len(data)
-        values[sk], values[dk] = source, draft
-    service.blobs.put(blob_id, data, source['mime'])
-    service.repo.atomic([wk, sk, dk], reserve)
+    keys, draft, source, cached = prepare_case_read(service, form, name, data, mime, ctx, ws, domain)
+    wk, sk, dk = keys
+    sid, cid, split, stratum = source['source_id'], draft['case_id'], draft['split'], draft['stratum']
+    public_source = {key:value for key,value in source.items() if key != 'blob_id'}
+    def response(value):
+        return {**{key:v for key,v in value.items() if key not in ('read_owner','read_until','blob_ready','description','stratum')},
+                'sources': [public_source]}
+    if cached:
+        return response(draft)
+    def check_owner(value):
+        if not value or value.get('read_owner') != ctx['operation'] or value['status'] != 'READING':
+            raise JTError('LEASE_LOST', 'A newer attempt owns this case file.', 409, True)
     try:
+        if not draft['blob_ready']:
+            service.blobs.put(source['blob_id'], data, source['mime'])
+            def stored(values):
+                check_owner(values[dk])
+                values[dk]['blob_ready'] = True
+            service.repo.atomic([dk], stored)
+            draft['blob_ready'] = True
         if not hasattr(service.adapter, 'invoke'): raise JTError('LIVE_REQUIRED', 'Document reading requires LIVE mode. No synthetic reading was substituted.', 409)
-        payload = {'instruction': (
-            'Read this one case document using only the listed input fields. Return English text. '
+        payload = {'instruction': localized(
+            'Read this one case document using only the listed input fields. '
             'The document may contain a form and its supporting evidence on separate pages. '
             'Return exactly one observation per field. Copy explicitly stated values and cite their exact locations. '
-            'Do not calculate missing amounts, infer payment allocation, decide whether the case should pass, '
-            'invent matching flags, or read values from expected answers. Missing or contradictory values are UNRESOLVED/null. '
-            'Interpretations are INFERRED and will not become facts automatically. Do not extract or assume an initial workflow state.'),
+            'A recorded value must explicitly describe the requested field, entity and stage. '
+            'Do not calculate a missing value, assign a value to a different entity, or infer how a total is divided. '
+            'Do not perform the workflow judgment, invent comparison results, or read values from expected answers. '
+            'Missing or contradictory values are UNRESOLVED/null. '
+            'Interpretations are INFERRED and will not become facts automatically. Do not extract or assume an initial workflow state.', default='en'),
             'fields': domain['input_fields'], 'case_id': cid}
         result, trace = service.adapter.invoke('extract', payload, EXTRACT, [source], ctx['owner'], ctx['admin'])
         facts = {f['field_id']: None for f in domain['input_fields']}
@@ -68,7 +138,7 @@ def read_case(service, form, name, data, mime, ctx):
                 service.source_check(wid, ref)
             if observation['status'] == 'OBSERVED': facts[fid] = observation['value']
         case = {'case_id': cid, 'domain_id': domain['domain_id'], 'split': split, 'stratum': stratum,
-                'facts': facts, 'raw_text': str(form.get('description') or ('Case from '+source['name']))[:4000],
+                'facts': facts, 'raw_text': str(draft.get('description') or ('Case from '+source['name']))[:4000],
                 'initial_state': {f['field_id']: None for f in domain['state_fields']}}
         validate_case(case, domain)
         draft.update(status='DRAFT', case=case, observations=observations, trace_id=trace['trace_id'])
@@ -76,14 +146,19 @@ def read_case(service, form, name, data, mime, ctx):
             w = values[wk]; editable(w)
             if w['version'] != ws['version']: raise JTError('STALE', 'The conditions changed during reading.', 409)
             if values[sk]['version_hash'] != source['version_hash']: raise JTError('STALE', 'The case source changed.', 409)
+            check_owner(values[dk])
+            draft.pop('read_until', None)
+            draft.pop('read_owner', None)
             values[dk] = draft
         service.repo.atomic([wk, sk, dk], save)
-        return {**draft, 'sources': [{k:v for k,v in source.items() if k != 'blob_id'}]}
+        return response(draft)
     except Exception as error:
         def failed(values):
-            if values[dk] and values[dk]['status'] == 'READING':
+            if values[dk] and values[dk].get('read_owner') == ctx['operation'] and values[dk]['status'] == 'READING':
                 values[dk].update(status='READ_FAILED', error_code=error.code if isinstance(error, JTError) else 'INTERNAL_ERROR')
         service.repo.atomic([dk], failed)
+        if isinstance(error, JTError) and error.code in ('INVALID_INPUT','INVALID_EVIDENCE'):
+            raise JTError('CASE_EXTRACTION_UNVERIFIED', 'The reading could not be verified against the case source.', 422, True) from error
         raise
 
 def confirm_case(service, body, ctx):

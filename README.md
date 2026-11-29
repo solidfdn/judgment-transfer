@@ -1,79 +1,51 @@
 # Judgment Transfer — by SOLIFAN
 
-**Use the task owner’s materials and explanations. Check which parts of the work AI can handle.**
+**Turn a task owner’s judgment into conditions the next person can apply and verify.**
 
-Judgment Transfer identifies missing information and decisions that need a person. Test the instructions, add the task owner’s explanation, and compare what changes. The findings also help improve the handover to the next task owner.
+Upload the procedures and documents behind a workflow. Gemini identifies missing decision criteria, cites the relevant passages, and proposes a question for the task owner. Once the owner approves the clarification, Judgment Transfer applies the approved conditions and compares the results for the same cases.
 
-[Open the application](https://judgment-transfer-unql76xapq-an.a.run.app/) · [Explore the recorded example](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html) · [User guide](START_HERE.md) · [日本語ガイド](START_HERE_ja.md)
+[Open Judgment Transfer](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en) · [Open the expense walkthrough](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en) · [日本語](README_ja.md)
+
+The public application and this repository’s application source are **v1.0.98**. The Grand Finale also includes a locally recorded contractor invoice walkthrough. [Release and source verification](docs/distribution.md)
 
 ## How it works
 
-1. **Organize the work.** Describe the job and provide its materials and explanations. Gemini reviews the purpose, information, steps, decision conditions, exceptions and completion criteria, with references to the supplied evidence.
-2. **Try the instructions.** Review and approve the proposed workflow. Add example cases, confirm their facts and starting states, and run a practice test.
-3. **Explain what is missing.** Answer the targeted question and approve the proposed guidance.
-4. **Compare the change.** Try the same cases from the same starting states. See what can proceed, what remains on hold, and what the next task owner needs to know.
+1. **Start with the documents.** Upload a policy and supporting records. Gemini reviews the materials and cites the passages that need clarification.
+2. **Record the owner’s decision.** The owner adds the missing condition and approves a specific version. The approval record includes who approved it and when.
+3. **Compare the same cases.** The shared rule engine applies each approved version to the same confirmed facts and starting states. The comparison shows what changed, why, and who acts next.
 
-**Gemini prepares proposals; people confirm the facts and approve the conditions. The application’s shared rule engine then applies the approved version to each case.** Saved results retain the responsible person, timestamp, source versions and judgment.
+## Grand Finale walkthrough
 
-## Screenshots
+### 1. Find the missing condition
 
-Three screens from the recorded **v1.0.39** expense example. Select an image to open that step of the demo.
+The expense policy covers receipts issued to the company. Gemini points to line 10 and asks when a receipt addressed to the employee can be accepted.
 
-### 1. Find the missing rule
+[![Gemini’s question about an employee-addressed hotel receipt, alongside line 10 of the expense policy and the task owner’s explanation](docs/screenshots/01-missing-rule.jpg)](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#1)
 
-A question linked to the original instructions exposes the missing receipt-acceptance condition.
+### 2. Compare the four claims
 
-[![Original instructions and the source-linked question about accepting an employee-addressed receipt](docs/screenshots/01-missing-rule.jpg)](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html#1)
+After the task owner approves the clarification, document checks are complete for two of the four claims. Sam Rivera’s **$348** claim is the only one that changes. It is ready for the manager’s decision.
 
-### 2. Verify the change
+[![Comparison of the same four claims before and after clarification, with Sam Rivera selected](docs/screenshots/02-verify-change.jpg)](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#2)
 
-Sam’s claim moves from hold to precheck complete after the approved clarification.
+| Claim | Original conditions | With approved guidance |
+|---|---|---|
+| Alex Morgan | Document check complete | Document check complete |
+| Sam Rivera | On hold | Document check complete; manager approval pending |
+| Jordan Chen | Awaiting a receipt | Awaiting a receipt |
+| Taylor Brooks | Manager’s decision on changed stay pending | Manager’s decision on changed stay pending |
 
-[![Sam Rivera’s before-and-after comparison and matching 348-dollar claim and employee payment](docs/screenshots/02-verify-change.jpg)](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html#2)
+Two additional claims were kept out of the rule-setting cases. Casey Lee’s **$276** passed the document checks. Jamie Patel’s **$424** claim was returned for correction because the receipt showed **$264** paid by the employee and **$160** prepaid by the company.
 
-### 3. Check new cases
+The six claims produced **10 matching decisions** in a recheck against the published results. A separate document-reading check changed only the employee payment line from **$348 to $349**. Gemini surfaced the resulting **$1 difference** with an evidence reference.
 
-Two additional cases show completion and a correction request, alongside a checklist for the next task owner.
+[Published comparison data](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/demo/expense) · [Additional cases](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#3) · [Screenshot details](docs/screenshots/README.md)
 
-[![Casey Lee’s completed precheck, Jamie Patel’s correction request and the handover-checklist control](docs/screenshots/03-new-cases-handover.jpg)](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html#3)
+### 3. Apply it to contractor invoices
 
-[Capture details](docs/screenshots/README.md)
+The Grand Finale also shows Judgment Transfer pairing a service agreement with an invoice, reading the original documents and applying the task owner’s calendar-day rule for a partial first month. **¥90,000 × 15 ÷ 30 = ¥45,000**, so the invoice can proceed to draft journal review. A second invoice is **¥667** above its calculated amount and stays on hold for a person to review. The screenshots are from the locally recorded workflow.
 
-## A concrete example: expense document checks
-
-The recorded example uses six fictional Cedarline Services hotel claims in USD. The original procedure covers company-addressed receipts but does not define when a receipt addressed to the employee can be accepted. Sam’s $348 claim is held because that condition is missing.
-
-The task owner approves these acceptance conditions:
-
-- The receipt addressee and named guest both match the claimant.
-- Both stay dates match the approved dates.
-- The employee-paid amount is explicitly stated, and that payment is marked **PAID**.
-
-Once the receipt is accepted, the existing amount check compares the claim with the employee-paid amount. Missing payment information remains unknown; a changed stay still needs a manager’s decision.
-
-| Case | Original instructions | With approved guidance | What the result shows |
-|---|---|---|---|
-| Alex Morgan | Precheck complete | Precheck complete | The company-addressed receipt remains acceptable. |
-| Sam Rivera | Hold | Precheck complete | The receipt meets the approved criteria, and the $348 claim matches his payment. |
-| Jordan Chen | Hold | Hold | The employee-paid amount and payment status are still missing. |
-| Taylor Brooks | Hold | Hold | The stay ends one day after approval; a manager must decide the exception. |
-
-Two additional cases were excluded from preparing the question and guidance:
-
-- **Casey Lee:** the $276 claim matches the stated payment marked PAID, and the other required checks pass. The precheck completes.
-- **Jamie Patel:** the $424 claim exceeds the stated employee payment of $264 by **$160**. The claim is returned for correction.
-
-**Precheck complete means the documents are ready for a person’s business approval.** The practice test changes isolated case state; it does not approve or pay an expense.
-
-### How the comparison was made
-
-For this recorded example, the initial workflow and case facts were prepared and reviewed by the author from the supplied procedure and PDFs. Gemini generated the question and guidance proposal, which the task owner reviewed and approved. The same rule engine and code then applied the original and revised conditions to the same cases, facts and starting states.
-
-The record contains **4 before + 4 after + 2 additional case executions**, with **zero model calls during case execution**. The demo displays these saved results. Its handover checklist brings together the approved criteria, payment checks, evidence requests and manager-decision boundaries.
-
-These six cases demonstrate the effect of the approved explanation. They do not establish general accuracy, reliability across all workflows or measured handover-time savings.
-
-[Comparison record](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/demo/expense) · [Case design and method](verification/RECEIPT139_DESIGN.md) · [Recorded evidence](verification/RELEASE139_STATUS.md)
+![Contractor invoice review showing the matching ¥45,000 amount and readiness for draft journal review](docs/screenshots/04-contractor-invoice-en.jpg)
 
 ## Architecture
 
@@ -115,7 +87,7 @@ flowchart TD
 
     classDef interface fill:#244E95,color:#FFFFFF,stroke:#244E95
     classDef application fill:#F8F9FB,color:#2E426B,stroke:#244E95
-    classDef approval fill:#F8FBF9,color:#246B4E,stroke:#246B4E,stroke-width:2px
+    classDef approval fill:#F8FAFC,color:#406783,stroke:#406783,stroke-width:2px
     classDef managed fill:#FFFFFF,color:#2E426B,stroke:#244E95
     class USER,API interface
     class PREP,ENGINE,DATA application
@@ -134,30 +106,19 @@ flowchart TD
 
 [Architecture details and implementation map](docs/architecture.md)
 
-## Try your own work
+## Try your own workflow
 
-Open the application and enter **Job and intended result**. Add a file or the task owner’s explanation, then select **Organize the work**. Select **Prepare a practice test** when you are ready to review the proposed conditions and add cases.
+Open the application, enter the work and intended result, add the material or task owner’s explanation, and select **Organize the work**. Review the evidence and proposed conditions before trying them on cases.
 
-Materials can include TXT, text PDF, PNG/JPEG and short MP4. Review extracted case facts before confirming them. The guides cover file limits, approval, saved work and result history.
+[English setup and operation](START_HERE.md) · [日本語の操作ガイド](START_HERE_ja.md)
 
-[Operation and setup](START_HERE.md) · [日本語の操作ガイド](START_HERE_ja.md)
-
-## Run and inspect
-
-The guides include a local simulation and numbered Google Cloud Shell deployment steps. Dependencies are pinned in `requirements.lock`; the configured model is `gemini-3.5-flash` in `global`.
+## Repository
 
 | Path | Contents |
 |---|---|
-| `app/web/` | Application, recorded demo and evidence viewer |
-| `app/service.py`, `app/core/`, `app/approved_execution.py` | Workflow versions, approvals, conditions and execution |
-| `app/adapters/`, `app/storage/` | Model integration, evidence validation and persistence |
-| `steps/` | Numbered Cloud Shell runbook |
-| `verification/`, `evaluation/` | Verification records and the original evaluation |
+| [app/](app/) | Cloud Run application, approved-rule engine, browser UI and evidence viewer |
+| [tests/](tests/) | Local tests for file admission, citation accuracy, approvals and retries |
+| [docs/](docs/) | Architecture, distribution and screenshots |
+| [evaluation/](evaluation/) | Original evaluation protocol and recorded results |
 
-The [original evaluation report](evaluation/EVALUATION_REPORT.md) retains its separate protocol, measured outcomes and scope. [Change history](CHANGELOG.md) and [distribution notes](docs/distribution.md) identify the current application and repository editions.
-
-## About SOLIFAN
-
-Judgment Transfer is developed by **SOLIFAN**, drawing on practical business operations to make judgment criteria explicit and support reliable handovers.
-
-[Visit SOLIFAN](https://www.solid-fdn.co.jp/)
+[Distribution notes](docs/distribution.md) · [Change history](CHANGELOG.md) · [SOLIFAN](https://www.solid-fdn.co.jp/)

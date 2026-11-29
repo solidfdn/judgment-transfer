@@ -1,111 +1,285 @@
 'use strict';
+function jtCopy(literal) { return globalThis.JTLocale?.copy(literal) ?? literal; }
+function jtCopyTemplate(parts,...values) { return parts.reduce((result,part,i)=>result+jtCopy(part)+(i<values.length?String(values[i]):''),''); }
+
 const $=id=>document.getElementById(id);
+const evaluationLogin=$('evaluation-login');
+let visibleRunSnapshot=null, displayedPackageVersion=null;
 let csrf='',admin='',ws=null,currentRun=null,beforeRun=null,afterRun=null,question=null,teaching=null,busy=false,recorded=false;
 let operation=null,executingRun=false,stopRequested=false,cancelRequest=null,displayedWorkspace=null,savedWork=null,activeTab='sources';
 let caseDraft=null,caseEdits=null,savedRuns=[],verifiedComparison=null,activeCodeHash='';
 let selectedCaseIds=null,capacityPlan=null,capacitySequence=0;
 const escapeText=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function paintNotice(){const n=$('notice');n.textContent=operation.message+(operation.started!==null?' · '+Math.floor((Date.now()-operation.started)/1000)+'s elapsed':'');n.className=operation.error?'error':'';$('notice-details').hidden=!operation.details;$('notice-technical').textContent=operation.details?JSON.stringify(operation.details,null,2):'';}
+const reviewJobs=window.JTReviewJobs.controller({api,workspace:()=>ws,admin:()=>Boolean(admin),busy:()=>busy||Boolean(cancelRequest),
+ paint:paintReviewJob,apply:fresh=>{
+  ws.requirements_review=fresh.requirements_review;ws.extraction=fresh.extraction;ws.goal=fresh.goal;ws.status=fresh.status;ws.review_job_id=fresh.review_job_id;
+  renderRequirements();updateNextStep();
+ }});
+function syncReviewControl(){
+ if(busy)return;
+ const changed=Boolean($('file').files.length||$('initial-explanation').value.trim());
+ $('analyse').disabled=Boolean(ws?.frozen)||(!changed&&Boolean(reviewJobs.locked($('goal').value)));
+}
+function paintReviewJob(job,warning,verified,archived){
+ const panel=$('review-job-panel');
+ panel.hidden=!job&&!warning;
+ syncReviewControl();window.JTWorkspaceProgress?.sync();
+ if(panel.hidden)return;
+ const copy=readCopy, retry=$('review-job-retry'), link=$('review-job-result');
+ panel.dataset.state=job?.status||'unknown';retry.hidden=true;link.hidden=true;
+ const previous=$('review-job-archive');previous.hidden=!archived;
+ if(!archived){previous.open=false;delete previous.dataset.trace;}
+ else if(previous.dataset.trace!==archived.trace_id+document.documentElement.lang){
+  previous.dataset.trace=archived.trace_id+document.documentElement.lang;previous.querySelector('summary').textContent=copy('Read this request’s original result','この受付時点の整理結果を見る');
+  previous.querySelector('div').innerHTML='<p>'+escapeText(archived.summary)+'</p>'+archived.checks.map(check=>'<article><p>'+escapeText(check.finding)+'</p>'+sourceReferences(check.source_refs,[])+'</article>').join('')+(archived.questions||[]).map(q=>'<p>'+escapeText(q.question)+'</p>').join('')+observationsGuide(archived.observations,null,[]);
+ }
+ let title, detail;
+ if(warning){title=copy('Checking the review status','受付状況を確認しています');detail=copy('Your materials are saved. Check again from this workspace.','登録した資料は保存されています。この作業画面から状況を再確認できます。');}
+ else if(job.status==='queued'){title=copy('Review received','資料整理・受付済み');detail=copy('Waiting for processing. You can close this tab and return to the same workspace.','処理の順番を待っています。このタブを閉じても、同じ作業画面で結果を確認できます。');}
+ else if(job.status==='running'){title=copy('Review in progress','資料整理・処理中');detail=copy('When the review is saved, you can check the findings here.','整理結果が保存されると、ここから内容を確認できます。');}
+ else if(job.status==='retrying'){title=copy('Retry scheduled','資料整理を再試行します');detail=copy('JT will resume this request automatically.','受付済みの依頼をJTが自動で再開します。');}
+ else if(job.status==='completed'&&verified){
+  const partial=(archived||ws?.requirements_review)?.review_status==='partial';
+  title=partial?copy('Review complete · Check the flagged evidence','資料整理・完了（要確認項目あり）'):copy('Review complete','資料整理・完了');
+  detail=copy('Read the findings and questions before preparing test conditions.','整理した内容と確認事項を読み、必要に応じて説明を補足できます。');
+  if(archived)detail=copy('A later version of this work is available. The original findings for this request are saved below.','作業の状態が更新されています。下の「この受付時点の整理結果を見る」から当時の内容を確認できます。');
+  else{link.textContent=copy('Open the saved review','保存した整理結果を見る');link.hidden=false;}
+ }else if(job.status==='completed'){title=copy('Opening the saved review','保存した整理結果を確認しています');detail='';}
+ else if(job.status==='stale'){title=copy('Review needs updating','現在の資料で再整理が必要です');detail=copy('The materials or saved work changed. Organize the current materials to continue.','資料や作業の状態が変わりました。現在の資料を確認し、再度整理してください。');}
+ else{title=copy('Review stopped','資料整理が中断しました');
+  const reason=job.error||{};
+  detail=reason.code?serviceError(reason,reason.status||503,'/requirements/review').message:copy('Check the saved materials and request details.','保存済みの資料と受付状況を確認してください。');
+  if(reason.retryable===true){retry.textContent=copy('Retry with these materials','同じ資料でやり直す');retry.hidden=false;}
+ }
+ const write=(id,text)=>{if($(id).textContent!==text)$(id).textContent=text;};
+ write('review-job-title',title);write('review-job-message',detail);
+ write('review-job-receipt',job?copy('Request ID · ','受付番号　')+job.job_id:'');
+ const resume=$('review-job-link');resume.hidden=!job||Boolean(admin);
+ if(!resume.hidden){resume.href=window.JTReviewJobs.returnURL(job.workspace_id,job.job_id).href;resume.textContent=copy('Link to this request','この依頼の再開リンク');}
+}
+$('review-job-result').onclick=()=>$('wb-review').open=true;
+$('review-job-retry').onclick=()=>{if(!busy&&!$('analyse').disabled){$('analyse').dataset.retryReview='1';$('analyse').click();}};
+for(const id of ['goal','initial-explanation'])$(id).addEventListener('input',syncReviewControl);
+document.addEventListener('visibilitychange',()=>reviewJobs.wake());
+function paintNotice(){const n=$('notice');n.textContent=operation.message+(operation.started!==null?' · '+Math.floor((Date.now()-operation.started)/1000)+jtCopy('s elapsed'):'');n.className=operation.error?'error':'';$('notice-details').hidden=!operation.details;$('notice-technical').textContent=operation.details?JSON.stringify(operation.details,null,2):'';}
 function notify(message,error=false,details=null){operation={message,error,details,started:busy?operation?.started??Date.now():null};$('notice-details').open=false;paintNotice();}
 function serviceError(error={},status=null,path=''){
  const messages={
-  SESSION_EXPIRED:'Refresh this page to renew your session, then reopen your saved work.',
-  CSRF_REQUIRED:'Refresh this page, then open your saved work before making changes.',
-  UNAUTHORIZED:'Administrator access could not be verified. Check the token with the application owner.',
-  ADMIN_REQUIRED:'This option is for the evaluation administrator. Continue with the ordinary example cases, or ask the application owner for access.',
-  FORBIDDEN:'You do not have access to this saved work. Use work created with your current access.',
-  NOT_FOUND:'This saved item is not available with your current access. Check the saved workspace ID or start a new check.',
-  SOURCE_REQUIRED:'Add the task owner’s instructions in step 1 before continuing.',
-  REVIEWER_REQUIRED:'Enter the responsible person’s name before finalizing a record or starting a test.',
-  CONFIRMATION_REQUIRED:'Confirm the history deletion before continuing.',
-  HISTORY_CHANGED:'Decision history changed. Choose “Open history” again before deleting or resetting it.',
-  LIVE_REQUIRED:'Reading new documents requires the AI-connected application. No simulated reading was substituted.',
-  EXTRACTION_REQUIRED:'Choose “Organize the work” in step 1 to read the current files first.',
-  WORKFLOW_REQUIRED:'Review and approve the work and its conditions in step 1 before continuing.',
-  CASES_REQUIRED:'Add at least one example case in step 1 before testing the instructions.',
-  STALE:'The instructions or approved guidance changed. Review the latest version in step 1, then start a new test.',
-  VERSION_CONFLICT:'This page is showing an older version. Reopen your saved work and review the latest guidance before approving or continuing.',
-  FROZEN:'This set of cases or instructions is locked for comparison. Start a new check to use different material or cases.',
-  FROZEN_EXPERIMENT:'This saved evaluation used an earlier application or AI configuration. Read its results; a new formal evaluation needs a separate, unseen set of cases.',
-  RUN_PROTOCOL_CHANGED:'This saved test used an earlier application or AI configuration and cannot continue. Read its results; start a new test for the updated application.',
-  CANCELLED:'This test was stopped and cannot continue. Read the saved results, or start a new test.',
-  BUSY:'A request is still being processed. Wait for it to finish, then reopen the saved result before continuing.',
-  REQUEST_INTERRUPTED:'The connection ended before completion was confirmed. Reopen your saved work to check what was saved before trying the action again.',
-  IDEMPOTENCY_CONFLICT:'This request conflicts with an earlier request. Reopen your saved work and check its latest state before continuing.',
-  IDEMPOTENCY_REQUIRED:'The request could not be identified. Refresh this page and reopen your saved work before continuing.',
-  NO_TEACHING_CASE:'A completed test must include a case that waited for review or gave an incorrect result. Try the original instructions, then check the results.',
-  TEACHING_LIMIT:'This evaluation already has three approved explanations, its allowed limit. Review their results or start a separate check.',
-  HOLDOUT_ISOLATION:'The formal evaluation cases cannot be used to draft guidance. Use the example cases from step 1.',
-  RULE_CONFLICT:'The proposed guidance gives different actions for the same conditions. Resolve that conflict before approving it.',
-  INVALID_EVIDENCE:'The supporting material could not be verified. Reopen your saved work and review the current instructions before approving guidance.',
-  INPUT_TOO_LARGE:'This file or saved record exceeds a size limit, or the file is empty. Check the file limits in step 1 and use a smaller supported file.',
-  INVALID_INPUT:'Some information could not be accepted. Check the file, entered values or edited setup; the technical details identify the rejected item.',
-  MODEL_FAILED:'AI did not return a usable answer. Review the saved result to see what completed before deciding how to continue.',
-  APP_DEADLINE:'Processing took too long to confirm an action. Review the saved result to see what completed.',
-  STEP_LIMIT:'This case reached the allowed number of processing steps. Review its saved result and simplify the task before a separate test.',
-  LEASE_LOST:'Another request took over processing this case. Reopen the saved result to check its current status.',
-  RUN_CAPACITY:error.message||'Choose fewer cases to fit the remaining allowance.',
-  CALL_LIMIT:'The allowed number of AI requests has been reached. You can still read saved results. Further testing needs the application owner’s review.',
-  COST_LIMIT:'The allowed AI budget has been reached. You can still read saved results. Further testing needs the application owner’s review.',
-  RETRY_LIMIT:'The allowed recovery attempts have been used. Read the saved results and ask the application owner to review the stopped test.',
-  CONTROLLED_STUDY:'This saved evaluation is managed through the administrator’s evaluation procedure. Its results remain available to read.',
-  MODE_MISMATCH:'This saved work uses a different processing mode. Read its exported results or create work in the current mode.',
-  MOCK_CUSTOM_WORKFLOW:'Simulation mode cannot interpret new instructions or explanations. Use a supplied example, or ask the owner for access to the AI-connected application.',
-  MOCK_ANSWER:'Simulation mode accepts only the explanation supplied with this example. Use that explanation, or use the AI-connected application for your own.',
-  NOT_READY:'Review and approve the work and at least one explanation before locking the evaluation.',
-  FREEZE_REQUIRED:'The evaluation administrator must lock the cases, expected answers and guidance before the formal comparison.',
-  LABELS_REQUIRED:'The formal comparison needs saved expected answers for every case. Ask the evaluation administrator to complete that setup.',
-  INTERNAL_ERROR:'The request did not complete as expected. Reopen your saved work and review what was saved before continuing.',
-  CONNECTION_FAILED:'The application could not be reached. Check your connection, then reopen your saved work to see whether the request completed.',
-  UNREADABLE_RESPONSE:'The application returned a response that could not be read. Reopen your saved work to check what was saved before continuing.'
+  SESSION_EXPIRED:jtCopy('Refresh this page to renew your session, then reopen your saved work.'),
+  ORIGIN_MISMATCH:window.JTLocale?.language==='ja'?'同じJTのURLから画面を開き直して続けてください。':'Reopen the workspace from its original JT address before continuing.',
+  CSRF_REQUIRED:jtCopy('Refresh this page, then open your saved work before making changes.'),
+  UNAUTHORIZED:jtCopy('Administrator access could not be verified. Check the token with the application owner.'),
+  ADMIN_REQUIRED:jtCopy('This option is for the evaluation administrator. Continue with the ordinary example cases, or ask the application owner for access.'),
+  FORBIDDEN:jtCopy('You do not have access to this saved work. Use work created with your current access.'),
+  NOT_FOUND:jtCopy('This saved item is not available with your current access. Check the saved workspace ID or start a new check.'),
+  FRESH_CASE_DUPLICATE:jtCopy('A case with these facts has already been used in this workspace. Enter different case facts, or read a saved check below.'),
+  FRESH_CHECK_LIMIT:error.message,
+  HANDOVER_UNAVAILABLE:error.message || jtCopy('The original approval or case result could not be verified for this test.'),
+  SOURCE_REQUIRED:jtCopy('Add the task owner’s instructions in step 1 before continuing.'),
+  REVIEWER_REQUIRED:jtCopy('Enter the responsible person’s name before finalizing a record or starting a test.'),
+  CONFIRMATION_REQUIRED:jtCopy('Confirm the history deletion before continuing.'),
+  HISTORY_CHANGED:jtCopy('Decision history changed. Choose “Open history” again before deleting or resetting it.'),
+  LIVE_REQUIRED:jtCopy('Reading new documents requires the AI-connected application. No simulated reading was substituted.'),
+  EXTRACTION_REQUIRED:jtCopy('Choose “Organize the work” in step 1 to read the current files first.'),
+  WORKFLOW_REQUIRED:jtCopy('Review and approve the work and its conditions in step 1 before continuing.'),
+  CASES_REQUIRED:jtCopy('Add at least one example case in step 1 before testing the instructions.'),
+  STALE:jtCopy('The instructions or approved guidance changed. Review the latest version in step 1, then start a new test.'),
+  VERSION_CONFLICT:jtCopy('This page is showing an older version. Reopen your saved work and review the latest guidance before approving or continuing.'),
+  FROZEN:jtCopy('This set of cases or instructions is locked for comparison. Start a new check to use different material or cases.'),
+  FROZEN_EXPERIMENT:jtCopy('This saved evaluation used an earlier application or AI configuration. Read its results; a new formal evaluation needs a separate, unseen set of cases.'),
+  RUN_PROTOCOL_CHANGED:jtCopy('This saved test used an earlier application or AI configuration and cannot continue. Read its results; start a new test for the updated application.'),
+  CANCELLED:jtCopy('This test was stopped and cannot continue. Read the saved results, or start a new test.'),
+  BUSY:jtCopy('A request is still being processed. Wait for it to finish, then reopen the saved result before continuing.'),
+  REQUEST_INTERRUPTED:jtCopy('The connection ended before completion was confirmed. Reopen your saved work to check what was saved before trying the action again.'),
+  IDEMPOTENCY_CONFLICT:jtCopy('This request conflicts with an earlier request. Reopen your saved work and check its latest state before continuing.'),
+  IDEMPOTENCY_REQUIRED:jtCopy('The request could not be identified. Refresh this page and reopen your saved work before continuing.'),
+  NO_TEACHING_CASE:jtCopy('A completed test must include a case that waited for review or gave an incorrect result. Try the original instructions, then check the results.'),
+  INCOMPARABLE_CASES:readCopy('Choose cases that started in the same state and received the same first decision from JT.','同じ状態から試し、JTの最初の判断も同じだった2件を選んでください。'),
+  TEACHING_LIMIT:jtCopy('This evaluation already has three approved explanations, its allowed limit. Review their results or start a separate check.'),
+  HOLDOUT_ISOLATION:jtCopy('The formal evaluation cases cannot be used to draft guidance. Use the example cases from step 1.'),
+  RULE_CONFLICT:jtCopy('The proposed guidance gives different actions for the same conditions. Resolve that conflict before approving it.'),
+  INVALID_EVIDENCE:jtCopy('The supporting material could not be verified. Reopen your saved work and review the current instructions before approving guidance.'),
+  INPUT_TOO_LARGE:jtCopy('This file or saved record exceeds a size limit, or the file is empty. Check the file limits in step 1 and use a smaller supported file.'),
+  INVALID_INPUT:jtCopy('Some information could not be accepted. Check the file, entered values or edited setup; the technical details identify the rejected item.'),
+  MODEL_FAILED:jtCopy('AI did not return a usable answer. Review the saved result to see what completed before deciding how to continue.'),
+  APP_DEADLINE:jtCopy('Processing took too long to confirm an action. Review the saved result to see what completed.'),
+  DECISION_CYCLE:readCopy('The approved conditions would repeat a decision. Check which action should end the case or which information should change before the next decision.','同じ判断材料に戻るため、この案件の試行を停止しました。どの対応で終了するか、次の判断に使う情報がどう変わるかを確認してください。'),
+  STEP_LIMIT:jtCopy('This case reached the allowed number of processing steps. Review its saved result and simplify the task before a separate test.'),
+  LEASE_LOST:jtCopy('Another request took over processing this case. Reopen the saved result to check its current status.'),
+  RUN_CAPACITY:error.message||jtCopy('Choose fewer cases to fit the remaining allowance.'),
+  CALL_LIMIT:jtCopy('The allowed number of AI requests has been reached. You can still read saved results. Further testing needs the application owner’s review.'),
+  COST_LIMIT:jtCopy('The allowed AI budget has been reached. You can still read saved results. Further testing needs the application owner’s review.'),
+  REVIEW_QUEUE_UNAVAILABLE:readCopy('The request status could not be confirmed. Reopen this workspace to check the receipt.','受付状況を確認できませんでした。同じ作業画面を開き、受付番号と状態を確認してください。'),
+  REVIEW_ACCOUNTING_UNAVAILABLE:window.JTLocale?.language==='ja'
+   ?(error.retryable===true?'利用枠を確保できませんでした。保存済みの資料でやり直せます。':'AIの使用量を確認できず、資料整理を中断しました。資料は保存されています。技術情報に表示されたリクエストIDを管理者にお知らせください。')
+   :(error.retryable===true?'Capacity could not be reserved. You can retry with your saved materials.':'The review stopped because AI usage could not be confirmed. Your materials are saved. Give the request ID in the technical details to the workspace administrator.'),
+  RETRY_LIMIT:jtCopy('The allowed recovery attempts have been used. Read the saved results and ask the application owner to review the stopped test.'),
+  CONTROLLED_STUDY:jtCopy('This saved evaluation is managed through the administrator’s evaluation procedure. Its results remain available to read.'),
+  MODE_MISMATCH:jtCopy('This saved work uses a different processing mode. Read its exported results or create work in the current mode.'),
+  MOCK_CUSTOM_WORKFLOW:jtCopy('Simulation mode cannot interpret new instructions or explanations. Use a supplied example, or ask the owner for access to the AI-connected application.'),
+  MOCK_ANSWER:jtCopy('Simulation mode accepts only the explanation supplied with this example. Use that explanation, or use the AI-connected application for your own.'),
+  NOT_READY:jtCopy('Review and approve the work and at least one explanation before locking the evaluation.'),
+  FREEZE_REQUIRED:jtCopy('The evaluation administrator must lock the cases, expected answers and guidance before the formal comparison.'),
+  LABELS_REQUIRED:jtCopy('The formal comparison needs saved expected answers for every case. Ask the evaluation administrator to complete that setup.'),
+  INTERNAL_ERROR:jtCopy('The request did not complete as expected. Reopen your saved work and review what was saved before continuing.'),
+  CONNECTION_FAILED:jtCopy('The application could not be reached. Check your connection, then reopen your saved work to see whether the request completed.'),
+  UNREADABLE_RESPONSE:jtCopy('The application returned a response that could not be read. Reopen your saved work to check what was saved before continuing.')
  };
- const message=messages[error.code]||'The request could not be completed. Reopen your saved work to check its latest state. Share the technical details with the application owner if the problem continues.';
- const result=new Error(message);result.details={code:error.code||'HTTP_'+status,message:error.message||'',request_id:error.request_id||null,status,path};return result;
+ const fileMessages={
+  format:['Choose a TXT, text PDF, PNG, JPEG or MP4 file.','TXT、文字を選択できるPDF、PNG、JPEG、MP4のいずれかを選んでください。'],
+  empty:['This file is empty. Choose a file that contains the instructions or evidence.','選択したファイルは空です。資料の内容を保存したファイルを選び直してください。'],
+  size:['Choose a smaller file. The limits are 1 MiB for TXT, 5 MiB for PDF, 2 MiB for images and 10 MiB for MP4.','ファイルの容量が上限を超えています。TXTは1 MiB、PDFは5 MiB、画像は2 MiB、MP4は10 MiB以内のファイルを選んでください。'],
+  format_mismatch:['Export the file again in its actual format and select that copy.','ファイル形式と拡張子が一致しません。元のアプリで使用する形式を指定して保存し、選び直してください。'],
+  text_encoding:['Save the text file in UTF-8 and select it again.','文字コードをUTF-8にして保存し、選び直してください。'],
+  blank_text:['Enter the instructions in the text file and save it before selecting it again.','テキストに空白や改行しかありません。内容を記入して保存し、選び直してください。'],
+  pdf_locked:['Choose a PDF that opens without a password.','パスワード保護のかかっていないPDFを選んでください。'],
+  pdf_pages:['Select a PDF containing 1 to 10 pages.','必要なページを1〜10ページのPDFにまとめて選び直してください。'],
+  pdf_text:['Select a PDF with selectable text, or upload a page as PNG or JPEG.','PDFから文字を読み取れません。文字を選択できるPDF、または該当ページのPNG・JPEGを選んでください。'],
+  video_duration:['Select an MP4 video up to 60 seconds long.','必要な場面を60秒以内のMP4にして選び直してください。'],
+  unreadable:['This file could not be read. Open the original, export a new copy and select it again.','ファイルを読み取れませんでした。元の資料を開き、新しいファイルとして保存して選び直してください。']
+ };
+ const fileMessage=fileMessages[error.file_issue];
+ const message=(Array.isArray(fileMessage)?readCopy(...fileMessage):null)||messages[error.code]||'The request could not be completed. Reopen your saved work to check its latest state. Share the technical details with the application owner if the problem continues.';
+ const result=new Error(message);result.details={code:error.code||'HTTP_'+status,message:error.message||'',request_id:error.request_id||null,status,path};
+ if(typeof error.retryable==='boolean')result.details.retryable=error.retryable;
+ return result;
 }
-function notifyError(error,prefix=''){const message=error instanceof SyntaxError?'The file or edited data is not valid JSON. Check its format before trying again.':error.message||'The action could not be completed. Review the information on this page.';notify(prefix+message,true,error.details||null);}
-function tab(name){activeTab=name;document.querySelectorAll('.panel').forEach(x=>x.hidden=x.id!==name);document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));updateNextStep();}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
-async function api(path,data,method='POST',key=null){
- const headers={};if(admin)headers['X-JT-Admin']=admin;
- if(method!=='GET'){headers['X-CSRF-Token']=csrf;headers['Idempotency-Key']=key||crypto.randomUUID();if(!(data instanceof FormData))headers['Content-Type']='application/json';}
- let response;try{response=await fetch('/api/v1'+path,{method,headers,body:method==='GET'?undefined:data instanceof FormData?data:JSON.stringify(data||{}),credentials:'same-origin'});}catch(error){throw serviceError({code:'CONNECTION_FAILED',message:error.message},null,path);}
+function notifyError(error,prefix=''){const message=error instanceof SyntaxError?jtCopy('The file or edited data is not valid JSON. Check its format before trying again.'):error.message||jtCopy('The action could not be completed. Review the information on this page.');notify(prefix+message,true,error.details||null);}
+function tab(name){$('examples').hidden=true;if(location.hash==='#examples'||location.hash==='#expense-comparison')history.replaceState(null,'','#workbench');activeTab=name;document.querySelectorAll('.panel').forEach(x=>x.hidden=x.id!==name);document.querySelectorAll('.workspace-tabs [data-tab]').forEach(button=>{
+   const selected=button.dataset.tab===name;
+   button.classList.toggle('active',selected);
+   if(selected)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+ });updateNextStep();if(name==='fresh-checks')window.JTFreshChecks?.open();}
+document.querySelectorAll('.workspace-tabs [data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+let activeSession=null,sessionRequest=null,sessionPermission=null;
+function sessionForTab(refresh=false){
+ const permission=admin;
+ if(sessionRequest&&sessionPermission===permission)return sessionRequest;
+ if(!refresh&&activeSession&&sessionPermission===permission&&activeSession.expires*1000>Date.now()+5000){
+  return Promise.resolve(activeSession);
+ }
+ if(sessionPermission!==permission)activeSession=null;
+ sessionPermission=permission;
+ const pending=requestApi('/session',null,'GET',null,'',permission).then(session=>{
+  if(sessionRequest===pending){activeSession=session;csrf=session.csrf;}
+  return session;
+ }).finally(()=>{if(sessionRequest===pending)sessionRequest=null;});
+ sessionRequest=pending;
+ return pending;
+}
+async function requestApi(path,data,method,key,token,permission){
+ const headers={'X-JT-Language':document.documentElement.lang==='ja'?'ja':'en'};if(permission)headers['X-JT-Admin']=permission;
+ if(method!=='GET'){headers['X-CSRF-Token']=token;headers['Idempotency-Key']=key;if(!(data instanceof FormData))headers['Content-Type']='application/json';}
+ let response;try{response=await fetch('/api/v1'+path,{method,headers,body:method==='GET'?undefined:data instanceof FormData?data:JSON.stringify(data||{}),credentials:'same-origin',mode:'same-origin',redirect:'error'});}catch(error){throw serviceError({code:'CONNECTION_FAILED',message:error.message},null,path);}
  let result;try{result=await response.json();}catch(error){throw serviceError({code:'UNREADABLE_RESPONSE',message:error.message,request_id:response.headers?.get('X-Request-ID')},response.status,path);}
- if(!response.ok||result.error)throw serviceError({...result.error,request_id:result.error?.request_id||response.headers?.get('X-Request-ID')},response.status,path);return result;
+ const savedStepFailure = result.failed===true && result.task_id && /^\/runs\/[^/]+\/step$/.test(path);
+ if(!response.ok||(result.error && !savedStepFailure))throw serviceError({...result.error,request_id:result.error?.request_id||response.headers?.get('X-Request-ID')},response.status,path);return result;
+}
+async function api(path,data,method='POST',key=null){
+ if(path==='/session'&&method==='GET')return sessionForTab();
+ const permission=admin,session=await sessionForTab();
+ const receipt=method==='GET'?null:(key||crypto.randomUUID());
+ try{return await requestApi(path,data,method,receipt,session.csrf,permission);}
+ catch(error){
+  const reason=error.details;
+  if(method==='GET'||permission!==admin||reason?.status!==403||!['SESSION_EXPIRED','CSRF_REQUIRED'].includes(reason.code))throw error;
+  // These two server responses are generated before any mutation is attempted.
+  const latest=activeSession!==session&&activeSession&&sessionPermission===permission
+   ?activeSession:await sessionForTab(true);
+  return requestApi(path,data,method,receipt,latest.csrf,permission);
+ }
 }
 async function action(fn){
  if(busy||cancelRequest)return;busy=true;
  document.getElementById('operation-status')?.remove();
- operation={message:'Working on your request. Please wait for the result.',error:false,started:Date.now()};paintNotice();
+ document.getElementById('wizard-retry')?.remove();
+ operation={message:jtCopy('Working on your request. Please wait for the result.'),error:false,started:Date.now()};paintNotice();
  const timer=setInterval(paintNotice,1000);
  const buttons=[...document.querySelectorAll('button')],disabled=buttons.map(b=>b.disabled);
  buttons.forEach(b=>b.disabled=true);document.body.setAttribute('aria-busy','true');
- try{const result=await fn();if(operation.message==='Working on your request. Please wait for the result.')notify(result?.status&&result.status!=='completed'?'Progress saved. Some cases are not complete.':'Completed. See the result on this page.');return result;}
+ try{const result=await fn();if(operation.message===jtCopy('Working on your request. Please wait for the result.'))notify(result?.status&&result.status!=='completed'?jtCopy('Progress saved. Some cases are not complete.'):jtCopy('Completed. See the result on this page.'));return result;}
  catch(e){notifyError(e);return {status:'failed'};}
  finally{clearInterval(timer);busy=false;operation.started=null;paintNotice();document.body.removeAttribute('aria-busy');buttons.forEach((b,i)=>b.disabled=disabled[i]);updateRunControls();}
 }
-function bind(id,fn){$(id).onclick=()=>action(fn);}
-function modeLabel(mode){return mode==='LIVE'?'AI testing':mode==='MOCK'?'Simulation':humanize(mode);}
-async function sessionInfo(){const s=await api('/session',null,'GET');csrf=s.csrf;activeCodeHash=s.code_hash||'';$('mode').textContent=modeLabel(s.mode)+(s.admin?' · Administrator':'');$('mode').classList.toggle('mock',s.mode==='MOCK');$('version').textContent='Version '+s.version;return s;}
+function retryableWizardFailure(id,error){
+ const path={'analyse':'/requirements/review','prepare-test':'/domains/draft','propose':'/teachings'}[id];
+ const failure=error.details;
+ if(failure?.code==='REVIEW_ACCOUNTING_UNAVAILABLE')return id==='analyse'&&failure.path===path&&failure.retryable===true;
+ if(id==='analyse'&&failure?.path===path&&['MODEL_REVIEW_CITATION_INVALID','MODEL_REVIEW_INVALID'].includes(failure.code))return true;
+ if(id==='prepare-test'&&failure?.path===path&&['MODEL_DRAFT_RULE_INVALID','MODEL_DRAFT_REFERENCE_INVALID'].includes(failure.code))return true;
+ return path&&path===failure?.path&&(failure.status===503||failure.status===502||failure.status===504)
+  &&!['CALL_LIMIT','COST_LIMIT'].includes(failure.code);
+}
+function offerWizardRetry(id,error){
+ if(!retryableWizardFailure(id,error))return;
+ const heldWorkspace=ws?.workspace_id,heldVersion=ws?.version,heldQuestion=question?.question_id;
+ const ja=window.JTLocale?.language==='ja';
+ const step=id==='analyse'?(ja?'資料の整理':'organizing the materials')
+  :id==='prepare-test'?(ja?'判断条件案の作成':'drafting the conditions'):(ja?'追加説明の反映':'drafting the explanation');
+ if(error.details.code==='MODEL_REVIEW_CITATION_INVALID'){
+  error.message=ja?'AIが示した引用を資料の原文と照合できませんでした。資料は保存されています。「同じ資料でやり直す」で、該当箇所をAIに伝えて再確認できます。'
+   :'A citation in the AI review could not be verified against your original material. Retry with these materials to have the AI recheck the flagged passage.';
+ }else if(error.details.code==='MODEL_REVIEW_INVALID'){
+  error.message=ja?'AIの整理結果に、確認項目の不足や形式の誤りがありました。「同じ資料でやり直す」で、該当箇所をAIに伝えて作り直せます。'
+   :'The AI review contained missing or invalid entries. Retry with these materials to have the AI recheck the flagged entry.';
+ }else if(error.details.code==='MODEL_DRAFT_REFERENCE_INVALID'){
+  error.message=ja?'条件案に原文の場所を確認できない条件がありました。資料は保存されています。同じ資料で条件案を作り直せます。'
+   :'A proposed condition refers to an unavailable source location. Your materials are saved. Generate the draft again from these materials.';
+ }else if(error.details.code==='MODEL_DRAFT_RULE_INVALID'){
+  error.message=ja?'AIの条件案に、対応先や適用条件が定まっていないルールが含まれていました。同じ資料を使い、確認で見つかった点をAIに伝えて作り直せます。'
+   :'The AI proposed a rule with a missing condition or an undefined action. Try again with the same materials and the validation feedback.';
+ }else if(error.details.code!=='REVIEW_ACCOUNTING_UNAVAILABLE'){
+  error.message=ja?step+'が一時的に中断しました。資料と入力内容は保持されています。': 'The AI service temporarily stopped while '+step+'. Your materials and input are retained.';
+ }
+ const retry=document.createElement('button');
+ retry.type='button';retry.className='secondary';retry.id='wizard-retry';
+ retry.textContent=id==='propose'?(ja?'同じ説明でやり直す':'Retry with this explanation'):(ja?'同じ資料でやり直す':'Retry with these materials');
+ retry.onclick=()=>{
+  const control=$(id);
+  if(busy||!control||control.disabled||!heldWorkspace||ws?.workspace_id!==heldWorkspace||ws?.version!==heldVersion||(id==='propose'&&question?.question_id!==heldQuestion))return;
+  if(id==='analyse'&&['MODEL_REVIEW_CITATION_INVALID','MODEL_REVIEW_INVALID'].includes(error.details.code))control.dataset.retryReview='1';
+  control.click();
+ };
+ $('notice').after(retry);
+}
+function bind(id,fn){
+ $(id).onclick=()=>action(async()=>{
+  try{return await fn();}
+  catch(error){offerWizardRetry(id,error);throw error;}
+ });
+}
+function modeLabel(mode){return mode==='LIVE'?jtCopy('AI testing'):mode==='MOCK'?jtCopy('Simulation'):humanize(mode);}
+function showSession(s){csrf=s.csrf;activeCodeHash=s.code_hash||'';displayedPackageVersion=s.version;$('mode').textContent=modeLabel(s.mode)+(s.admin?jtCopy(' · Administrator'):'');$('mode').classList.toggle('mock',s.mode==='MOCK');$('version').textContent=jtCopy('Version ')+s.version;}
+async function sessionInfo(){const s=await api('/session',null,'GET');showSession(s);return s;}
 function humanize(value){return JTUiCopy.humanize(value);}
 function fieldLabel(domain,id){return JTUiCopy.field(domain,id).label;}
 function displayValue(value){return JTUiCopy.value(value);}
 function stateValue(value,domain=null,id=''){return JTUiCopy.state(domain,id,value);}
 function actionDescription(domain,id){return JTUiCopy.action(domain,id);}
-function stateDescription(state,domain){return Object.entries(state||{}).map(([id,value])=>`${fieldLabel(domain,id)}: ${stateValue(value,domain,id)}`).join(' · ')||'No saved state';}
+function stateDescription(state,domain){return Object.entries(state||{}).map(([id,value])=>`${fieldLabel(domain,id)}: ${stateValue(value,domain,id)}`).join(' · ')||jtCopy('No saved state');}
 function conditions(rule,domain){
  const show=c=>JTUiCopy.condition(domain,c);
- return [rule.when.all.length?'All of these must be true:\n'+rule.when.all.map(c=>'• '+show(c)).join('\n'):'',rule.when.any.length?(rule.when.all.length?'At least one of these must also be true:\n':'At least one of these must be true:\n')+rule.when.any.map(c=>'• '+show(c)).join('\n'):''].filter(Boolean).join('\n\n');
+ return [rule.when.all.length?jtCopy('All of these must be true:\n')+rule.when.all.map(c=>'• '+show(c)).join('\n'):'',rule.when.any.length?(rule.when.all.length?jtCopy('At least one of these must also be true:\n'):jtCopy('At least one of these must be true:\n'))+rule.when.any.map(c=>'• '+show(c)).join('\n'):''].filter(Boolean).join('\n\n');
 }
-function ruleSources(rule){return (rule.source_refs||[]).map(ref=>`<blockquote>${escapeText(ref.quote)}</blockquote>`).join('')||'<p>No supporting quotation was recorded.</p>';}
-function sourceReferences(refs,sources=[]){
- return (refs||[]).map(ref=>{const source=sources.find(s=>s.source_id===ref.source_id);const location=ref.locator.replace(/^line:/,'Line ').replace(/^page:/,'Page ').replace(/^image:1$/,'Image').replace(/^seconds:/,'Seconds ').replace(/^human:1$/,'Task owner’s explanation');return '<p class="muted">'+escapeText(source?.name||ref.source_id)+' · '+escapeText(location)+'</p>'+(ref.quote?'<blockquote>'+escapeText(ref.quote)+'</blockquote>':'');}).join('')||'<p class="muted">No source passage is linked to this point. Ask the task owner to clarify it.</p>';
+function sourceReferences(refs,sources=[],context={}){
+ if(!refs?.length)return jtCopy('<p class="muted">No source passage is linked to this point.</p>');
+ return refs.map(ref=>{
+   const source=sources.find(s=>s.source_id===ref.source_id);
+   const point=/^(line|page|human):(\d+)#(\d+)$/.exec(ref.locator||'');
+   const location=point?readCopy((point[1]==='line'?'Line '+point[2]:point[1]==='page'?'Page '+point[2]:'Task owner’s explanation')+', passage '+point[3],(point[1]==='line'?'第'+point[2]+'行':point[1]==='page'?'第'+point[2]+'ページ':'担当者の説明')+'・第'+point[3]+'区間'):String(ref.locator||jtCopy('Location unavailable')).replace(/^line:/,'Line ').replace(/^page:/,'Page ').replace(/^image:1$/,'Image').replace(/^seconds:/,'Seconds ').replace(/^human:1$/,'Task owner’s explanation');
+   const name=source?.name||ref.source_id||jtCopy('Source');
+   const older=ref.version_hash && source?.version_hash && ref.version_hash!==source.version_hash;
+   const video=window.JTVideoCites?.control(ref,source,context)||'';
+   return '<div class="source-passage"><p class="muted">'+escapeText(name)+' · '+escapeText(location)+(older?jtCopy(' · earlier source version'):'')+'</p>'+(ref.quote?JTEvidenceText.html(ref.quote):'')+video+'</div>';
+ }).join('');
 }
 function observationsGuide(observations,domain,sources){
- const labels={OBSERVED:'Stated in the source',INFERRED:'AI inference — needs confirmation',UNRESOLVED:'Unresolved — needs clarification'};
- return observations?.length?'<details><summary>Source facts, AI inferences and unresolved points</summary>'+observations.map(o=>'<article><h4>'+escapeText(fieldLabel(domain,o.field_id))+'</h4><p><strong>'+escapeText(labels[o.status]||o.status)+'</strong>'+ (o.value===null?'':': '+escapeText(displayValue(o.value)))+'</p>'+sourceReferences(o.source_refs,sources)+'</article>').join('')+'</details>':'';
+ const labels={OBSERVED:jtCopy('Stated in the source'),INFERRED:jtCopy('AI inference — needs confirmation'),UNRESOLVED:jtCopy('Unresolved — needs clarification')};
+ const label=observation=>{const match=/^source_statement_([0-9]+)$/.exec(observation.field_id);return match?readCopy('Source statement ','原文の記述 ')+match[1]:fieldLabel(domain,observation.field_id);};
+ return observations?.length?jtCopy('<details><summary>Source facts, AI inferences and unresolved points</summary>')+observations.map(o=>'<article><h4>'+escapeText(label(o))+'</h4><p><strong>'+escapeText(labels[o.status]||o.status)+'</strong>'+ (o.value===null?'':': '+escapeText(displayValue(o.value)))+'</p>'+sourceReferences(o.source_refs,sources)+'</article>').join('')+'</details>':'';
 }
 function recordedTokens(value){
- if(!Array.isArray(value.traces))return 'Load the full record';
+ if(!Array.isArray(value.traces))return jtCopy('Load the full record');
  const traces=[...new Map(value.traces.map((t,i)=>[t.trace_id||String(i),t])).values()];
  let total=0,missing=0;
  for(const trace of traces)for(const a of trace.attempts||[]){
@@ -113,44 +287,50 @@ function recordedTokens(value){
   if(values.every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0))total+=values.reduce((x,y)=>x+y,0);else missing++;
  }
  const expected=[...new Set(value.tasks.flatMap(t=>t.trace_ids||[]))];
- if(expected.some(id=>!traces.some(t=>t.trace_id===id)))return 'Incomplete trace records';
+ if(expected.some(id=>!traces.some(t=>t.trace_id===id)))return jtCopy('Incomplete trace records');
  return total.toLocaleString('en-US')+(missing?' recorded · '+missing+' attempt(s) unreported':'');
 }
 function measurementRows(rows){
- return rows.map(([title,value])=>{const m=value.metrics;return '<tr><td>'+escapeText(title)+'</td><td>'+percent(m.correct_completion_rate??null)+'</td><td>'+percent(m.correct_decision_rate??null)+'</td><td>'+(m.critical_errors??'Unlabelled')+'</td><td>'+escapeText(m.human_inputs??'Not recorded')+'</td><td>'+escapeText(recordedTokens(value))+'</td><td>'+(typeof m.latency_ms==='number'?(m.latency_ms/1000).toFixed(1)+' s':'Not recorded')+'</td></tr>';}).join('');
+ return rows.map(([title,value])=>{const m=value.metrics;return '<tr><td>'+escapeText(title)+'</td><td>'+percent(m.correct_completion_rate??null)+'</td><td>'+percent(m.correct_decision_rate??null)+'</td><td>'+(m.critical_errors??jtCopy('Unlabelled'))+'</td><td>'+escapeText(m.human_inputs??jtCopy('Not recorded'))+'</td><td>'+escapeText(recordedTokens(value))+'</td><td>'+(typeof m.latency_ms==='number'?(m.latency_ms/1000).toFixed(1)+' s':jtCopy('Not recorded'))+'</td></tr>';}).join('');
 }
-function renderRules(rules,domain=ws?.domain){return rules.map(r=>`<article class="rule"><div class="rule-heading"><h3>${escapeText(actionDescription(domain,r.action_id))}</h3><span class="guide-status">${r.approved_by?'Approved':'Draft — review needed'}</span></div><div class="rule-conditions">${escapeText(conditions(r,domain))}</div><p class="rule-action"><strong>Then:</strong> ${escapeText(actionDescription(domain,r.action_id))}</p><details><summary>Original wording and supporting instructions</summary><p><strong>Rule as written:</strong> ${escapeText(r.statement)}</p>${ruleSources(r)}<p class="muted">When more than one rule matches, the recorded priority determines which applies. This rule has priority ${escapeText(r.priority)}.</p><details><summary>Original rule and source references</summary><pre>${escapeText(JSON.stringify(r,null,2))}</pre></details></details></article>`).join('')||'<p>No conditions for taking an action have been added. Cases without a permitted action wait for review.</p>';}
+function renderRules(rules,domain=ws?.domain,sources=ws?.sources||[],context={}){return rules.map(r=>jtCopyTemplate`<article class="rule"><div class="rule-heading"><h3>${escapeText(actionDescription(domain,r.action_id))}</h3><span class="guide-status">${r.approved_by?jtCopy('Approved'):jtCopy('Draft — review needed')}</span></div><div class="rule-conditions">${escapeText(conditions(r,domain))}</div><p class="rule-action"><strong>Then:</strong> ${escapeText(actionDescription(domain,r.action_id))}</p><details><summary>Original wording and supporting instructions</summary><p><strong>Rule as written:</strong> ${escapeText(r.statement)}</p>${sourceReferences(r.source_refs,sources,context)}<p class="muted">When more than one rule matches, the recorded priority determines which applies. This rule has priority ${escapeText(r.priority)}.</p><details><summary>Original rule and source references</summary><pre>${escapeText(JSON.stringify(r,null,2))}</pre></details></details></article>`).join('')||jtCopy('<p>No conditions for taking an action have been added. Cases without a permitted action wait for review.</p>');}
 function workflowGuide(domain,isDraft){
- const explanation=(ws?.teachings||[]).filter(x=>x.teaching.approval_state==='APPROVED'&&domain.source_hashes?.[x.source_id]).map(x=>`<blockquote>${escapeText(x.teaching.human_text)}</blockquote>`).join('');
- return `<div class="guide-heading"><h3>${escapeText(JTUiCopy.title(domain))}</h3><span class="guide-status">${isDraft?'Draft — not yet in use':'Approved · version '+domain.version}</span></div><h4>The job</h4><p>${escapeText(JTUiCopy.goal(domain))}</p><h4>Information to check</h4><dl class="guide-fields">${domain.input_fields.map(f=>`<div><dt>${escapeText(fieldLabel(domain,f.field_id))}</dt><dd>${escapeText(JTUiCopy.field(domain,f.field_id).description)}${f.type==='boolean'?' <span class="muted">Yes / No / Not supplied</span>':''}</dd></div>`).join('')}</dl>${explanation?'<h4>The task owner’s explanation</h4>'+explanation:''}<h4>What to do in each situation</h4>${renderRules(domain.rules,domain)}<div class="guide-stop"><h4>When to stop and ask</h4><p>If the facts or permission needed for an action are missing, the case waits for review. The instruction for that situation is <strong>${escapeText(actionDescription(domain,domain.default_action_id))}</strong>.</p></div>`;
+ const explanation=(ws?.teachings||[]).filter(x=>x.teaching.approval_state==='APPROVED'&&domain.source_hashes?.[x.source_id]).map(x=>JTEvidenceText.html(x.teaching.human_text)).join('');
+ return jtCopyTemplate`<div class="guide-heading"><h3>${escapeText(JTUiCopy.title(domain))}</h3><span class="guide-status">${isDraft?jtCopy('Draft — not yet in use'):jtCopy('Approved · version ')+domain.version}</span></div><h4>The job</h4><p>${escapeText(JTUiCopy.goal(domain))}</p><h4>Information to check</h4><dl class="guide-fields">${domain.input_fields.map(f=>`<div><dt>${escapeText(fieldLabel(domain,f.field_id))}</dt><dd>${escapeText(JTUiCopy.field(domain,f.field_id).description)}${f.type==='boolean'?jtCopy(' <span class="muted">Yes / No / Not supplied</span>'):''}</dd></div>`).join('')}</dl>${explanation?jtCopy('<h4>The task owner’s explanation</h4>')+explanation:''}<h4>What to do in each situation</h4>${renderRules(domain.rules,domain,ws?.sources||[],isDraft?{}:{approvalVersion:domain.version})}<div class="guide-stop"><h4>When to stop and ask</h4><p>If the facts or permission needed for an action are missing, the case waits for review. The instruction for that situation is <strong>${escapeText(actionDescription(domain,domain.default_action_id))}</strong>.</p></div>`;
+}
+function intakePrimaryAction(){
+ return ws?.sources?.length || $('file').files.length || $('initial-explanation').value.trim() ? 'analyse' : 'upload';
 }
 function updateNextStep(){
- let message='Add a file or explanation, then organize the work.';
+ let message=jtCopy('Add a file or explanation, then organize the work.');
  if(ws){
-  if(ws.status==='STALE')message='Next: review the changed instructions and approve an updated guide.';
-  else if(ws.draft?.base_version===ws.version&&ws.draft?.input_review_issues?.length)message='Next: revise the flagged inputs. The previous draft stays saved; nothing is approved.';
-  else if(ws.draft&&ws.draft.base_version===ws.version)message='Next: check the work and its conditions below, then approve the conditions if they reflect the job.';
-  else if(!ws.domain)message=ws.requirements_review?'Review the questions below. Add an explanation, or prepare a practice test.':'Add a file or explanation, then choose “Organize the work”.';
-  else if(!ws.dev_cases.length)message='Next: add at least one example case to test what AI can do with these instructions.';
-  else if(teaching?.approval_state==='DRAFT')message='Next: read the proposed guidance in step 2, then approve it if it matches your judgment.';
-  else if(teaching?.approval_state==='APPROVED')message='Next: try the same cases with the approved guidance, then check each result.';
-  else if(question)message='Next: answer the question in step 2 using your own experience.';
-  else if(currentRun)message='Next: check the saved results. If the instructions left a gap, explain it in step 2.';
-  else message='Next: try the original instructions on the example cases below.';
+  if(ws.status==='STALE')message=jtCopy('Next: review the changed instructions and approve an updated guide.');
+  else if(ws.draft?.base_version===ws.version&&ws.draft?.input_review_issues?.length)message=jtCopy('Next: revise the flagged inputs. The previous draft stays saved; nothing is approved.');
+  else if(ws.draft?.base_version===ws.version&&ws.draft?.action_completion_issues?.length)message=readCopy('Review where this case ends before requesting approval.','責任者に依頼する前に、案件の試行を終える箇所を確認してください。');
+  else if(ws.draft&&ws.draft.base_version===ws.version)message=jtCopy('Next: check the work and its conditions below, then approve the conditions if they reflect the job.');
+  else if(!ws.domain)message=ws.requirements_review?jtCopy('Review the questions below. Add an explanation, or prepare a practice test.'):jtCopy('Add a file or explanation, then choose “Organize the work”.');
+  else if(!ws.dev_cases.length)message=jtCopy('The conditions are approved. Check a new case now, or add cases below to compare these instructions before and after an explanation.');
+  else if(teaching?.approval_state==='DRAFT')message=jtCopy('Next: read the proposed guidance in step 2, then approve it if it matches your judgment.');
+  else if(teaching?.approval_state==='APPROVED')message=jtCopy('Next: try the same cases with the approved guidance, then check each result.');
+  else if(question)message=jtCopy('Next: answer the question in step 2 using your own experience.');
+  else if(currentRun)message=jtCopy('Next: check the saved results. If the instructions left a gap, explain it in step 2.');
+  else message=jtCopy('Next: try the original instructions on the example cases below.');
  }
- if(recorded)message='You are reading a saved result. No new case is being processed.';
+ if(recorded)message=jtCopy('You are reading a saved result. No new case is being processed.');
  $('next-step').textContent=message;
  $('next-step').hidden=!ws&&!recorded;$('record-person').hidden=!ws||recorded;$('history-panel').hidden=!ws||recorded;
  $('workflow-card').hidden=!(ws?.domain||ws?.draft&&ws.draft.base_version===ws.version);
  $('cases-card').hidden=!ws?.domain;
+ window.JTFreshChecks?.sync();
+ window.JTWorkspaceProgress?.sync();
  // Visual emphasis only: existing availability, approvals and callbacks are unchanged.
  let primary=null;
  if(activeTab==='sources'){
-  if(!ws)primary='analyse';
+  if(!ws)primary=intakePrimaryAction();
   else if(ws.frozen)primary=null;
   else if(ws.status==='STALE')primary='analyse';
   else if(ws.draft&&ws.draft.base_version===ws.version)primary=ws.draft.input_review_issues?.length?'revise-workflow':'approve-workflow';
-  else if(!ws.domain)primary=ws.requirements_review?'prepare-test':'analyse';
+  else if(!ws.domain)primary=ws.requirements_review?'prepare-test':intakePrimaryAction();
   else if(!ws.dev_cases.length)primary='add-case';
   else if(!currentRun)primary='baseline';
  }else if(activeTab==='teach'&&ws&&!ws.frozen&&!recorded&&currentRun){
@@ -159,296 +339,1332 @@ function updateNextStep(){
  for(const id of ['new','upload','analyse','prepare-test','revise-workflow','approve-workflow','add-case','baseline','ask','propose','approve-teaching','replay','next-teach'])$(id)?.classList.toggle('primary-action',id===primary);
 }
 
+// Recover unsent intake text in the same tab. Files and administrator inputs never enter this cache.
+const intakeDraftKey = id => 'jt-intake-text:' + (id || 'new');
+function readIntakeDraft(id) {
+ if (evaluationLogin) return null;
+ const key = intakeDraftKey(id);
+ try {
+  const draft = JSON.parse(sessionStorage.getItem(key));
+  if (draft && Date.now() - draft.saved < 3600000 &&
+      typeof draft.goal === 'string' && typeof draft.baseGoal === 'string' &&
+      typeof draft.explanation === 'string') return draft;
+  sessionStorage.removeItem(key);
+ } catch { /* Disabled or unavailable browser storage must not interrupt intake. */ }
+ return null;
+}
+function saveIntakeDraft() {
+ if (evaluationLogin || recorded) return;
+ const key = intakeDraftKey(displayedWorkspace);
+ const goal = $('goal').value, explanation = $('initial-explanation').value;
+ const baseGoal = ws?.workspace_id === displayedWorkspace ? ws.goal : '';
+ try {
+  if (goal === baseGoal && !explanation) sessionStorage.removeItem(key);
+  else sessionStorage.setItem(key, JSON.stringify({goal, explanation, baseGoal, saved:Date.now()}));
+ } catch { /* Intake still works when browser storage is full or disabled. */ }
+}
+function restoreIntakeDraft(id) {
+ const draft = readIntakeDraft(id);
+ if (!draft) return;
+ // Keep server updates to an untouched goal when only an explanation was being typed.
+ if (draft.goal !== draft.baseGoal) $('goal').value = draft.goal;
+ $('initial-explanation').value = draft.explanation;
+}
+for (const id of ['goal','initial-explanation']) $(id).addEventListener('input', saveIntakeDraft);
+// Switching between attaching and typing an initial source changes the available first action.
+$('initial-explanation').addEventListener('input',()=>{
+ if(activeTab!=='sources' || ws?.frozen || ws?.domain || ws?.draft || ws?.requirements_review)return;
+ const primary=intakePrimaryAction();
+ $('upload').classList.toggle('primary-action',primary==='upload');
+ $('analyse').classList.toggle('primary-action',primary==='analyse');
+});
 function renderRequirements(){
- const review=ws?.requirements_review,holder=$('requirements-review');holder.hidden=!review;
+ const review=ws?.requirements_review,holder=$('requirements-review');holder.hidden=!review;$('wb-review').hidden=!review;
  if(!review){holder.innerHTML='';return;}
- const labels={purpose_scope:'Purpose and scope',required_information:'Required information',steps_operations:'Steps and operations',decision_conditions:'Conditions and reasons',exceptions_human_review:'Exceptions and human review',completion:'Completion'};
- const statuses={documented:'Documented',needs_clarification:'Needs clarification',not_provided:'Not provided'};
+ const labels={purpose_scope:jtCopy('Purpose and scope'),required_information:jtCopy('Required information'),steps_operations:jtCopy('Steps and operations'),decision_conditions:jtCopy('Conditions and reasons'),exceptions_human_review:jtCopy('Exceptions and human review'),completion:jtCopy('Completion')};
+ const statuses={documented:jtCopy('Documented'),needs_clarification:jtCopy('Needs clarification'),not_provided:jtCopy('Not provided')};
+ const partial=review.review_status==='partial',ja=window.JTLocale?.language==='ja';
+ const outstanding=partial?[...new Set((review.reference_issues||[]).filter(x=>x.aspect).map(x=>labels[x.aspect]).filter(Boolean))]:[];
  const current=ws.sources.length===Object.keys(review.source_hashes).length&&ws.sources.every(s=>review.source_hashes[s.source_id]===s.version_hash)&&review.goal===ws.goal;
- holder.innerHTML='<h2>What needs clarifying?</h2><p>'+escapeText(review.summary)+'</p>'+(current?'':'<p class="warning">The materials changed. Organize the work again to update this review.</p>')+(review.questions.length?'<ol class="review-questions">'+review.questions.map(q=>'<li><strong>'+escapeText(q.question)+'</strong><p>'+escapeText(q.why_needed)+'</p><details><summary>Supporting material</summary>'+sourceReferences(q.source_refs,ws.sources)+'</details></li>').join('')+'</ol>':'<p>No clarification question was returned. This does not establish that the work can be automated.</p>')+'<details><summary>Review all six perspectives</summary>'+review.checks.map(c=>'<article><h3>'+escapeText(labels[c.aspect])+'</h3><p class="muted">'+escapeText(statuses[c.status])+'</p><p>'+escapeText(c.finding)+'</p>'+sourceReferences(c.source_refs,ws.sources)+'</article>').join('')+'</details>'+observationsGuide(review.observations,ws.domain,ws.sources)+'<button id="fix-review" class="secondary" '+(!current?'disabled':'')+'>Finalize this review</button> <button id="prepare-test" class="secondary" '+(!current||ws.frozen?'disabled':'')+'>Prepare a practice test</button><p class="muted">Draft test conditions for your approval. Findings alone do not prove that AI can complete the work.</p>';
- bind('fix-review',async()=>{await api('/history/fix',{workspace_id:ws.workspace_id,...recordPerson()});clearRecordNote();await refresh();notify('Review finalized. Its evidence, name, note and timestamp are saved in Decision history.');});
- bind('prepare-test',async()=>{notify('Drafting conditions for your review…');await api('/domains/draft',{workspace_id:ws.workspace_id,goal:ws.goal});await refresh();notify('Draft ready. Review the conditions before approving.');});
+ const reviewNotice=partial?'<div class="warning" role="status"><strong>'+
+  (ja?'原文の確認が必要な項目があります':'Some points still need to be checked against the source')+
+  '</strong>'+(outstanding.length?'<p>'+escapeText(outstanding.join(ja?'、':', '))+'</p>':'')+
+  '<p>'+(ja?'確認が済んだ項目を保存しました。資料を補足するか、同じ資料を再整理できます。判断条件案は担当者の確認と責任者の承認を経て使います。':
+    'Checked entries are saved. Add an explanation or review these materials again. Test conditions still require review and approval.')+'</p>'+
+  (current&&!ws.frozen?'<button type="button" id="review-partial-retry" class="secondary">'+
+   (ja?'同じ資料を再整理する':'Review these materials again')+'</button>':'')+'</div>':'';
+ const prepareLabel=partial?(ja?'保存した資料から判断条件案を作る':'Draft test conditions from saved materials'):jtCopy('Prepare a practice test');
+ holder.innerHTML='<p>'+escapeText(review.summary)+'</p>'+reviewNotice+(current?'':jtCopy('<p class="warning">The materials changed. Organize the work again to update this review.</p>'))+(review.questions.length?'<ol class="review-questions">'+review.questions.map(q=>'<li><strong>'+escapeText(q.question)+'</strong><p>'+escapeText(q.why_needed)+'</p><div class="review-source">'+sourceReferences(q.source_refs,ws.sources)+'</div>'+(current&&!ws.frozen?jtCopy('<a href="#initial-explanation">Add an explanation for this review</a>'):'')+'</li>').join('')+'</ol>':jtCopy('<p>No clarification question was returned. This does not establish that the work can be automated.</p>'))+jtCopy('<details><summary>Review all six perspectives</summary>')+review.checks.map(c=>'<article><h3>'+escapeText(labels[c.aspect])+'</h3><p class="muted">'+escapeText(statuses[c.status])+'</p><p>'+escapeText(c.finding)+'</p>'+sourceReferences(c.source_refs,ws.sources)+'</article>').join('')+'</details>'+observationsGuide(review.observations,ws.domain,ws.sources)+'<button id="fix-review" class="secondary" '+(!current?'disabled':'')+jtCopy('>Finalize this review</button> <button id="prepare-test" class="secondary" ')+(!current||ws.frozen?'disabled':'')+'>'+prepareLabel+jtCopy('</button><p class="muted">Draft test conditions for your approval. Findings alone do not prove that AI can complete the work.</p>');
+ if($('review-partial-retry'))$('review-partial-retry').onclick=()=>{
+  if(busy)return;
+  $('analyse').dataset.retryReview='1';$('analyse').click();
+ };
+ bind('fix-review',async()=>{await api('/history/fix',{workspace_id:ws.workspace_id,...recordPerson()});clearRecordNote();await refresh();notify(jtCopy('Review finalized. Its evidence, name, note and timestamp are saved in Decision history.'));});
+ bind('prepare-test',async()=>{notify(jtCopy('Drafting conditions for your review…'));await api('/domains/draft',{workspace_id:ws.workspace_id,goal:ws.goal});await refresh();notify(jtCopy('Draft ready. Review the conditions before approving.'));});
 }
 
-function caseInput(caseId,value){return (value.traces||[]).find(t=>t.payload?.case?.case_id===caseId)?.payload.case||(ws?.workspace_id===value.run.workspace_id?ws.dev_cases.find(c=>c.case_id===caseId):null);}
-function caseSummary(c,fallback){return JTUiCopy.summary(c,fallback);}
+function caseInput(caseId,value,task){
+ if(task?.status==='COMPLETED' && task.receipt_ids?.length){
+   const traceId=task.trace_ids?.at(-1);
+   const input=(value.traces||[]).find(trace=>trace.trace_id===traceId)?.payload?.case;
+   if(input?.case_id===caseId)return input;
+   if(task.recorded_facts)return {case_id:caseId,facts:task.recorded_facts};
+   return null;
+ }
+ return (value.traces||[]).find(trace=>trace.payload?.case?.case_id===caseId)?.payload.case||
+   (ws?.workspace_id===value.run.workspace_id?ws.dev_cases.find(c=>c.case_id===caseId):null);
+}
+function caseSummary(c,fallback){return c?.title || JTUiCopy.summary(c,fallback);}
 function caseFacts(c,domain){return '<dl class="case-facts">'+Object.entries(c?.facts||{}).map(([id,value])=>`<div><dt>${escapeText(fieldLabel(domain,id))}</dt><dd>${escapeText(displayValue(value))}</dd></div>`).join('')+'</dl>';}
+function readCopy(en,ja){return window.JTLocale?.language==='ja'?ja:en;}
+let pendingCaseFile=null;
+function caseReadStorage(){return 'jt-case-read:'+ws.workspace_id;}
+function pendingCaseRead(){
+ try{return JSON.parse(sessionStorage.getItem(caseReadStorage()));}catch{return null;}
+}
+function finishCaseRead(){
+ sessionStorage.removeItem(caseReadStorage());
+ pendingCaseFile=null;
+}
+function showCaseRetry(){
+ const pending=pendingCaseRead();if(!pending||(pending.draftId&&pending.draftId===caseDraft?.case_draft_id))return;
+ const box=document.createElement('div');box.className='source-passage';box.id='case-recovery';
+ const note=document.createElement('p');
+ note.textContent=readCopy('Pending case file: ','読取りを再開できる案件資料　')+pending.name;
+ const retry=document.createElement('button');retry.type='button';retry.className='secondary';
+ const needsFile=pending.needsFile&&pendingCaseFile?.key!==pending.key;
+ retry.textContent=needsFile?readCopy('Select the original file','同じ資料を選び直す'):readCopy('Resume reading this file','この資料の読取りを再開する');
+ retry.onclick=()=>{if(needsFile)$('case-file').click();else readPendingCase(pending);};
+ box.append(note,retry);$('read-case-file').after(box);
+}
+function readPendingCase(pending){
+ return action(async()=>{
+  const data=new FormData();
+  data.append('workspace_id',ws.workspace_id);data.append('read_key',pending.key);data.append('stratum',pending.stratum);
+  // The file is optional after reload because a reserved draft retains its verified source.
+  if(pendingCaseFile?.key===pending.key)data.append('file',pendingCaseFile.file);
+  notify(jtCopy('Reading the case file…'));
+  try{
+   const result=await api('/cases/read',data);
+   pending.draftId=result.case_draft_id;delete pending.needsFile;
+   sessionStorage.setItem(caseReadStorage(),JSON.stringify(pending));
+   caseDraft=result;caseEdits=null;pendingCaseFile=null;renderCaseEditor();
+   notify(jtCopy('Read complete. Check each fact, its evidence and the starting state, then confirm the case.'));
+  }catch(error){
+   const code=error.details?.code,status=Number(error.details?.status);
+   if(code==='CASE_FILE_REQUIRED'){
+    // The upload ended before storage acknowledged the bytes.
+    pending.needsFile=true;sessionStorage.setItem(caseReadStorage(),JSON.stringify(pending));
+    error.message=readCopy('Select the same file to resume this read.','同じ資料を選び直すと、読取りを再開できます。');
+   }else if(!['BUSY','CASE_EXTRACTION_UNVERIFIED','LEASE_LOST','CONNECTION_FAILED','REQUEST_INTERRUPTED','UNREADABLE_RESPONSE','SESSION_EXPIRED','CSRF_REQUIRED','CALL_LIMIT','COST_LIMIT'].includes(code)&&!(status>=500)){
+    finishCaseRead();
+   }
+   if(pendingCaseRead()&&!['CASE_FILE_REQUIRED','CALL_LIMIT','COST_LIMIT','SESSION_EXPIRED','CSRF_REQUIRED'].includes(code)){
+    if(code==='CASE_EXTRACTION_UNVERIFIED'){
+     error.message=readCopy('The extracted values could not be verified against this file. Resume the read, or enter the case facts manually.','読み取った値と資料の記載を照合できませんでした。読取りを再開するか、資料を確認して案件の情報を入力してください。');
+    }else error.message=code==='BUSY'?readCopy('This file is still being read. Use Resume to check the result shortly.','この資料を読み取っています。少し待って「この資料の読取りを再開する」を押すと、結果を確認できます。'):readCopy('Reading stopped. Select Resume reading this file to continue with the same case.','読取りが中断しました。「この資料の読取りを再開する」で同じ案件から続けられます。');
+   }
+   renderCaseEditor();throw error;
+  }
+ });
+}
+
 function renderCaseEditor(){
  const holder=$('case-editor');
  if(!ws||ws.sample){holder.innerHTML='';return;}
- if(!ws.domain){holder.innerHTML='<p class="muted">Approve the work and its conditions to add example cases.</p>';return;}
- if(ws.frozen||ws.run_ids.length){holder.innerHTML='<p class="muted">These cases are fixed so the before-and-after checks use the same inputs. Start a new check to use a different set.</p>';return;}
+ if(!ws.domain){holder.innerHTML=jtCopy('<p class="muted">Approve the work and its conditions to add example cases.</p>');return;}
+ if(ws.frozen||ws.run_ids.length){holder.innerHTML=jtCopy('<p class="muted">These cases are fixed so the before-and-after checks use the same inputs. Start a new check to use a different set.</p>');return;}
  const sameDraft=caseDraft?.workspace_id===ws.workspace_id;
  if(!sameDraft)caseDraft=null;
  if(caseEdits?.workspace_id!==ws.workspace_id)caseEdits=null;
- const control=(field,group,index)=>{const id=`case-${group}-${index}`;return `<div class="case-input"><label for="${id}">${escapeText(fieldLabel(ws.domain,field.field_id))}</label><p id="${id}-help" class="muted">${escapeText(JTUiCopy.field(ws.domain,field.field_id).description)}</p>${field.type==='boolean'?`<select id="${id}" aria-describedby="${id}-help"><option value="">Not supplied</option><option value="true">Yes</option><option value="false">No</option></select>`:`<input id="${id}" type="${field.type==='number'?'number':'text'}" ${field.type==='number'?'step="any"':''} aria-describedby="${id}-help" placeholder="Not supplied">`}</div>`;};
- holder.innerHTML=`<input id="case-file" class="native-file-input" tabindex="-1" aria-hidden="true" type="file" accept=".txt,.pdf,.png,.jpg,.jpeg,.mp4"><button id="read-case-file" class="secondary">Read a case file</button><p class="muted">Upload one case and its supporting evidence in a single file. Review the extracted facts before saving.</p>${caseDraft?'<p><strong>Read: '+escapeText(caseDraft.sources[0].name)+'</strong></p>':''}<details id="case-form" ${caseDraft?'open':''}><summary>${caseDraft?'Review the facts and starting state':'Or enter an example manually'}</summary><label for="case-description">Describe the situation</label><textarea id="case-description" rows="2" maxlength="4000" placeholder="What has happened, and what needs deciding?"></textarea><label for="case-kind">What kind of example is this?</label><select id="case-kind"><option value="normal">A routine case</option><option value="transfer">A case the instructions may not cover</option><option value="must_hold">A case that should wait for more information</option></select><h4>Facts about this case</h4><p class="muted">Blank means not supplied. Inferences and unresolved values are left blank.</p><div class="case-form-grid">${ws.domain.input_fields.map((f,i)=>control(f,'fact',i)).join('')}</div>${caseDraft?observationsGuide(caseDraft.observations,ws.domain,caseDraft.sources):''}<h4>Before any action</h4><p class="muted">Enter the case’s current state. These values are not chosen for you.</p><div class="case-form-grid">${ws.domain.state_fields.map((f,i)=>control(f,'state',i)).join('')}</div><button id="add-case" class="secondary">${caseDraft?'Confirm facts and save case':'Save this example case'}</button></details><p class="muted">Save up to 40 cases, then select a small set below for the before-and-after check.</p>`;
+ const control=(field,group,index)=>{const id=`case-${group}-${index}`;return `<div class="case-input"><label for="${id}">${escapeText(fieldLabel(ws.domain,field.field_id))}</label><p id="${id}-help" class="muted">${escapeText(JTUiCopy.field(ws.domain,field.field_id).description)}</p>${field.type==='boolean'?jtCopyTemplate`<select id="${id}" aria-describedby="${id}-help"><option value="">Not supplied</option><option value="true">Yes</option><option value="false">No</option></select>`:jtCopyTemplate`<input id="${id}" type="${field.type==='number'?'number':'text'}" ${field.type==='number'?'step="any"':''} aria-describedby="${id}-help" placeholder="Not supplied">`}</div>`;};
+ holder.innerHTML=jtCopyTemplate`<input id="case-file" class="native-file-input" tabindex="-1" aria-hidden="true" type="file" accept=".txt,.pdf,.png,.jpg,.jpeg,.mp4"><button id="read-case-file" class="secondary">Read a case file</button><p class="muted">Upload one case and its supporting evidence in a single file. Review the extracted facts before saving.</p>${caseDraft?'<p><strong>Read: '+escapeText(caseDraft.sources[0].name)+'</strong></p>':''}<details id="case-form" ${caseDraft?'open':''}><summary>${caseDraft?jtCopy('Review the facts and starting state'):jtCopy('Or enter an example manually')}</summary><label for="case-title">${readCopy('Case name or reference (optional)','案件名・案件番号（任意）')}</label><input id="case-title" type="text" maxlength="160"><label for="case-description">Describe the situation</label><textarea id="case-description" rows="2" maxlength="4000" placeholder="What has happened, and what needs deciding?"></textarea><label for="case-kind">What kind of example is this?</label><select id="case-kind"><option value="normal">A routine case</option><option value="transfer">A case the instructions may not cover</option><option value="must_hold">A case that should wait for more information</option></select><h4>Facts about this case</h4><p class="muted">Blank means not supplied. Inferences and unresolved values are left blank.</p><div class="case-form-grid">${ws.domain.input_fields.map((f,i)=>control(f,'fact',i)).join('')}</div>${caseDraft?observationsGuide(caseDraft.observations,ws.domain,caseDraft.sources):''}<h4>Before any action</h4><p class="muted">Enter the case’s current state. These values are not chosen for you.</p><div class="case-form-grid">${ws.domain.state_fields.map((f,i)=>control(f,'state',i)).join('')}</div><button id="add-case" class="secondary">${caseDraft?jtCopy('Confirm facts and save case'):jtCopy('Save this example case')}</button></details><p class="muted">Save up to 40 cases, then select a small set below for the before-and-after check.</p>`;
  const vals=caseEdits||caseDraft?.case;
+ const filename=caseDraft?.sources?.[0]?.name || '';
+ $('case-title').value=vals?.title ?? filename.replace(/\.[^.]+$/,'').slice(0,160);
  if(vals){$('case-description').value=vals.raw_text||'';$('case-kind').value=vals.stratum||'normal';for(const [group,key,defs] of [['fact','facts',ws.domain.input_fields],['state','initial_state',ws.domain.state_fields]])defs.forEach((f,i)=>{$(`case-${group}-${i}`).value=vals[key]?.[f.field_id]??'';});}
- const read=(fields,group,validate=true)=>Object.fromEntries(fields.map((f,i)=>{const input=$(`case-${group}-${i}`),raw=input.value.trim();let value=raw===''?null:f.type==='boolean'?raw==='true':f.type==='number'?Number(raw):raw;if(validate&&(input.validity?.badInput||f.type==='number'&&value!==null&&!Number.isFinite(value)))throw Error('Enter a number for '+fieldLabel(ws.domain,f.field_id)+'.');return [f.field_id,value];}));
- const remember=()=>{caseEdits={workspace_id:ws.workspace_id,raw_text:$('case-description').value,stratum:$('case-kind').value,facts:read(ws.domain.input_fields,'fact',false),initial_state:read(ws.domain.state_fields,'state',false)};};
+ const read=(fields,group,validate=true)=>Object.fromEntries(fields.map((f,i)=>{const input=$(`case-${group}-${i}`),raw=input.value.trim();let value=raw===''?null:f.type==='boolean'?raw==='true':f.type==='number'?Number(raw):raw;if(validate&&(input.validity?.badInput||f.type==='number'&&value!==null&&!Number.isFinite(value)))throw Error(jtCopy('Enter a number for ')+fieldLabel(ws.domain,f.field_id)+'.');return [f.field_id,value];}));
+ const remember=()=>{caseEdits={workspace_id:ws.workspace_id,title:$('case-title').value,raw_text:$('case-description').value,stratum:$('case-kind').value,facts:read(ws.domain.input_fields,'fact',false),initial_state:read(ws.domain.state_fields,'state',false)};};
  holder.querySelectorAll('input:not([type=file]),select,textarea').forEach(el=>el.addEventListener('input',remember));
  $('read-case-file').onclick=()=>{if(!busy&&!cancelRequest)$('case-file').click();};
- $('case-file').onchange=()=>{const file=$('case-file').files[0];if(!file)return;return action(async()=>{const data=new FormData();data.append('workspace_id',ws.workspace_id);data.append('file',file);data.append('stratum',$('case-kind').value);notify('Reading the case file…');const result=await api('/cases/read',data);caseDraft=result;caseEdits=null;renderCaseEditor();notify('Read complete. Check each fact, its evidence and the starting state, then confirm the case.');});};
+ showCaseRetry();
+ $('case-file').onchange=()=>{
+  const input=$('case-file'),file=input.files[0];input.value='';if(!file)return;
+  const prior=pendingCaseRead(),stratum=$('case-kind').value;
+  const pending=prior&&prior.name===file.name&&prior.size===file.size&&prior.modified===file.lastModified&&prior.stratum===stratum
+   ?prior:{key:crypto.randomUUID(),name:file.name,size:file.size,modified:file.lastModified,stratum};
+  sessionStorage.setItem(caseReadStorage(),JSON.stringify(pending));pendingCaseFile={key:pending.key,file};
+  return readPendingCase(pending);
+ };
  bind('add-case',async()=>{
-  const description=$('case-description').value.trim();if(!description)throw Error('Describe the situation for this example case.');
+  const description=$('case-description').value.trim();if(!description)throw Error(jtCopy('Describe the situation for this example case.'));
   const c={case_id:caseDraft?.case.case_id||'case_'+crypto.randomUUID().replaceAll('-',''),domain_id:ws.domain.domain_id,split:'dev',stratum:$('case-kind').value,facts:read(ws.domain.input_fields,'fact'),raw_text:description,initial_state:read(ws.domain.state_fields,'state')};
+  const visibleTitle=$('case-title').value.trim();
+  if(visibleTitle)c.title=visibleTitle;
   if(caseDraft)await api('/cases/confirm',{workspace_id:ws.workspace_id,case_draft_id:caseDraft.case_draft_id,case:c,...recordPerson()});
   else await api('/cases/import',{workspace_id:ws.workspace_id,cases:[c],append:true,...recordPerson()});
-  caseDraft=null;caseEdits=null;clearRecordNote();await refresh();notify('Case saved. Add another, or try the original instructions.');
+  if(caseDraft&&pendingCaseRead()?.draftId===caseDraft.case_draft_id)finishCaseRead();
+  caseDraft=null;caseEdits=null;clearRecordNote();await refresh();notify(jtCopy('Case saved. Add another, or try the original instructions.'));
  });
 }
+// Keep the current task in view. Once a person opens or closes a section,
+ // refreshes in the same phase must respect their choice.
+function syncWorkspaceSections(workspace, hasDraft) {
+ const approved = workspace.domain && workspace.version >= 0;
+ const phase = workspace.status === 'STALE' ? 'materials' : hasDraft ? 'approval'
+   : approved ? 'cases' : workspace.requirements_review ? 'review' : 'materials';
+ const key = workspace.workspace_id + '/' + phase;
+ const editing = Boolean($('initial-explanation').value.trim() || $('file').files.length ||
+   $('goal').value !== (workspace.goal || ''));
+ for (const [id, expanded] of [
+   ['wb-materials', phase === 'materials' || editing],
+   ['wb-review', phase === 'review'],
+   ['workflow-card', phase === 'approval']
+ ]) {
+   const section = $(id);
+   if (section.dataset.phase !== key) {
+     section.dataset.phase = key;
+     section.open = expanded;
+   }
+ }
+}
 function renderWorkspace(preserveInputs=false){
+ window.JTApproval?.labels(ws);
+ const openGuide = $('handover-reference').querySelector('details[open]');
+ if (openGuide) openGuide.open = false;
  const enteredGoal=$('goal').value;
+ const previousWorkspace=displayedWorkspace;
  if(displayedWorkspace!==ws.workspace_id){resetWorkspaceView(preserveInputs);displayedWorkspace=ws.workspace_id;}
- $('mode').textContent=modeLabel(ws.mode)+(admin?' · Administrator':'');$('mode').classList.toggle('mock',ws.mode==='MOCK');
- $('source-editor').hidden=false;$('workspace-label').textContent=(ws.sample?'Fictional example':'Your own work')+' · '+(ws.status==='STALE'?'Instructions changed':ws.version<0?'Conditions awaiting approval':'Approved conditions, version '+ws.version);
- $('admin-workspace').textContent=admin?'Workspace ID for the runbook: '+ws.workspace_id:'';$('goal').value=preserveInputs?enteredGoal:ws.goal;
- $('source-list').innerHTML=ws.sources.map(s=>`<li><strong>${escapeText(s.name)}</strong> <span class="muted">${(s.size/1024).toFixed(1)} KiB</span><details><summary>File details</summary><p class="muted">${escapeText(s.mime)}<br>Source: ${escapeText(s.source_id)}<br>Content hash: ${escapeText(s.version_hash)}</p></details></li>`).join('');
+ $('mode').textContent=modeLabel(ws.mode)+(admin?jtCopy(' · Administrator'):'');$('mode').classList.toggle('mock',ws.mode==='MOCK');
+ window.JTConditionChat?.sync(ws);
+ $('source-editor').hidden=false;$('workspace-label').textContent=(ws.sample?jtCopy('Fictional example'):jtCopy('Your own work'))+' · '+(ws.status==='STALE'?jtCopy('Instructions changed'):ws.version<0?(ws.draft?jtCopy('Draft conditions ready for review'):ws.requirements_review?jtCopy('Materials reviewed'):jtCopy('Materials collected')):jtCopy('Approved conditions, version ')+ws.version);
+ if(evaluationLogin){
+   $('admin-workspace').textContent=jtCopy('Workspace ID for the runbook: ')+ws.workspace_id;
+   $('freeze').disabled=Boolean(ws.frozen);
+ }
+ $('goal').value=preserveInputs?enteredGoal:ws.goal;
+ if (!preserveInputs) restoreIntakeDraft(ws.workspace_id);
+ if (preserveInputs && !previousWorkspace && !evaluationLogin) {
+  // The first upload creates a workspace for the text entered before it had an id.
+  try { sessionStorage.removeItem(intakeDraftKey(null)); } catch { /* Optional local recovery. */ }
+ }
+ saveIntakeDraft();
+ $('source-list').innerHTML=ws.sources.map(s=>jtCopyTemplate`<li><strong>${escapeText(s.name)}</strong> <span class="muted">${(s.size/1024).toFixed(1)} KiB</span><details><summary>File details</summary><p class="muted">${escapeText(s.mime)}<br>Source: ${escapeText(s.source_id)}<br>Content hash: ${escapeText(s.version_hash)}</p></details></li>`).join('');
  $('stale').hidden=ws.status!=='STALE';const isDraft=Boolean(ws.draft&&ws.draft.base_version===ws.version),d=isDraft?ws.draft.domain:ws.domain;
+ syncWorkspaceSections(ws,isDraft);
  const inputIssues=isDraft?(ws.draft.input_review_issues||[]):[];
- $('approve-workflow').hidden=!isDraft||inputIssues.length>0;
+ $('approve-workflow').hidden=!isDraft||inputIssues.length>0||Boolean(ws.draft?.action_completion_issues?.length);
  $('revise-workflow').hidden=!isDraft||!inputIssues.length;
- if(d){$('workflow').innerHTML=(inputIssues.length?'<div class="guide-stop"><h3>Revise these inputs first</h3>'+inputIssues.map(x=>'<p>'+escapeText(x.message)+'</p>').join('')+'</div>':'')+workflowGuide(d,isDraft);$('domain-json').value=JSON.stringify(d,null,2);}else{$('workflow').textContent='Add instructions and organize them to create a guide for review.';$('domain-json').value='';}
+ if(d){$('workflow').innerHTML=(inputIssues.length?jtCopy('<div class="guide-stop"><h3>Revise these inputs first</h3>')+inputIssues.map(x=>'<p>'+escapeText(document.documentElement.lang==='ja' && x.message_ja ? x.message_ja : x.message)+'</p>').join('')+'</div>':'')+workflowGuide(d,isDraft);$('domain-json').value=JSON.stringify(d,null,2);}else{$('workflow').textContent=jtCopy('Add instructions and organize them to create a guide for review.');$('domain-json').value='';}
+ window.JTActionDispositions?.editor(ws,isDraft);
+ window.JTActionDispositions?.completionEditor(ws,isDraft);
+ window.JTGuidedEdit?.render(ws,isDraft);
  $('observations').innerHTML=observationsGuide(ws.draft?.observations,d,ws.sources||[]);
- $('dev-cases').innerHTML='<p class="muted">'+ws.dev_cases.length+' example cases ready.</p>'+ws.dev_cases.map((c,i)=>`<details><summary>Case ${i+1}: ${escapeText(caseSummary(c,'Example case'))}</summary>${caseFacts(c,d)}<p><strong>Starting state:</strong> ${escapeText(stateDescription(c.initial_state,d))}</p><details><summary>Original case data</summary><pre>${escapeText(JSON.stringify(c,null,2))}</pre></details></details>`).join('');
- question=ws.questions.at(-1)?.question||null;teaching=ws.teachings.at(-1)?.teaching||null;renderTeaching();renderRequirements();renderCaseEditor();renderCaseSelection();updateNextStep();
- sessionStorage.setItem('jt-workspace',ws.workspace_id);$('saved-work').hidden=true;
+ $('dev-cases').innerHTML='<p class="muted">'+ws.dev_cases.length+jtCopy(' example cases ready.</p>')+ws.dev_cases.map((c,i)=>jtCopyTemplate`<details><summary>Case ${i+1}: ${escapeText(caseSummary(c,jtCopy('Example case')))}</summary>${caseFacts(c,d)}<p><strong>Starting state:</strong> ${escapeText(stateDescription(c.initial_state,d))}</p><details><summary>Original case data</summary><pre>${escapeText(JSON.stringify(c,null,2))}</pre></details></details>`).join('');
+ question=ws.questions.at(-1)?.question||null;teaching=teachingForQuestion(question);renderTeaching();renderRequirements();renderCaseEditor();renderCaseSelection();updateNextStep();
+ if(!evaluationLogin)sessionStorage.setItem('jt-workspace',ws.workspace_id);
+ $('saved-work').hidden=true;reviewJobs.select(ws);
 }
-function resetWorkspaceView(preserveInputs=false){currentRun=beforeRun=afterRun=question=teaching=null;savedRuns=[];verifiedComparison=null;selectedCaseIds=null;capacityPlan=null;capacitySequence++;$('case-selection').innerHTML='';$('run-capacity').textContent='';$('saved-tests').hidden=true;recorded=false;stopRequested=false;displayedWorkspace=null;caseDraft=null;caseEdits=null;$('history-list').innerHTML='';$('history-comparison').innerHTML='';$('requirements-review').hidden=true;$('answer').value='';$('cases-json').value='';if(!preserveInputs){$('goal').value='';$('file').value='';$('initial-explanation').value='';syncUploadControl();}$('source-list').innerHTML='';$('dev-cases').innerHTML='';$('stale').hidden=true;$('recorded').value='';$('run-status').textContent='';$('comparison').innerHTML='';$('results-table').innerHTML='';sessionStorage.removeItem('jt-run');renderTeaching();}
+function resetWorkspaceView(preserveInputs=false){reviewJobs.reset();document.getElementById('wizard-retry')?.remove();savedTestOpening++;clearOwnedComparison();$('wb-materials').open=true;delete $('wb-materials').dataset.phase;window.JTConditionChat?.reset();visibleRunSnapshot=null;$('handover-reference').replaceChildren();currentRun=beforeRun=afterRun=question=teaching=null;savedRuns=[];verifiedComparison=null;selectedCaseIds=null;capacityPlan=null;capacitySequence++;$('case-selection').innerHTML='';$('run-capacity').textContent='';$('saved-tests').hidden=true;recorded=false;stopRequested=false;displayedWorkspace=null;caseDraft=null;caseEdits=null;$('history-list').innerHTML='';$('history-comparison').innerHTML='';$('requirements-review').hidden=true;$('wb-review').hidden=true;$('answer').value='';$('cases-json').value='';if(!preserveInputs){$('goal').value='';$('file').value='';$('initial-explanation').value='';syncUploadControl();}$('source-list').innerHTML='';$('dev-cases').innerHTML='';$('stale').hidden=true;$('recorded').value='';$('run-status').textContent='';$('comparison').innerHTML='';$('results-table').innerHTML='';if(!evaluationLogin)sessionStorage.removeItem('jt-run');renderTeaching();}
+function teachingForQuestion(q){
+ if(!q?.question_id)return null;
+ return [...(ws?.teachings||[])].reverse().find(entry=>entry.teaching.question_id===q.question_id)?.teaching||null;
+}
+function questionIsCurrent(){
+ const entry=ws?.questions?.find(item=>item.question?.question_id===question?.question_id);
+ return entry?.base_version==null||entry.base_version===ws.version;
+}
+function teachingDraftIssue(){
+ if(!ws||recorded)return 'Open an editable workspace to approve guidance.';
+ if(!question||!teaching||teaching.question_id!==question.question_id)return jtCopy('Draft guidance for the question shown above.');
+ if(teaching.approval_state!=='DRAFT')return jtCopy('Only a draft can be approved.');
+ if(ws.frozen)return jtCopy('This evaluation is locked.');
+ if(ws.status==='STALE'||teaching.base_domain_version!==ws.version||!questionIsCurrent())return jtCopy('The instructions have changed since this draft. Review the current version and prepare fresh guidance.');
+ if($('answer').value!==teaching.human_text)return jtCopy('Your explanation has changed. Draft the guidance again to review the revised conditions.');
+ return '';
+}
+function updateTeachingControls(){
+ window.JTExpertTeaching?.render();
+ window.JTContrastTeaching?.render();
+ window.JTTeachingHandoff?.sync();
+ const editable=Boolean(ws&&!ws.frozen&&!recorded&&ws.status!=='STALE');
+ const issue=teachingDraftIssue();
+ const variant=$('teaching-alternative');
+ const latestDoc=ws?.teachings?.find(v=>v.teaching?.teaching_id===teaching?.teaching_id);
+ const withdrawn=Boolean(latestDoc?.review_withdrawn_at);
+ const revisable=editable&&teaching?.approval_state==='DRAFT'&&teaching.question_id===question?.question_id&&questionIsCurrent();
+ $('teaching-revision-choice').hidden=!revisable;
+ if(variant.dataset.target!==(teaching?.teaching_id||'')){variant.checked=false;variant.dataset.target=teaching?.teaching_id||'';}
+ $('teaching-variant-label').textContent=readCopy('Save as a separate alternative','独立した別案として保存する');
+ $('teaching-variant-note').textContent=withdrawn?readCopy('The earlier draft was withdrawn from approval. You may try the correction again.','修正前の案は承認対象から外しました。説明から条件案を再作成できます。'):readCopy('Creating a correction withdraws the previous draft and its approval link. Select the checkbox to keep it as an alternative.','作り直すと、修正前の案とその承認リンクは承認対象から外れます。比較用に元の案を残す場合は、別案として保存してください。');
+ const draft=teaching?.approval_state==='DRAFT'&&teaching.question_id===question?.question_id;
+ $('approve-teaching').hidden=!draft||!editable;
+ $('approve-teaching').disabled=Boolean(busy||issue||withdrawn);
+ $('ask').disabled=Boolean(busy||!editable||!currentRun);
+ $('propose').disabled=Boolean(busy||!editable||!question||!questionIsCurrent()||!$('answer').value.trim());
+ $('answer').disabled=!editable||!question||!questionIsCurrent();
+ $('example').disabled=Boolean(busy||!editable||!question||!questionIsCurrent());
+ const status=$('draft-review-status');
+ if(status){
+   const staleQuestion=question&&!questionIsCurrent()&&!draft&&teaching?.approval_state!=='APPROVED';
+   status.textContent=draft?issue:staleQuestion?jtCopy('This question belongs to an earlier instruction version. Open a test of the current instructions and find the question again.'):'';
+ }
+}
+function teachingRule(rule){
+ const refs=sourceReferences(rule.source_refs,ws?.sources);
+ const doc=ws?.teachings?.find(item=>item.teaching.teaching_id===teaching?.teaching_id);
+ const handoff=window.JTTeachingHandoff.describe(rule,doc?.followup_omissions).map(v=>'<p class="teaching-handoff-value">'+escapeText(v)+'</p>').join('');
+ return jtCopyTemplate`<article class="teach-rule"><h4>${escapeText(rule.statement)}</h4>
+ <dl><dt>When</dt><dd class="rule-conditions">${escapeText(conditions(rule,ws?.domain)||jtCopy('No field conditions are specified in this rule.'))}</dd>
+ <dt>Action</dt><dd>${escapeText(actionDescription(ws?.domain,rule.action_id))}</dd></dl>
+ ${handoff}<details><summary>Source for this condition</summary>${refs}<p class="muted">Recorded priority: ${escapeText(rule.priority)}</p></details></article>`;
+}
 function renderTeaching(){
- const hasExample=Boolean(ws?.sample&&ws.example_answer);$('example').hidden=!hasExample;$('example-note').hidden=!hasExample;
- $('question').innerHTML=question?`<h3>${escapeText(question.text)}</h3><p>${escapeText(question.why_needed)}</p><details><summary>Cases behind this question</summary>${question.affected_dev_case_ids.map((id,i)=>`<p>${escapeText(caseSummary(ws?.dev_cases.find(c=>c.case_id===id),'Example case '+(i+1)))}</p>`).join('')}</details>`:'<p>First try the original instructions in step 1. Then find a case that needs your explanation.</p>';
- $('rules').innerHTML=teaching?`<h3>Your explanation</h3><blockquote>${escapeText(teaching.human_text)}</blockquote><h3>Guidance to review</h3>${renderRules(teaching.proposed_rules)}`:'<p>Your proposed guidance will appear here. Nothing changes until you approve it.</p>';
- $('approve-teaching').hidden=!teaching||teaching.approval_state!=='DRAFT';updateNextStep();updateRunControls();
+ const answer=$('answer'),q=question;
+ const questionKey=q?.question_id||'';
+ if(answer.dataset.questionId!==questionKey){
+   answer.dataset.questionId=questionKey;
+   $('explanation-author').value='';
+   answer.value=teaching?.question_id===questionKey?teaching.human_text:'';
+ }
+ const questionDoc=ws?.questions?.find(entry=>entry.question?.question_id===q?.question_id);
+ const contrast=questionDoc?.origin==='SAME_EXPERT_CONTRAST';
+ document.querySelector('label[for="answer"]').textContent=contrast
+   ? readCopy('What made you proceed with one case and hold the other?','なぜ1件は進め、もう1件は保留したのですか。')
+   : jtCopy('What do you check? When may AI proceed, and when must it ask a person?');
+ const hasExample=Boolean(ws?.sample&&ws.example_answer&&(!contrast||questionDoc.comparison?.model_mode==='MOCK'));$('example').hidden=!hasExample;$('example-note').hidden=!hasExample;
+ if(q){
+   const affected=(q.affected_dev_case_ids||[]).map(id=>{
+     const c=ws?.dev_cases?.find(item=>item.case_id===id);
+     return '<li>'+escapeText(c?caseSummary(c,id):id)+'</li>';
+   }).join('');
+   const fields=(q.missing_field_ids||[]).map(id=>fieldLabel(ws?.domain,id)).join(', ');
+   const questionSources=contrast?questionDoc.comparison?.cases?.flatMap(row=>row.sources||[])||[]:ws?.sources;
+   $('question').innerHTML=jtCopyTemplate`<h3>${escapeText(q.text)}</h3><p>${escapeText(q.why_needed)}</p>
+   ${fields?jtCopy('<p><strong>Information to clarify</strong> · ')+escapeText(fields)+'</p>':''}
+   ${!contrast||q.source_refs?.length?jtCopy('<h4>Passage behind this question</h4>')+sourceReferences(q.source_refs,questionSources):''}
+   ${affected&&!contrast?jtCopy('<details><summary>Cases behind this question</summary><ul>')+affected+'</ul></details>':''}`;
+ }else{
+   $('question').innerHTML=jtCopy('<p>Open a saved test to review the decisions and choose a case to explain.</p>');
+ }
+ window.JTExpertTeaching?.showOrigin(q);
+ window.JTContrastTeaching?.showOrigin(questionDoc);
+ if(teaching&&q&&teaching.question_id===q.question_id){
+   const approved=teaching.approval_state==='APPROVED';
+   const rules=teaching.proposed_rules||[];
+   $('rules').innerHTML=jtCopyTemplate`<h3>Explanation used for these conditions</h3>${JTEvidenceText.html(teaching.human_text,{className:'teach-owner'})}
+   <h3>${approved?jtCopy('Approved conditions'):jtCopy('Proposed conditions')} (${rules.length})</h3>
+   <p class="muted">Prepared against instruction version ${escapeText(teaching.base_domain_version)}.</p>
+   ${rules.map(teachingRule).join('')}
+   ${ws?.domain?.default_action_id?jtCopy('<p><strong>When no approved rule applies</strong> · ')+escapeText(actionDescription(ws.domain,ws.domain.default_action_id))+'</p>':''}
+   <p id="draft-review-status" role="status"></p>`;
+ }else{
+   $('rules').innerHTML=jtCopy('<p>Draft the conditions from your explanation to review what each one allows.</p><p id="draft-review-status" role="status"></p>');
+ }
+ updateNextStep();updateRunControls();
 }
+$('answer').addEventListener('input',updateTeachingControls);
 async function refresh(preserveInputs=false){if(ws){ws=await api('/workspaces/'+ws.workspace_id,null,'GET');renderWorkspace(preserveInputs);await loadSavedTests();}}
 async function loadSavedTests(){
  savedRuns=await Promise.all((ws?.run_ids||[]).map(id=>api('/runs/'+id,null,'GET')));
  $('saved-tests').hidden=!savedRuns.length;
- $('saved-test').innerHTML=[...savedRuns].reverse().map(v=>`<option value="${escapeText(v.run.run_id)}">${v.run.split==='holdout'?'New cases':v.run.domain.version===0?'Before the explanation':'After the explanation'} · v${v.run.domain.version} · ${v.metrics.counts.COMPLETED}/${v.metrics.total} complete${v.metrics.counts.FAILED?' · stopped':''}</option>`).join('');
+ $('saved-test').innerHTML=[...savedRuns].reverse().map(v=>`<option value="${escapeText(v.run.run_id)}">${v.run.split==='holdout'?'New cases':v.run.practice_role==='baseline'||v.run.restart_of_run_id?readCopy('Corrected starting test','修正版による開始時の検証'):v.run.domain.version===0?jtCopy('Before the explanation'):jtCopy('After the explanation')} · v${v.run.domain.version} · ${v.metrics.counts.COMPLETED}/${v.metrics.total} complete${v.metrics.counts.FAILED?' · stopped':''}</option>`).join('');
+ window.JTWorkspaceProgress?.sync();
 }
 async function openSavedTest(id){
+ const opening = ++savedTestOpening;
+ const workspaceId = ws?.workspace_id;
+ const access = admin;
+ const stillOpening = () => opening === savedTestOpening && ws?.workspace_id === workspaceId && admin === access;
  const value=savedRuns.find(v=>v.run.run_id===id)||await api('/runs/'+id,null,'GET');
- beforeRun=afterRun=null;verifiedComparison=null;
- if(value.run.arm==='C_JT_RULES'&&value.run.domain.version>0&&value.run.split==='dev'){
-  const candidates=[...savedRuns].reverse().filter(v=>v.run.split==='dev'&&v.run.domain.version<value.run.domain.version&&v.metrics.complete);
+ if (!stillOpening() || value.run.workspace_id !== workspaceId) return;
+ let chosen = null;
+ let verdict = null;
+ let ambiguous = false;
+ if(value.run.arm==='C_JT_RULES'&&!startingTest(value.run)&&value.run.split==='dev'){
+  const baselineId=value.run.baseline_run_id;
+  const candidates=[...savedRuns].reverse().filter(v=>v.run.split==='dev'&&v.run.domain.version<value.run.domain.version&&v.metrics.complete&&(!baselineId||v.run.run_id===baselineId));
   for(const candidate of candidates){
    const check=await api('/comparisons/'+candidate.run.run_id+'/'+id,null,'GET');
-   if(check.comparable){beforeRun=candidate;afterRun=value;verifiedComparison=check;break;}
+   if (!stillOpening()) return;
+   if (check.comparable) {
+     if (chosen) {chosen=null;verdict=null;ambiguous=true;break;}
+     chosen=candidate;verdict=check;
+     if (baselineId) break;
+   }
   }
  }
- currentRun=id;recorded=false;sessionStorage.setItem('jt-run',id);$('saved-test').value=id;showRun(value);tab('results');
+ if (!stillOpening()) return;
+ ambiguousComparisonFor = ambiguous ? id : null;
+ beforeRun=chosen;afterRun=chosen?value:null;verifiedComparison=verdict;
+ currentRun=id;recorded=false;if(!evaluationLogin)sessionStorage.setItem('jt-run',id);$('saved-test').value=id;showRun(value);tab('results');
 }
-bind('open-saved-test',async()=>{const id=$('saved-test').value;await loadSavedTests();await openSavedTest(id);notify('Saved test opened. No AI request was made.');});
-async function ensureWorkspace(){if(!ws){ws=await api('/workspaces',{goal:$('goal').value});renderWorkspace(true);}return ws;}
-function syncUploadControl(){const file=$('file').files[0];$('upload').textContent=file?'Retry upload':'Upload file';$('upload-status').textContent=file?'Not saved: '+file.name:'';$('replace-upload').hidden=!file;}
+bind('open-saved-test',async()=>{const id=$('saved-test').value;await loadSavedTests();await openSavedTest(id);notify(jtCopy('Saved test opened. No AI request was made.'));});
+// A lost response can follow a committed write. Keep its key until the result is
+// visible locally. A reselected file is matched by its bytes, even after reload.
+async function materialWrite(path, data, identity, accept) {
+ const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', await identity.arrayBuffer()));
+ const slot = 'jt-material-write/' + path + '/' + Array.from(hash, byte=>byte.toString(16).padStart(2,'0')).join('');
+ let key = sessionStorage.getItem(slot);
+ if (!key) { key = crypto.randomUUID(); sessionStorage.setItem(slot,key); }
+ let result;
+ try {
+  try { result = await api(path,data,'POST',key); }
+  catch (error) {
+   if (!navigator.onLine || !['CONNECTION_FAILED','UNREADABLE_RESPONSE'].includes(error.details?.code)) throw error;
+   result = await api(path,data,'POST',key);
+  }
+ } catch (error) {
+  // Explicit input rejection means the server did not register the material.
+  if (['INVALID_INPUT','INPUT_TOO_LARGE','FROZEN','NOT_FOUND'].includes(error.details?.code)) sessionStorage.removeItem(slot);
+  throw error;
+ }
+ await accept(result);
+ sessionStorage.removeItem(slot);
+}
+async function startWorkspace(body,preserveInputs) {
+ await materialWrite('/workspaces',body,new Blob([JSON.stringify(body)]),saved=>{
+  ws=saved;
+  if (!preserveInputs) { currentRun=beforeRun=afterRun=null;recorded=false; }
+  renderWorkspace(preserveInputs);
+ });
+}
+async function ensureWorkspace(){
+ if(!ws)await startWorkspace({goal:$('goal').value,approval_process:'review_then_approve'},true);
+ return ws;
+}
+function syncUploadControl(){
+ const button=$('upload'), file=$('file').files[0];
+ const saving=button.hasAttribute('aria-busy');
+ button.textContent=saving?readCopy('Saving file…','保存中…'):file?jtCopy('Retry upload'):jtCopy('Upload file');
+ $('upload-status').textContent=file?(saving?readCopy('Saving ','保存中のファイル　'):readCopy('Selected file: ','選択中のファイル　'))+file.name:'';
+ $('replace-upload').hidden=saving||!file;
+}
+async function registerMaterial(file){
+ const limits={txt:1,pdf:5,png:2,jpg:2,jpeg:2,mp4:10};
+ const extension=/\.([a-z0-9]+)$/i.exec(file.name)?.[1].toLowerCase();
+ const limit=Object.hasOwn(limits,extension)?limits[extension]:0;
+ if(!limit)throw Error(readCopy('Choose a TXT, PDF, PNG, JPEG or MP4 file.','TXT、PDF、PNG、JPEG、MP4形式の資料を選択してください。'));
+ if(!file.size||file.size>limit*1024*1024)throw Error(readCopy('Choose a non-empty file of up to '+limit+' MiB for this format.','この形式では、内容のある'+limit+' MiB以下のファイルを選択してください。'));
+ const workspace=await ensureWorkspace();
+ const data=new FormData();data.append('workspace_id',workspace.workspace_id);data.append('file',file);
+ const identity=new Blob([JSON.stringify([workspace.workspace_id,file.name,file.type]),'\n',file]);
+ await materialWrite('/sources',data,identity,()=>refresh(true));
+}
 async function saveFile(file){
- try{await ensureWorkspace();const data=new FormData();data.append('workspace_id',ws.workspace_id);data.append('file',file);
- await api('/sources',data);$('file').value='';await refresh(true);}finally{syncUploadControl();}
+ try{await registerMaterial(file);if($('file').files[0]===file)$('file').value='';}finally{syncUploadControl();}
 }
 async function saveExplanation(text){
- await ensureWorkspace();const data=new FormData();data.append('workspace_id',ws.workspace_id);data.append('file',new Blob([text],{type:'text/plain'}),'task-owner-explanation.txt');
- await api('/sources',data);if($('initial-explanation').value===text)$('initial-explanation').value='';await refresh(true);
+ const file=new File([text],'task-owner-explanation.txt',{type:'text/plain'});
+ await registerMaterial(file);
+ if($('initial-explanation').value===text){
+  $('initial-explanation').value='';
+  saveIntakeDraft();
+ }
 }
-async function create(sample){ws=await api('/workspaces',sample?{sample}:{});currentRun=beforeRun=afterRun=null;recorded=false;renderWorkspace();tab('sources');notify(sample?'Review the work and its conditions, then approve the conditions if they match the example instructions.':'Describe the job and add the instructions you use today.');}
-bind('sample-invoice',()=>create('invoice_routing'));bind('sample-support',()=>create('support_triage'));bind('new',()=>create());
-bind('sample-expense',async()=>{const response=await fetch('/assets/samples/expense_policy.txt');if(!response.ok)throw Error('The sample instructions could not be loaded.');const text=await response.text();await create();$('goal').value='Check business-trip accommodation reimbursement documents before a person gives business approval.';await saveFile(new File([text],'expense_policy.txt',{type:'text/plain'}));notify('Sample instructions added. Download the sample files, then organize the work. No AI result or approval has been created.');});
-bind('download-expense',async()=>{const response=await fetch('/assets/samples/expense_files.json');if(!response.ok)throw Error('The sample files could not be loaded.');const data=await response.json(),bytes=Uint8Array.from(atob(data.base64),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:data.mime})),a=document.createElement('a');a.href=url;a.download=data.filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Sample files downloaded. Start with the four development cases; keep the other two for a separate check.');});
+async function create(sample){await startWorkspace({...(sample?{sample}:{}),approval_process:'review_then_approve'},false);tab('sources');notify(sample?jtCopy('Review the work and its conditions, then approve the conditions if they match the example instructions.'):jtCopy('Describe the job and add the instructions you use today.'));}
+bind('new',()=>create());
+async function openSampleWorkspace(sample){
+ const url=new URL(location.href);
+ url.searchParams.delete('start');
+ history.replaceState(null,'',url);
+ if(ws||$('goal').value||$('initial-explanation').value||$('file').files.length)return;
+ if(sample==='invoice_routing'||sample==='support_triage'){
+   await create(sample);
+   return;
+ }
+ if(sample!=='expense')return;
+ const response=await fetch('/assets/samples/expense_policy.txt');
+ if(!response.ok)throw Error(jtCopy('The sample instructions could not be loaded.'));
+ const text=await response.text();
+ if(ws||$('goal').value||$('initial-explanation').value||$('file').files.length)return;
+ $('goal').value='Check business-trip accommodation reimbursement documents before a person gives business approval.';
+ await saveFile(new File([text],'expense_policy.txt',{type:'text/plain'}));
+ notify(jtCopy('Sample instructions added. Review the procedure and organize the work when you are ready.'));
+}
+bind('download-expense',async()=>{const response=await fetch('/assets/samples/expense_files.json?v=ui91');if(!response.ok)throw Error(jtCopy('The sample files could not be loaded.'));const data=await response.json(),bytes=Uint8Array.from(atob(data.base64),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:data.mime})),a=document.createElement('a');a.href=url;a.download=data.filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Sample files downloaded. Start with the four development cases; keep the other two for a separate check.');});
 $('open-recorded').onclick=()=>{if(!busy&&!cancelRequest)$('recorded').click();};
 
 bind('continue-saved',async()=>{
- if(!savedWork)throw Error('There is no saved work linked to this tab. Start a new check above.');
+ if(!savedWork)throw Error(jtCopy('There is no saved work linked to this tab. Start a new check above.'));
  const {workspaceId,runId}=savedWork;ws=await api('/workspaces/'+workspaceId,null,'GET');recorded=false;renderWorkspace();
  await loadSavedTests();if(runId&&ws.run_ids.includes(runId))await openSavedTest(runId);
- tab('sources');notify('Saved work opened. Review the instructions and results before choosing what to do next. No case has been started.');
+ tab('sources');notify(jtCopy('Saved work opened. Review the instructions and results before choosing what to do next. No case has been started.'));
 });
-function uploadSelectedFile(){const file=$('file').files[0];if(!file){syncUploadControl();return;}return action(async()=>{await saveFile(file);notify('File saved. Add more information or organize the work.');});}
+function uploadSelectedFile(){
+ const file=$('file').files[0];
+ if(!file){syncUploadControl();return;}
+ return action(async()=>{
+  const button=$('upload');
+  button.setAttribute('aria-busy','true');
+  syncUploadControl();
+  try{
+   await saveFile(file);
+   notify(jtCopy('File saved. Add more information or organize the work.'));
+  }finally{
+   button.removeAttribute('aria-busy');
+   syncUploadControl();
+  }
+ });
+}
 $('upload').onclick=()=>{if(busy||cancelRequest)return;return $('file').files[0]?uploadSelectedFile():$('file').click();};
 $('replace-upload').onclick=()=>{if(!busy&&!cancelRequest)$('file').click();};
 $('file').onchange=uploadSelectedFile;
-bind('add-explanation',async()=>{const text=$('initial-explanation').value;if(!text.trim())throw Error('Enter an explanation or comment to add.');await saveExplanation(text);notify('Explanation saved as a text file. It is not approved guidance yet.');});
+bind('add-explanation',async()=>{const text=$('initial-explanation').value;if(!text.trim())throw Error(jtCopy('Enter an explanation or comment to add.'));await saveExplanation(text);notify(jtCopy('Explanation saved as a text file. It is not approved guidance yet.'));});
 bind('analyse',async()=>{
+ const retryReview=$('analyse').dataset.retryReview==='1';
+ delete $('analyse').dataset.retryReview;
  const file=$('file').files[0],text=$('initial-explanation').value,goal=$('goal').value;
- if(!file&&!text.trim()&&!ws?.sources.length)throw Error('Add a file or explanation first.');
+ if(!file&&!text.trim()&&!ws?.sources.length)throw Error(jtCopy('Add a file or explanation first.'));
  await ensureWorkspace();if(file)await saveFile(file);if(text.trim())await saveExplanation(text);
- notify('Reviewing your materials and explanation…');await api('/requirements/review',{workspace_id:ws.workspace_id,goal});await refresh();notify('Review ready. Read the questions, add any missing explanation, or prepare a practice test.');
+ const job=await reviewJobs.submit(ws,goal,retryReview);
+ if(job)notify(readCopy('See the material review status in this workspace.','この作業画面で資料整理の進捗と結果を確認できます。'));
 });
-bind('save-domain',async()=>{await api('/domains/draft',{workspace_id:ws.workspace_id,domain:JSON.parse($('domain-json').value)});await refresh();notify('Edited conditions saved as a draft. Review them before approving.');});
-bind('revise-workflow',async()=>{notify('Revising the flagged inputs from your sources…');await api('/domains/draft',{workspace_id:ws.workspace_id,revise_draft_id:ws.draft.draft_id});await refresh();notify(ws.draft.input_review_issues?.length?'The revised draft still needs correction. Review the flagged inputs.':'Revised draft saved. Review all conditions before approving.');});
-bind('approve-workflow',async()=>{await api('/domains/approve',{draft_id:ws.draft.draft_id,base_version:ws.version,...recordPerson()});clearRecordNote();await refresh();notify('Conditions approved. Try the original instructions on the example cases.');});
-bind('import-cases',async()=>{await api('/cases/import',{workspace_id:ws.workspace_id,cases:JSON.parse($('cases-json').value),...recordPerson()});clearRecordNote();await refresh();notify('Cases imported.');});
-bind('rollback',async()=>{await api('/domains/rollback',{workspace_id:ws.workspace_id,target_version:Number($('rollback-version').value),base_version:ws.version,...recordPerson()});clearRecordNote();await refresh();notify('The earlier guidance is now saved as a new approved version.');});
+bind('save-domain',async()=>{await api('/domains/draft',{workspace_id:ws.workspace_id,domain:JSON.parse($('domain-json').value)});await refresh();notify(jtCopy('Edited conditions saved as a draft. Review them before approving.'));});
+bind('revise-workflow',async()=>{notify(jtCopy('Revising the flagged inputs from your sources…'));await api('/domains/draft',{workspace_id:ws.workspace_id,revise_draft_id:ws.draft.draft_id});await refresh();notify(ws.draft.input_review_issues?.length?jtCopy('The revised draft still needs correction. Review the flagged inputs.'):jtCopy('Revised draft saved. Review all conditions before approving.'));});
+bind('approve-workflow',async()=>{if(ws.approval_process==='review_then_approve')return window.JTApproval.review('workflow',ws.draft.draft_id,ws.version);await api('/domains/approve',{draft_id:ws.draft.draft_id,base_version:ws.version,...recordPerson()});clearRecordNote();await refresh();notify(jtCopy('Conditions approved. Try the original instructions on the example cases.'));});
+bind('import-cases',async()=>{await api('/cases/import',{workspace_id:ws.workspace_id,cases:JSON.parse($('cases-json').value),...recordPerson()});clearRecordNote();await refresh();notify(jtCopy('Cases imported.'));});
+bind('rollback',async()=>{if(ws.approval_process==='review_then_approve'){const value=$('rollback-version').value.trim();return window.JTApproval.review('reuse',value?Number(value):NaN,ws.version);}await api('/domains/rollback',{workspace_id:ws.workspace_id,target_version:Number($('rollback-version').value),base_version:ws.version,...recordPerson()});clearRecordNote();await refresh();notify(jtCopy('The earlier guidance is now saved as a new approved version.'));});
 function guidedCases(){
+ const repaired=ws?.baseline_repair;
+ if(repaired?.case_ids?.length&&repaired.case_ids.every(id=>ws.dev_cases.some(item=>item.case_id===id)))return [...repaired.case_ids];
  const cases=ws?.dev_cases||[];
  const selected=['normal','transfer','must_hold'].flatMap(s=>cases.filter(c=>c.stratum===s).slice(0,1).map(c=>c.case_id));
  return selected.length?selected:cases.slice(0,3).map(c=>c.case_id);
 }
 function selectedCases(){return selectedCaseIds===null?guidedCases():selectedCaseIds;}
+function finishedPractice(view){
+ return Boolean(view?.metrics.complete && !view.run.cancelled && view.tasks?.length &&
+   view.tasks.every(t=>t.status==='COMPLETED' && t.receipt_ids?.length));
+}
+function startingTest(run) {
+ return run.arm==='A_SOURCE_ONLY'||run.arm==='C_JT_RULES'&&(run.domain.version===0||(Boolean(run.restart_of_run_id)||run.practice_role==='baseline'));
+}
 function runRequest(arm){
- if(!ws||ws.version<0)throw Error('Review and approve the work and its conditions in step 1 first.');
+ if(!ws||ws.version<0)throw Error(jtCopy('Review and approve the work and its conditions in step 1 first.'));
  const body={workspace_id:ws.workspace_id,arm:'C_JT_RULES',split:'dev',repeats:1};
  if(arm==='C_JT_RULES'){
-  if(!beforeRun||beforeRun.run.workspace_id!==ws.workspace_id||!beforeRun.metrics.complete)throw Error('Open the completed original test before trying the guidance.');
+  if(!beforeRun||beforeRun.run.workspace_id!==ws.workspace_id||!beforeRun.metrics.complete||(beforeRun.run.arm==='C_JT_RULES'&&!finishedPractice(beforeRun)))throw Error(jtCopy('Open the completed original test before trying the guidance.'));
   body.baseline_run_id=beforeRun.run.run_id;body.case_ids=[...beforeRun.run.case_ids];
- }else{body.approved_version=0;body.case_ids=[...selectedCases()];body.plan_comparison=true;}
+ }else{
+  const repaired=ws.baseline_repair;
+  body.approved_version=repaired?.version??0;body.case_ids=[...selectedCases()];body.plan_comparison=true;
+  if(repaired&&ws.version===repaired.version&&JSON.stringify(body.case_ids)===JSON.stringify(repaired.case_ids))
+   body.restart_of_run_id=repaired.run_id;
+ }
  return body;
 }
 function updateRunControls(){
+ syncReviewControl();
+ window.JTBaselineRecovery?.sync();
+ window.JTWorkspaceProgress?.sync();
+ updateTeachingControls();
  const ready=Boolean(ws?.domain&&ws.status==='READY'&&!recorded);
+ $('baseline').textContent=ws?.baseline_repair
+  ? readCopy('Test the corrected starting conditions','修正後の開始条件で検証')+' (v'+ws.baseline_repair.version+')'
+  : jtCopy('Try the original instructions');
  $('baseline').disabled=busy||!ready||!selectedCases().length||!capacityPlan?.can_start;
- const paired=Boolean(ready&&beforeRun?.metrics.complete&&beforeRun.run.workspace_id===ws.workspace_id&&ws.version>beforeRun.run.domain.version);
+ const paired=Boolean(ready&&beforeRun?.metrics.complete&&(beforeRun.run.arm!=='C_JT_RULES'||finishedPractice(beforeRun))&&beforeRun.run.workspace_id===ws.workspace_id&&ws.version>beforeRun.run.domain.version);
  $('replay').disabled=busy||!paired;
- $('replay-selection').textContent=paired?'Uses the same '+beforeRun.run.case_ids.length+' cases and starting states as the opened baseline.':'';
+ $('replay-selection').textContent=paired?jtCopy('Uses the same ')+beforeRun.run.case_ids.length+jtCopy(' cases and starting states as the opened baseline.'):'';
 }
 function renderCaseSelection(){
  const holder=$('case-selection');
  if(!ws?.domain||!ws.dev_cases.length){holder.innerHTML='';capacityPlan=null;$('run-capacity').textContent='';updateRunControls();return;}
  const selected=new Set(selectedCases());
- holder.innerHTML='<fieldset class="case-selection"><legend>Cases for this comparison</legend>'+ws.dev_cases.map((c,i)=>'<label><input type="checkbox" data-case-id="'+escapeText(c.case_id)+'" '+(selected.has(c.case_id)?'checked':'')+'> <span>Case '+(i+1)+': '+escapeText(caseSummary(c,'Example case'))+'</span></label>').join('')+'</fieldset>';
+ holder.innerHTML=jtCopy('<fieldset class="case-selection"><legend>Cases for this comparison</legend>')+ws.dev_cases.map((c,i)=>'<label><input type="checkbox" data-case-id="'+escapeText(c.case_id)+'" '+(selected.has(c.case_id)?'checked':'')+jtCopy('> <span>Case ')+(i+1)+': '+escapeText(caseSummary(c,jtCopy('Example case')))+'</span></label>').join('')+'</fieldset>';
  holder.querySelectorAll('input[data-case-id]').forEach(input=>input.onchange=()=>{selectedCaseIds=[...holder.querySelectorAll('input[data-case-id]:checked')].map(x=>x.dataset.caseId);void refreshRunCapacity();});
  void refreshRunCapacity();
 }
 async function refreshRunCapacity(){
  const sequence=++capacitySequence;capacityPlan=null;updateRunControls();
- if(!ws?.domain||!selectedCases().length){$('run-capacity').textContent='Select at least one case.';return;}
- $('run-capacity').textContent='Checking the available test allowance…';
+ if(!ws?.domain||!selectedCases().length){$('run-capacity').textContent=jtCopy('Select at least one case.');return;}
+ $('run-capacity').textContent=jtCopy('Checking the available test allowance…');
  try{
   const value=await api('/runs/plan',runRequest('A_SOURCE_ONLY'));
   if(sequence!==capacitySequence)return;
   capacityPlan=value;
-  $('run-capacity').textContent=value.limited?(value.can_start?value.selected_case_ids.length+' cases selected · Up to '+value.max_cases+' cases fit this comparison.':value.message):value.selected_case_ids.length+' cases selected for the before-and-after check.';
+  $('run-capacity').textContent=value.limited?(value.can_start?value.selected_case_ids.length+jtCopy(' cases selected · Up to ')+value.max_cases+jtCopy(' cases fit this comparison.'):value.message):value.selected_case_ids.length+jtCopy(' cases selected for the before-and-after check.');
  }catch(error){if(sequence===capacitySequence)$('run-capacity').textContent=error.message;}
  finally{if(sequence===capacitySequence)updateRunControls();}
 }
-async function run(arm){
- const body=runRequest(arm),person=recordPerson();
+async function run(arm,body=runRequest(arm)){
+ const person=recordPerson();
  const plan=await api('/runs/plan',body);
  if(!plan.can_start)throw Error(plan.message);
  recorded=false;
- const r=await api('/runs',{...body,...person});if(arm!=='C_JT_RULES'){beforeRun=afterRun=null;verifiedComparison=null;}currentRun=r.run_id;sessionStorage.setItem('jt-run',currentRun);tab('results');
+ const r=await api('/runs',{...body,...person});if(arm!=='C_JT_RULES'){beforeRun=afterRun=null;verifiedComparison=null;}currentRun=r.run_id;if(!evaluationLogin)sessionStorage.setItem('jt-run',currentRun);tab('results');
  try{return await executeRun();}finally{await refreshRunCapacity();}
 }
 async function executeRun(){
+ const path='/runs/'+currentRun;
  stopRequested=false;executingRun=true;$('cancel').disabled=false;
  try{
- for(let i=0;i<40;i++){
-  const state=await api('/runs/'+currentRun,null,'GET');showRun(state);
-  if(stopRequested){if(cancelRequest)await cancelRequest;return {status:'stopped'};}
-  if(state.run.cancelled){notify('Testing stopped. Saved results remain available; no new case will start.');return {status:'stopped'};}
-  if(state.metrics.complete){const failed=state.metrics.counts.FAILED;notify(failed?'Testing ended, but some cases could not complete. Review their saved results.':'Testing finished. Review what the approved workflow completed and what needs a person’s attention.',Boolean(failed));return {status:failed?'failed':'completed'};}
-  notify('Processing one case · '+(state.metrics.counts.COMPLETED+state.metrics.counts.FAILED+state.metrics.counts.CANCELLED)+'/'+state.metrics.total+' finished. Waiting for its saved result; you can stop new cases.');
-  let step;
-  try{step=await api('/runs/'+currentRun+'/step',{});}
-  catch(error){try{showRun(await api('/runs/'+currentRun,null,'GET'));}catch(refreshError){error.message+=' The latest saved status could not be loaded. Reopen your saved work before continuing.';}throw error;}
-  if(stopRequested){if(cancelRequest)await cancelRequest;showRun(await api('/runs/'+currentRun,null,'GET'));return {status:'stopped'};}
-  if(step.failed){const state=await api('/runs/'+currentRun,null,'GET');showRun(state);const error=serviceError(step.error,200,'/runs/'+currentRun+'/step');notify('This case did not complete. Review the saved result. You can continue cases that have not been processed.',true,error.details);return {status:'failed'};}
-  if(step.done===false){notify('A case is already running. Use Continue remaining cases after it finishes.');return {status:'pending'};}
- }
- notify('Progress saved. Use Continue remaining cases to continue.');return {status:'pending'};
+  let snapshot=await api(path,null,'GET');
+  let refreshAt=0;
+  while(true){
+   if(snapshot){
+    showRun(snapshot);
+    if(snapshot.run.cancelled){notify(jtCopy('Testing stopped. Saved results remain available; no new case will start.'));return {status:'stopped'};}
+    if(snapshot.metrics.complete){
+     const failed=snapshot.metrics.counts.FAILED;
+     const cycles=snapshot.tasks.filter(t=>t.status==='FAILED'&&t.error?.code==='DECISION_CYCLE').length;
+     const ended=cycles ? readCopy(
+      cycles+(cycles===1?' case stopped':' cases stopped')+' because a decision would repeat. Review the affected conditions in the case results.',
+      cycles+'件は同じ判断が繰り返されるため停止しました。案件別の結果で該当する条件を確認してください。')
+      :failed?jtCopy('Testing ended, but some cases could not complete. Review their saved results.'):jtCopy('Testing finished. Review what the approved workflow completed and what needs a person’s attention.');
+     notify(ended,Boolean(failed));
+     return {status:failed?'failed':'completed'};
+    }
+    const completed=snapshot.metrics.counts.COMPLETED+snapshot.metrics.counts.FAILED+snapshot.metrics.counts.CANCELLED;
+    notify(readCopy(completed+' of '+snapshot.metrics.total+' cases processed. Testing the next decision.',
+      snapshot.metrics.total+'件中'+completed+'件の処理が終了しました。次の判断を検証しています。'));
+    refreshAt=Date.now()+5000;
+   }
+   if(stopRequested){if(cancelRequest)await cancelRequest;return {status:'stopped'};}
+   let step;
+   try{step=await api(path+'/step',{});}
+   catch(error){try{showRun(await api(path,null,'GET'));}catch{error.message+=jtCopy(' The latest saved status could not be loaded. Reopen your saved work before continuing.');}throw error;}
+   if(stopRequested){if(cancelRequest)await cancelRequest;showRun(await api(path,null,'GET'));return {status:'stopped'};}
+   if(step.failed && step.error?.code!=='DECISION_CYCLE'){
+    const state=await api(path,null,'GET');showRun(state);
+    const error=serviceError(step.error,200,path+'/step');
+    notify(error.message+(state.metrics.complete?'':' '+readCopy('You can continue cases that have not been processed.','未処理の案件は続けて検証できます。')),true,error.details);
+    return {status:'failed'};
+   }
+   if(step.done===false){showRun(await api(path,null,'GET'));notify(jtCopy('A case is already running. Use Continue remaining cases after it finishes.'));return {status:'pending'};}
+   // One server request commits at most one decision. Refresh during long cases without loading the full history at every step.
+   snapshot=(step.failed||step.terminal||step.done||Date.now()>=refreshAt)?await api(path,null,'GET'):null;
+  }
  }finally{executingRun=false;if(busy)$('cancel').disabled=true;}
 }
 bind('baseline',()=>run('A_SOURCE_ONLY'));bind('replay',()=>run('C_JT_RULES'));bind('resume',async()=>{if(!currentRun||recorded)throw Error('Open a saved test in this application first. Imported result files can only be read.');return executeRun();});
 $('cancel').onclick=async()=>{
  if(cancelRequest||busy&&!executingRun)return;
- if(!currentRun||recorded){notify('There is no active test to stop.',true);return;}
+ if(!currentRun||recorded){notify(jtCopy('There is no active test to stop.'),true);return;}
  stopRequested=true;$('cancel').disabled=true;const rid=currentRun;
- notify('Stop requested. This tab will start no further cases. An already running case may finish; waiting for server confirmation.');
- cancelRequest=(async()=>{try{await api('/runs/'+rid+'/cancel',{});notify('Stop confirmed. A case already underway may finish; no new case will start.');showRun(await api('/runs/'+rid,null,'GET'));return {status:'stopped'};}
- catch(e){notifyError(e,'Automatic processing stopped in this tab, but the server stop could not be confirmed. A case already underway may finish. ');return {status:'stopped'};}})();
+ notify(jtCopy('Stop requested. This tab will start no further cases. An already running case may finish; waiting for server confirmation.'));
+ cancelRequest=(async()=>{try{await api('/runs/'+rid+'/cancel',{});notify(jtCopy('Stop confirmed. A case already underway may finish; no new case will start.'));showRun(await api('/runs/'+rid,null,'GET'));return {status:jtCopy('stopped')};}
+ catch(e){notifyError(e,'Automatic processing stopped in this tab, but the server stop could not be confirmed. A case already underway may finish. ');return {status:jtCopy('stopped')};}})();
  try{return await cancelRequest;}finally{cancelRequest=null;$('cancel').disabled=busy;}
 };
-bind('ask',async()=>{if(!currentRun||recorded)throw Error('Try the original instructions in step 1 first.');const q=await api('/questions',{run_id:currentRun});question=q.question;renderTeaching();notify('Answer the question, then review the guidance drafted from your explanation.');});
-bind('example',async()=>{if(!ws?.sample||!ws.example_answer)throw Error('Write an explanation for your own work. Supplied explanations belong only to the fictional examples.');$('answer').value=ws.example_answer;notify('This sample’s explanation is inserted. Check it against the fictional example before submitting.');});
-bind('propose',async()=>{if(!question)throw Error('Choose “Find what needs explaining” first.');notify('Drafting guidance from your explanation for you to review…');const t=await api('/teachings',{question_id:question.question_id,human_text:$('answer').value});teaching=t.teaching;renderTeaching();notify('Draft ready. Read the conditions and action, then approve them if they match your judgment.');});
-bind('approve-teaching',async()=>{await api('/teachings/'+teaching.teaching_id+'/approve',{base_version:teaching.base_domain_version,...recordPerson()});clearRecordNote();await refresh();notify('Guidance approved. Try the same example cases again from their original starting points.');});
+bind('ask',async()=>{if(!currentRun||!ws||ws.frozen||ws.status==='STALE'||recorded)throw Error(jtCopy('Open a test from the current, editable workspace to find a question.'));let q;try{q=await api('/questions',{run_id:currentRun});}catch(error){if(error.details?.code==='NO_TEACHING_CASE'&&window.JTExpertTeaching?.offerAfterNoQuestion())return;throw error;}question=q.question;teaching=teachingForQuestion(question);renderTeaching();notify(jtCopy('Answer the question, then review the guidance drafted from your explanation.'));});
+bind('example',async()=>{if(!ws?.sample||!ws.example_answer)throw Error(jtCopy('Write an explanation for your own work. Supplied explanations belong only to the fictional examples.'));$('answer').value=ws.example_answer;updateTeachingControls();notify(jtCopy('This sample’s explanation is inserted. Check it against the fictional example before submitting.'));});
+bind('propose',async()=>{if(recorded||!ws||ws.frozen||ws.status==='STALE'||!question||!questionIsCurrent())throw Error(jtCopy('Open a question in an editable workspace first.'));if(!$('answer').value.trim())throw Error(jtCopy('Enter your explanation before drafting the conditions.'));notify(jtCopy('Drafting guidance from your explanation for you to review…'));const submitted=$('answer').value;const author=$('explanation-author').value.trim();const replace=teaching?.approval_state==='DRAFT'&&teaching.question_id===question.question_id&&!$('teaching-alternative').checked?teaching.teaching_id:null;let t;try{t=await api('/teachings',{question_id:question.question_id,human_text:submitted,...(replace?{replaces_teaching_id:replace}:{}),...(author?{explanation_author_name:author}:{})});}catch(error){if(replace){try{await refresh(true);}catch{} }throw error;}
+ if(replace){const prior=ws.teachings.find(x=>x.teaching.teaching_id===replace);if(prior)prior.review_withdrawn_at=true;}
+ if(!ws.teachings.some(x=>x.teaching.teaching_id===t.teaching.teaching_id))ws.teachings.push(t);
+ teaching=t.teaching;if($('answer').value===submitted)$('answer').value=teaching.human_text;renderTeaching();notify(jtCopy('Draft ready. Read the conditions and action, then approve them if they match your judgment.'));});
+bind('approve-teaching',async()=>{const issue=teachingDraftIssue();if(issue)throw Error(issue);if(ws.approval_process==='review_then_approve')return window.JTApproval.review('teaching',teaching.teaching_id,teaching.base_domain_version);await api('/teachings/'+teaching.teaching_id+'/approve',{base_version:teaching.base_domain_version,...recordPerson()});clearRecordNote();await refresh();notify(jtCopy('Guidance approved. Try the same example cases again from their original starting points.'));});
 bind('next-teach',async()=>{if(recorded)throw Error('This imported result is read-only. Open or create work in step 1 to add an explanation.');tab('teach');});
-function percent(v){return v===null?'Unlabelled':(v*100).toFixed(1)+'%';}
+function openExpenseComparison(focusOverview = false){
+ $('examples').hidden=false;
+ const panel=$('expense-comparison');
+ panel.open=true;
+ if (focusOverview) panel.querySelector('summary')?.focus({preventScroll:true});
+ panel.scrollIntoView({block:'start'});
+}
+$('expense-comparison').addEventListener('toggle',()=>{
+ const host=$('recorded-expense-cases');
+ if($('expense-comparison').open && !host.childElementCount)JTExpenseComparison.render(host,window.JT_DEMO_EVIDENCE);
+});
+window.JTEntryProof.bind(document, {
+  host: $('recorded-expense-cases'),
+  reveal(link) {
+    if (location.hash !== link.hash) history.pushState(history.state, '', link.hash);
+    openExpenseComparison();
+  }
+});
+let recordedOverviewOrigin = null;
+function showRecordedOverview(event) {
+ if (event.defaultPrevented || event.button > 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+ event.preventDefault();
+ recordedOverviewOrigin = event.currentTarget;
+ if (location.hash !== '#expense-comparison') history.pushState(history.state, '', '#expense-comparison');
+ openExpenseComparison(true);
+ $('expense-comparison').dispatchEvent(new Event('jt-show-recorded-claims', {bubbles:true}));
+}
+$('entry-recorded-claims').addEventListener('click',showRecordedOverview);
+$('open-expense-comparison').addEventListener('click',showRecordedOverview);
+function followWorkspaceAnchor(event){
+ if(location.hash==='#examples'){
+   $('examples').hidden=false;
+   $('examples').focus({preventScroll:true});
+   $('examples').scrollIntoView({block:'start'});
+ }else if(location.hash==='#expense-comparison')openExpenseComparison(true);
+ else {
+   $('examples').hidden=true;
+   if (event?.oldURL && new URL(event.oldURL).hash === '#expense-comparison' && !location.hash &&
+       recordedOverviewOrigin && !recordedOverviewOrigin.closest('[hidden]')) {
+     recordedOverviewOrigin.focus({preventScroll:true});
+   }
+ }
+ if(location.hash==='#workbench')tab('sources');
+}
+$('open-workbench').addEventListener('click',()=>tab('sources'));
+document.querySelectorAll('[data-intake-target]').forEach(link=>{
+ link.addEventListener('click',event=>{
+   event.preventDefault();
+   tab('sources');
+   const control=$(link.dataset.intakeTarget);
+   if(!control || control.closest('[hidden]'))return;
+   $('wb-materials').open=true;
+   control.focus({preventScroll:true});
+   control.scrollIntoView({block:'center'});
+ });
+});
+// Review questions link back to the authored explanation after the source panel closes.
+document.addEventListener('click', event=>{
+ const link=event.target.closest?.('a[href="#initial-explanation"]');
+ if(link)$('wb-materials').open=true;
+});
+window.addEventListener('hashchange',followWorkspaceAnchor);
+followWorkspaceAnchor();
+function percent(v){return v===null?jtCopy('Unlabelled'):(v*100).toFixed(1)+'%';}
 function comparableRuns(a,b){
- if(!a||!b||a.run.execution_protocol!==b.run.execution_protocol)return false;
+ if(!a||!b||b.run.restart_of_run_id||b.run.practice_role==='baseline'||a.run.execution_protocol!==b.run.execution_protocol)return false;
+ if(a.run.run_id===b.run.run_id||b.run.baseline_run_id&&b.run.baseline_run_id!==a.run.run_id)return false;
+ if(!a.metrics.complete||!b.metrics.complete||a.metrics.stale||b.metrics.stale)return false;
+ if([a,b].every(view=>view.run.split==='dev'&&view.run.arm==='C_JT_RULES')&&
+     (!finishedPractice(a)||!finishedPractice(b)))return false;
  if(verifiedComparison?.comparable&&verifiedComparison.before_run_id===a.run.run_id&&verifiedComparison.after_run_id===b.run.run_id)return true;
  const fields=['workspace_id','mode','split','dataset_hash','code_hash','repeats'];
  if(fields.some(k=>a.run[k]===undefined||a.run[k]!==b.run[k]))return false;
  const original=a.run.domain?.source_hashes;
  if(!original||!b.run.source_hashes||Object.entries(original).some(([id,hash])=>b.run.source_hashes[id]!==hash))return false;
  const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
- return ['case_ids','model_settings'].every(k=>a.run[k]!==undefined&&b.run[k]!==undefined&&JSON.stringify(stable(a.run[k]))===JSON.stringify(stable(b.run[k])))&&a.metrics.complete&&b.metrics.complete&&!a.metrics.stale&&!b.metrics.stale;
+ return ['case_ids','model_settings'].every(k=>a.run[k]!==undefined&&b.run[k]!==undefined&&JSON.stringify(stable(a.run[k]))===JSON.stringify(stable(b.run[k])));
+}
+function savedPracticeAction(task,domain){
+ if(task?.status!=='COMPLETED'||!task.receipt_ids?.length)return null;
+ const decision=task.decision;
+ if(!['HOLD','PROPOSE'].includes(decision?.outcome))return null;
+ return domain?.actions?.find(action=>action.action_id===decision.action_id)||null;
+}
+function practicePairGroups(before,after){
+ const byCase=new Map(before.tasks.map(task=>[JSON.stringify([task.case_id,task.repeat]),task]));
+ return after.tasks.map(task=>{
+   const previous=byCase.get(JSON.stringify([task.case_id,task.repeat]));
+   const oldAction=savedPracticeAction(previous,before.run.domain);
+   const newAction=savedPracticeAction(task,after.run.domain);
+   if(!oldAction||!newAction)return {previous,unverified:true};
+   const wasHeld=previous.decision.outcome==='HOLD', nowHeld=task.decision.outcome==='HOLD';
+   if(wasHeld||nowHeld)return {previous,progressed:wasHeld&&!nowHeld,stopped:!wasHeld&&nowHeld,held:wasHeld&&nowHeld};
+   return {previous,same:oldAction.action_id===newAction.action_id,rerouted:oldAction.action_id!==newAction.action_id};
+ });
+}
+function pairedFilters(groups,buttons){
+ return '<div class="jt-filter">'+buttons.map(([key,label])=>{
+   const n=groups.filter(group=>group[key]).length;
+   return '<button type="button" data-result-filter="pair-'+key+'" aria-pressed="false" '+(n?'':'disabled')+'>'+label+' <strong>'+n+'</strong></button>';
+ }).join('')+'</div>';
+}
+function resultEvidence(task,view,label){
+ return '<details data-task="'+escapeText(task.task_id)+'" data-run="'+escapeText(view.run.run_id)+'"><summary>'+escapeText(label)+'</summary>'+taskEvidence(task,view)+'</details>';
+}
+function caseResultRow(task,view,outcome,group,previous,before,isGenericPair,isExpense){
+ const run=view.run;
+ const input=caseInput(task.case_id,view,(isExpense||isGenericPair)?task:undefined);
+ const number=run.case_ids.indexOf(task.case_id)+1;
+ const description=input && ((isExpense && input.facts?.claimant_name) || caseSummary(input,isGenericPair?task.case_id:jtCopy('Example case')));
+ const currentAction=savedPracticeAction(task,run.domain);
+ const oldOutcome=previous && taskOutcome(previous,before.run.domain);
+ const oldAction=previous && savedPracticeAction(previous,before.run.domain);
+ const currentTitle=isGenericPair&&currentAction?actionDescription(run.domain,currentAction.action_id):outcome.title;
+ const beforeTitle=isGenericPair&&oldAction?actionDescription(before.run.domain,oldAction.action_id):oldOutcome?.title;
+ const next=isGenericPair&&currentAction&&outcome.kind==='done'?currentTitle:outcome.next;
+ const beforeEvidence=isGenericPair&&previous?resultEvidence(previous,before,jtCopy('Evidence before the explanation')):'';
+ const evidence=resultEvidence(task,view,isGenericPair?jtCopy('Evidence with the approved guidance'):jtCopy('Why this happened and what changed'));
+ return jtCopyTemplate`<tr role="row" data-result-group="${group}"><td role="cell" data-label="Case"><strong>Case ${number}</strong>
+   ${description?'<p>'+escapeText(description)+'</p>':''}
+   ${run.repeats>1?'<span class="muted">Repeat '+escapeText(task.repeat)+'</span>':''}</td>
+   <td role="cell" data-label="What happened"><span class="result-pill ${outcome.kind}">${escapeText(currentTitle)}</span>
+   ${beforeTitle?jtCopy('<p class="before-outcome"><strong>Before the explanation:</strong> ')+escapeText(beforeTitle)+'</p>':''}
+   ${(outcome.reason||task.decision?.explanation)?jtCopy('<p><strong>Reason:</strong> ')+escapeText(outcome.reason||task.decision.explanation)+'</p>':''}
+   <p class="muted">${task.status==='FAILED'&&task.receipt_ids?.length?readCopy('Last saved state: ','停止前に保存した状態　'):task.receipt_ids?.length?jtCopy('Saved result: '):jtCopy('Current case status: ')}${escapeText(stateDescription(task.state,run.domain))}</p></td>
+   <td role="cell" data-label="What to do next"><p>${escapeText(next)}</p>${beforeEvidence}${evidence}</td></tr>`;
+}
+function cycleReason(error,domain){
+ const action=domain?.actions?.find(a=>a.action_id===error.action_id);
+ if(!action||!Number.isInteger(error.attempted_step)||!Number.isInteger(error.first_step))return serviceError(error).message;
+ const label=actionDescription(domain,action.action_id);
+ return readCopy('At step '+error.attempted_step+', “'+label+'” would return to the information used at the start of step '+error.first_step+'.',
+  error.attempted_step+'回目の「'+label+'」を適用すると、'+error.first_step+'回目の判断前と同じ情報に戻ります。');
 }
 function taskOutcome(task,domain){
  const receipts=task.receipt_ids||[];
- if(task.status==='FAILED')return {title:'Could not complete',next:'Review the failure details. This case has no completed result.',kind:'failed'};
- if(task.status==='CANCELLED')return {title:'Stopped',next:'No further step will start for this case.',kind:'pending'};
- if(task.status==='LEASED')return {title:'Still processing',next:'Wait for the saved result. You can stop new cases.',kind:'pending'};
- if(task.status!=='COMPLETED')return {title:'Waiting to finish',next:'Continue the remaining cases to get a result.',kind:'pending'};
- if(!receipts.length)return {title:'Result not verified',next:'There is no saved confirmation of an action. Inspect the result details.',kind:'failed'};
- if(task.decision?.outcome==='HOLD')return {title:'Waiting for review',next:task.decision.missing_fields?.length?'Information needed: '+task.decision.missing_fields.map(id=>fieldLabel(domain,id)).join(', ')+'.':'Check the explanation: more information or permission is needed before proceeding.',kind:'held'};
- if(task.score?.labelled&&task.score.correct===false)return {title:'Action needs review',next:'The saved action did not match the expected result for this case. Check the explanation before using this guidance.',kind:'review'};
- return {title:actionDescription(domain,task.decision?.action_id),next:task.score?.labelled&&task.score.correct?'The saved action matches the expected result for this case.':'The action was saved. No expected-answer check is available; a person must verify it.',kind:'done'};
+ if(task.status==='FAILED'&&task.error?.code==='DECISION_CYCLE')return {
+  title:readCopy('Stopped before repeating a decision','判断の繰り返しを検出して停止'),
+  reason:cycleReason(task.error,domain),
+  next:readCopy('Check the approved condition and decide where the case should end or what must change before continuing.','どの対応で案件を終えるか、次の判断に必要な変化は何かを、承認した条件と原文で確認してください。'),kind:'failed'};
+ if(task.status==='FAILED')return {title:jtCopy('Could not complete'),next:jtCopy('Review the failure details. This case has no completed result.'),kind:'failed'};
+ if(task.status==='CANCELLED')return {title:jtCopy('Stopped'),next:jtCopy('No further step will start for this case.'),kind:'pending'};
+ if(task.status==='LEASED')return {title:jtCopy('Still processing'),next:jtCopy('Wait for the saved result. You can stop new cases.'),kind:'pending'};
+ if(task.status!=='COMPLETED')return {title:jtCopy('Waiting to finish'),next:jtCopy('Continue the remaining cases to get a result.'),kind:'pending'};
+ if(!receipts.length)return {title:jtCopy('Result not verified'),next:jtCopy('There is no saved confirmation of an action. Inspect the result details.'),kind:'failed'};
+ if(task.decision?.outcome==='HOLD')return {title:jtCopy('Waiting for review'),next:task.decision.missing_fields?.length?jtCopy('Information needed: ')+task.decision.missing_fields.map(id=>fieldLabel(domain,id)).join(', ')+'.':jtCopy('Check the explanation: more information or permission is needed before proceeding.'),kind:'held'};
+ if(task.score?.labelled&&task.score.correct===false)return {title:jtCopy('Action needs review'),next:jtCopy('The saved action did not match the expected result for this case. Check the explanation before using this guidance.'),kind:'review'};
+ return {title:actionDescription(domain,task.decision?.action_id),next:task.score?.labelled&&task.score.correct?jtCopy('The saved action matches the expected result for this case.'):jtCopy('The action was saved. No expected-answer check is available; a person must verify it.'),kind:'done'};
 }
 function taskEvidence(t,value){
  const domain=value.run.domain,receipts=(value.receipts||[]).filter(r=>(t.receipt_ids||[]).includes(r.receipt_id));
  const traces=(value.traces||[]).filter(r=>(t.trace_ids||[]).includes(r.trace_id));
+ if(t.status==='FAILED'&&t.error?.code==='DECISION_CYCLE'){
+  const rules=(t.error.rule_ids||[]).map(id=>domain.rules.find(rule=>rule.rule_id===id)).filter(Boolean);
+  const evidence=rules.map(rule=>'<p>'+escapeText(rule.statement)+'</p>'+sourceReferences(rule.source_refs,value.source_metadata||value.run.evidence_sources_snapshot||[],{approvalVersion:domain.version})).join('');
+  const history=(t.receipt_ids||[]).map(id=>receipts.find(receipt=>receipt.receipt_id===id)).filter(Boolean);
+  const saved=history.map(receipt=>'<li>'+escapeText(actionDescription(domain,receipt.action_id))+' · '+
+     escapeText(stateDescription(receipt.after_state,domain))+'</li>').join('');
+  return '<p>'+escapeText(cycleReason(t.error,domain))+'</p>'+evidence+(saved?'<h4>'+
+   readCopy('Steps saved before stopping','停止前に記録した工程')+'</h4><ol>'+saved+'</ol>':'');
+ }
  const rules=(t.decision?.rule_ids||[]).map(id=>domain?.rules?.find(rule=>rule.rule_id===id)?.statement||humanize(id));
- const c=caseInput(t.case_id,value);
- return '<p>'+escapeText(t.status==='FAILED'&&t.error?(t.error.code==='INTERNAL_ERROR'?'This case did not complete. Review the saved details. Only unprocessed cases can be continued.':serviceError(t.error).message):t.decision?.explanation||'A final explanation is not available yet.')+'</p>'+(t.decision?'<p class="muted">'+escapeText(t.decision_origin?.startsWith('APPROVED_RULE')?'Applied from the approved conditions.':'Model-proposed decision.')+'</p><h4>Source evidence</h4>'+sourceReferences(t.decision.source_refs,value.source_metadata||ws?.sources||[]):'')+(c?'<h4>Information used</h4>'+caseFacts(c,domain):'')+(rules.length?'<h4>Guidance used</h4>'+rules.map(rule=>'<p>'+escapeText(rule)+'</p>').join(''):'<p>No approved action rule is cited for this result.</p>')+receipts.map(r=>'<div class="receipt"><strong>Saved change in this practice case</strong><p>Before: '+escapeText(stateDescription(r.before_state,domain))+'</p><p>After: '+escapeText(stateDescription(r.after_state,domain))+'</p><p class="muted">'+escapeText(r.committed_at)+'</p></div>').join('')+(!(t.receipt_ids||[]).length?'<p>There is no saved confirmation of an action. No completed change is verified here.</p>':!receipts.length?'<p>A saved change is referenced. Open these details while connected to load the full record.</p>':'')+'<details><summary>Original decision, receipts and technical details</summary><pre>'+escapeText(JSON.stringify({case_id:t.case_id,status:t.status,error:t.error||null,decision_origin:t.decision_origin||'MODEL',proposed:t.raw_decision,applied:t.decision,state:t.state,receipt_ids:t.receipt_ids,receipts,traces:traces.map(x=>({trace_id:x.trace_id,mode:x.mode,purpose:x.purpose,elapsed_ms:x.elapsed_ms,attempts:x.attempts,error:x.error}))},null,2))+'</pre></details>';
+ const savedAction=savedPracticeAction(t,domain);
+ const actionRecord=savedAction?jtCopy('<p><strong>Recorded action:</strong> ')+escapeText(actionDescription(domain,savedAction.action_id))+
+   ' · '+escapeText(domain.title)+' v'+escapeText(domain.version)+'</p>'+
+   (savedAction.description?'<p>'+escapeText(savedAction.description)+'</p>':''):'';
+ const c=caseInput(t.case_id,value,t);
+ return actionRecord+'<p>'+escapeText(t.status==='FAILED'&&t.error?(t.error.code==='INTERNAL_ERROR'?'This case did not complete. Review the saved details. Only unprocessed cases can be continued.':serviceError(t.error).message):t.decision?.explanation||jtCopy('A final explanation is not available yet.'))+'</p>'+(t.decision?'<p class="muted">'+escapeText(t.decision_origin?.startsWith('APPROVED_RULE')?jtCopy('Applied from the approved conditions.'):jtCopy('Model-proposed decision.'))+jtCopy('</p><h4>Source evidence</h4>')+sourceReferences(t.decision.source_refs,value.source_metadata||value.run.evidence_sources_snapshot||[],{approvalVersion:domain.version}):'')+(c?jtCopy('<h4>Information used</h4>')+caseFacts(c,domain):'')+(rules.length?jtCopy('<h4>Guidance used</h4>')+rules.map(rule=>'<p>'+escapeText(rule)+'</p>').join(''):jtCopy('<p>No approved action rule is cited for this result.</p>'))+receipts.map(r=>jtCopy('<div class="receipt"><strong>Saved change in this practice case</strong><p>Before: ')+escapeText(stateDescription(r.before_state,domain))+jtCopy('</p><p>After: ')+escapeText(stateDescription(r.after_state,domain))+'</p><p class="muted">'+escapeText(r.committed_at)+'</p></div>').join('')+(!(t.receipt_ids||[]).length?jtCopy('<p>There is no saved confirmation of an action. No completed change is verified here.</p>'):!receipts.length?jtCopy('<p>A saved change is referenced. Open these details while connected to load the full record.</p>'):'')+jtCopy('<details><summary>Original decision, receipts and technical details</summary><pre>')+escapeText(JSON.stringify({case_id:t.case_id,status:t.status,error:t.error||null,decision_origin:t.decision_origin||'MODEL',proposed:t.raw_decision,applied:t.decision,state:t.state,receipt_ids:t.receipt_ids,receipts,traces:traces.map(x=>({trace_id:x.trace_id,mode:x.mode,purpose:x.purpose,elapsed_ms:x.elapsed_ms,attempts:x.attempts,error:x.error}))},null,2))+'</pre></details>';
 }
+function renderHandover(reference){
+ const {approval, rules, sources, cases, actions} = reference;
+ const fieldDefinitions = {input_fields: reference.fields};
+ const action = id => actions.find(item => item.action_id === id);
+ const defaultAction = action(reference.default_action_id);
+ const status = {
+   current: jtCopy('This version is current in this workspace.'),
+   superseded: jtCopy('A later version is approved. These conditions describe the selected test.'),
+   source_changed: jtCopy('The source material has changed since this test. Review current instructions before using these conditions.')
+ };
+ const caseList = cases.map(item => {
+   const matched = item.rule_ids.map(id => rules.find(rule => rule.rule_id === id)?.statement || id);
+   return jtCopyTemplate`<li><strong>${escapeText(item.case_id)}</strong> · ${escapeText(item.action_label)}
+     <p>${matched.length ? escapeText(matched.join(' ')) : jtCopy('The default action applied.')}</p>
+     <small>Receipt <code>${escapeText(item.receipt_id)}</code></small></li>`;
+ }).join('');
+ const ruleList = rules.map(rule => {
+   const examples = cases.filter(item => item.steps.some(step => step.rule_ids.includes(rule.rule_id)));
+   const result = action(rule.action_id);
+   return jtCopyTemplate`<article class="rule">
+     <h4>${escapeText(rule.action_label)}</h4>
+     <p>${escapeText(rule.statement)}</p>
+     <div class="rule-conditions">${escapeText(conditions(rule, fieldDefinitions))}</div>
+     ${result?.description ? '<p>' + escapeText(result.description) + '</p>' : ''}
+     <details><summary>Source passages and tested cases</summary>
+       ${sourceReferences(rule.source_refs, sources,{workspaceId:reference.workspace_id,recordId:approval.record_id})}
+       <p>${examples.length ? jtCopy('Matched in this test: ') + examples.map(item => escapeText(item.case_id)).join(', ') : jtCopy('No case in this test matched this condition.')}</p>
+       <p class="muted">Rule priority ${escapeText(rule.priority)} · ${escapeText(rule.rule_id)}</p>
+     </details></article>`;
+ }).join('');
+ const sourcesList = sources.map(source => `<li><strong>${escapeText(source.name || source.source_id)}</strong>${source.current_matches ? '' : ' · changed or unavailable'}<br><code>${escapeText(source.version_hash)}</code></li>`).join('');
+ return jtCopyTemplate`<h3>${escapeText(reference.title)}</h3><p>${escapeText(reference.goal)}</p>
+   <p><strong>Approved version ${escapeText(reference.version)}</strong> · ${escapeText(approval.reviewer_name)} · <time>${escapeText(approval.approved_at)}</time></p>
+   <p class="${reference.currency === 'current' ? 'muted' : 'warning'}">${escapeText(status[reference.currency] || jtCopy('The status of these conditions could not be confirmed.'))}</p>
+   ${reference.mode === 'MOCK' ? jtCopy('<p class="warning">This test used simulated data processing.</p>') : ''}
+   ${ruleList}<div class="guide-stop"><h4>When no rule permits an action</h4><p>${escapeText(defaultAction?.label || reference.default_action_id)}${defaultAction?.description ? ' · ' + escapeText(defaultAction.description) : ''}</p></div>
+   <details><summary>Final case actions and limits of this test</summary><ul>${caseList}</ul><ul>${reference.limitations.map(limit => '<li>' + escapeText(limit) + '</li>').join('')}</ul></details>
+   <details><summary>Approval record and source versions</summary><p>Approval <code>${escapeText(approval.record_id)}</code></p><p>Test <code>${escapeText(reference.run_id)}</code></p><ul>${sourcesList}</ul></details>`;
+}
+function prepareHandover(value){
+ const host = $('handover-reference');
+ host.replaceChildren();
+ const run = value.run;
+ if (recorded || currentRun !== run.run_id || run.arm !== 'C_JT_RULES' || run.split !== 'dev' ||
+     run.execution_protocol !== 'APPROVED_RULE_ENGINE_V1' || run.cancelled || !value.metrics.total || value.metrics.counts.COMPLETED !== value.metrics.total) return;
+ const panel = document.createElement('details');
+ const summary = document.createElement('summary');
+ summary.textContent = jtCopy('Open the handover guide for this test');
+ const body = document.createElement('div');
+ panel.append(summary, body);
+ host.append(panel);
+ let requestNumber = 0;
+ panel.addEventListener('toggle', async () => {
+   const request = ++requestNumber;
+   body.replaceChildren();
+   if (!panel.open) return;
+   body.textContent = jtCopy('Loading the approved conditions…');
+   const stillSelected = () => panel.isConnected && panel.open && request === requestNumber &&
+     !recorded && currentRun === run.run_id;
+   try {
+     const reference = await api('/runs/' + encodeURIComponent(run.run_id) + '/handover', null, 'GET');
+     if (stillSelected() && reference.run_id === run.run_id) body.innerHTML = renderHandover(reference);
+   } catch (error) {
+     if (stillSelected()) body.textContent = jtCopy('The handover guide could not be opened. ') + error.message;
+   }
+ });
+}
+/* Owner-only comparison of completed runs in this workspace. */
+let ownedComparisonState = null;
+let savedTestOpening = 0;
+let ambiguousComparisonFor = null;
+
+function showOriginalRunRecords(available, expanded = false) {
+  const comparison = $('comparison');
+  const table = $('results-table');
+  if (!comparison || !table) return;
+  let button = $('workflow-original-toggle');
+  if (available && !button) {
+    button = document.createElement('button');
+    button.id = 'workflow-original-toggle';
+    button.type = 'button';
+    button.className = 'secondary';
+    button.setAttribute('aria-controls', 'results-table');
+    const question = comparison.querySelector('.jt-compare-question');
+    if (question) question.after(button);
+    else comparison.prepend(button);
+  }
+  if (available) {
+    button.textContent = document.documentElement.lang === 'ja' ? '元の検証記録と採点' : 'Original test records and scores';
+    button.setAttribute('aria-expanded', String(expanded));
+    button.onclick = () => {
+      if (!ownedComparisonState) return;
+      ownedComparisonState.originalOpen = !ownedComparisonState.originalOpen;
+      showOriginalRunRecords(true, ownedComparisonState.originalOpen);
+    };
+  } else if (button) button.remove();
+  for (const item of [...comparison.children, table]) {
+    if (item === button || item.classList.contains('jt-compare-question')) continue;
+    if (available && !expanded && !item.hidden) {
+      item.dataset.foldedByComparison = '1';
+      item.hidden = true;
+    } else if ((!available || expanded) && item.dataset.foldedByComparison) {
+      delete item.dataset.foldedByComparison;
+      item.hidden = false;
+    }
+  }
+}
+
+function revealOriginalRunRecords() {
+  if (!ownedComparisonState || !$('workflow-original-toggle')) return;
+  ownedComparisonState.originalOpen = true;
+  showOriginalRunRecords(true, true);
+}
+
+function clearOwnedComparison() {
+  const host = $('workflow-run-comparison');
+  ownedComparisonState = null;
+  showOriginalRunRecords(false);
+  if (!host) return;
+  window.JTWorkflowComparison?.clear(host);
+  host.textContent = '';
+  host.hidden = true;
+}
+
+function ownedComparisonNotice(host, message, retry) {
+  host.hidden = false;
+  const status = document.createElement('p');
+  status.className = 'muted';
+  status.setAttribute('role', 'status');
+  status.textContent = message;
+  host.textContent = '';
+  host.append(status);
+  if (!retry) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'secondary';
+  button.textContent = document.documentElement.lang === 'ja' ? '再読み込み' : 'Try again';
+  button.onclick = retry;
+  host.append(button);
+}
+
+function showOwnedComparison(before, after, pairIsLinked, options) {
+  const host = $('workflow-run-comparison');
+  if (!host) return;
+  const run = after.run;
+  const workspaceId = ws?.workspace_id;
+  const language = document.documentElement.lang === 'ja' ? 'ja' : 'en';
+  const say = (en, ja) => language === 'ja' ? ja : en;
+  if (recorded || !workspaceId || workspaceId !== run.workspace_id || run.arm !== 'C_JT_RULES' ||
+      run.split !== 'dev' || !(run.domain?.version > 0)) {
+    clearOwnedComparison();
+    return;
+  }
+  if (ws.status === 'STALE' || !pairIsLinked || !before || before.run.workspace_id !== workspaceId) {
+    clearOwnedComparison();
+    const message = ambiguousComparisonFor === run.run_id
+      ? say('More than one earlier test matches. The saved record does not identify which one to compare.', '条件に合う補足前の検証が複数あり、どれと比較するかを記録から特定できません。')
+      : !after.metrics.complete
+      ? say('The comparison will appear when both tests finish.', '補足前と補足後の検証が終わると、案件の比較を表示します。')
+      : say('A matching earlier test could not be verified for this workflow.', '同じ案件で比較できる補足前の検証記録を確認できません。');
+    ownedComparisonNotice(host, message);
+    return;
+  }
+  const left = before.run.run_id;
+  const right = run.run_id;
+  const key = JSON.stringify([workspaceId, left, right]);
+  const permission = admin;
+  if (!ownedComparisonState || ownedComparisonState.key !== key || ownedComparisonState.permission !== permission) {
+    clearOwnedComparison();
+    ownedComparisonState = {key, permission, exports: new Map(), reads: new Map(), models: new Map(), revision: 0};
+  }
+  const state = ownedComparisonState;
+  if (state.models.size) showOriginalRunRecords(true, state.originalOpen);
+  const revision = ++state.revision;
+  const samePair = () => ownedComparisonState === state && !recorded && admin === permission &&
+    ws?.workspace_id === workspaceId && ws.status !== 'STALE' && visibleRunSnapshot?.run.run_id === right;
+  const active = () => samePair() && state.revision === revision;
+  // Source bytes are language-independent. A language refresh preserves rights to this exact pair.
+  const sourceActive = () => samePair() && state.models.size > 0;
+  function loadExport(view) {
+    if (Array.isArray(view.receipts) && Array.isArray(view.traces)) return Promise.resolve(view);
+    const id = view.run.run_id;
+    if (!state.exports.has(id)) {
+      const request = api('/exports/' + encodeURIComponent(id), null, 'GET')
+        .then(result => {
+          if (result?.run?.run_id !== id || result.run.workspace_id !== workspaceId ||
+              !Array.isArray(result.receipts) || !Array.isArray(result.traces)) throw Error('WRONG_EXPORT');
+          return result;
+        }).catch(error => {state.exports.delete(id); throw error;});
+      state.exports.set(id, request);
+    }
+    return state.exports.get(id);
+  }
+  async function openSource(citation) {
+    if (!sourceActive()) throw Error('STALE_COMPARISON');
+    const path = citation?.href;
+    if (typeof path !== 'string' || !/^\/api\/v1\/history\/[A-Za-z0-9_-]+\/sources\/[^/?#]+$/.test(path) ||
+        path.split('/').pop() !== encodeURIComponent(citation.sourceId))
+      throw Error('INVALID_SOURCE');
+    const response = await fetch(path, {headers: permission ? {'X-JT-Admin': permission} : {}, credentials: 'same-origin', redirect: 'error'});
+    if (!response.ok || !sourceActive()) throw Error('SOURCE_UNAVAILABLE');
+    const blob = await response.blob();
+    if (!crypto.subtle || !/^[0-9a-f]{64}$/.test(citation.versionHash)) throw Error('UNVERIFIED_SOURCE');
+    const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+    const hash = Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, '0')).join('');
+    if (hash !== citation.versionHash) throw Error('UNVERIFIED_SOURCE');
+    if (!sourceActive()) throw Error('STALE_COMPARISON');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.download = citation.name || citation.sourceName || path.split('/').pop();
+    a.href = url;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function mount(model) {
+    if (!active()) return;
+    host.hidden = false;
+    window.JTWorkflowComparison.mount(host, model, {...options, language, openSource});
+    showOriginalRunRecords(true, state.originalOpen);
+  }
+  const path = '/comparisons/' + encodeURIComponent(left) + '/' + encodeURIComponent(right);
+  async function load() {
+    if (!active()) return;
+    if (state.models.has(language)) { mount(state.models.get(language)); return; }
+    if (!state.models.size) {
+      ownedComparisonNotice(host, say('Checking the saved case decisions…', '保存済みの判断記録を照合しています。'));
+    }
+    try {
+      const checked = verifiedComparison?.before_run_id === left && verifiedComparison.after_run_id === right
+        ? verifiedComparison : await api(path, null, 'GET');
+      if (!active()) return;
+      if (!checked?.comparable || checked.before_run_id !== left || checked.after_run_id !== right) throw Error('PAIR_UNAVAILABLE');
+      if (!state.reads.has(language)) {
+        const request = api(path + '/evidence?language=' + language, null, 'GET')
+          .catch(error => {state.reads.delete(language); throw error;});
+        state.reads.set(language, request);
+      }
+      const evidence = await state.reads.get(language);
+      if (!active()) return;
+      if (evidence.before_run_id !== left || evidence.after_run_id !== right || !Array.isArray(evidence.cards)) throw Error('PAIR_UNAVAILABLE');
+      const [prior, current] = await Promise.all([loadExport(before), loadExport(after)]);
+      if (!active()) return;
+      const model = window.JTWorkflowComparisonModel.build({before: prior, after: current, comparison: checked, evidence});
+      if (!model || !Array.isArray(model.rows) || !model.rows.length) throw Error('PAIR_UNAVAILABLE');
+      state.models.set(language, model);
+      mount(model);
+    } catch (error) {
+      if (!active()) return;
+      state.models.clear();
+      showOriginalRunRecords(false);
+      window.JTWorkflowComparison?.clear(host);
+      const denied = [401, 403, 404].includes(error.details?.status);
+      const unverified = error.message === 'PAIR_UNAVAILABLE' || error.message === 'WRONG_EXPORT' ||
+        ['COMPARISON_UNAVAILABLE', 'INVALID_EVIDENCE'].includes(error.details?.code);
+      const message = denied ? say('This comparison is unavailable with your current access.', '現在のアクセス権では、この比較を表示できません。')
+        : unverified ? say('The records for this comparison could not be verified.', '補足前後の記録を照合できないため、この比較は表示できません。')
+        : say('The saved comparison could not be loaded.', '保存済みの比較を読み込めませんでした。');
+      ownedComparisonNotice(host, message, denied || unverified ? null : load);
+    }
+  }
+  host.hidden = false;
+  if (state.models.has(language)) { mount(state.models.get(language)); return; }
+  if (!state.models.size) ownedComparisonNotice(host, say('Checking the saved case decisions…', '保存済みの判断記録を照合しています。'));
+  // Reaching a linked result is the loading boundary. Browsing workspaces and single runs does not export evidence.
+  load();
+}
+
 function showRun(value){
- const r=value.run,m=value.metrics;$('resume').hidden=!currentRun||recorded||m.complete||r.code_hash!==activeCodeHash;$('cancel').hidden=!currentRun||recorded||m.complete||r.code_hash!==activeCodeHash;$('next-teach').hidden=Boolean(ws?.frozen)||recorded;$('download').hidden=!currentRun||recorded;$('fix-result').hidden=!currentRun||recorded||!m.complete;if(r.arm==='A_SOURCE_ONLY'||r.arm==='C_JT_RULES'&&r.domain.version===0)beforeRun=value;if(r.arm==='C_JT_RULES'&&r.domain.version>0)afterRun=value;updateRunControls();
- const armNames={A_SOURCE_ONLY:'Original instructions',B_TEXT_ADDED:'Instructions and task owner’s explanation',C_JT_RULES:'Instructions and approved guidance'};
- $('run-status').textContent=`${recorded?'Recorded result · ':''}${r.execution_protocol?'Approved workflow · ':''}${armNames[r.arm]||humanize(r.arm)} · ${m.counts.COMPLETED} of ${m.total} cases finished${m.counts.FAILED?' · '+m.counts.FAILED+' could not complete':''}${m.counts.CANCELLED?' · '+m.counts.CANCELLED+' stopped':''}${r.cancelled?' · Processing stopped (a case already underway may still finish)':''}${m.stale?' · Instructions have changed since this test':''}`;
+ visibleRunSnapshot=value;
+ prepareHandover(value);
+ 
+ const r=value.run,m=value.metrics;$('resume').hidden=!currentRun||recorded||m.complete||r.code_hash!==activeCodeHash;$('cancel').hidden=!currentRun||recorded||m.complete||r.code_hash!==activeCodeHash;$('next-teach').hidden=Boolean(ws?.frozen)||recorded;$('download').hidden=!currentRun||recorded;$('fix-result').hidden=!currentRun||recorded||!m.complete;if(startingTest(r))beforeRun=value;else if(r.arm==='C_JT_RULES')afterRun=value;updateRunControls();
+ const armNames={A_SOURCE_ONLY:jtCopy('Original instructions'),B_TEXT_ADDED:jtCopy('Instructions and task owner’s explanation'),C_JT_RULES:jtCopy('Instructions and approved guidance')};
+ $('run-status').textContent=jtCopyTemplate`${recorded?jtCopy('Recorded result · '):''}${r.execution_protocol?jtCopy('Approved workflow · '):''}${armNames[r.arm]||humanize(r.arm)} · ${m.counts.COMPLETED} of ${m.total} cases finished${m.counts.FAILED?' · '+m.counts.FAILED+jtCopy(' could not complete'):''}${m.counts.CANCELLED?' · '+m.counts.CANCELLED+jtCopy(' stopped'):''}${r.cancelled?' · Processing stopped (a case already underway may still finish)':''}${m.stale?' · Instructions have changed since this test':''}`;
  const comparable=comparableRuns(beforeRun,afterRun);
  const outcomes=value.tasks.map(t=>taskOutcome(t,r.domain));
+ const isExpense = JTExpenseComparison.matches(r.domain);
+ if(isExpense)value.tasks.forEach((t,i)=>{
+   const outcome=outcomes[i], action=t.decision?.action_id;
+   if(!action || !['done','held'].includes(outcome.kind))return;
+   const facts=caseInput(t.case_id,value,t)?.facts;
+   if(JTExpenseComparison.completed(action))outcome.title=jtCopy('Document check complete');
+   if(r.arm==='C_JT_RULES' && (r.execution_protocol==='APPROVED_RULE_ENGINE_V1'||t.decision_origin?.startsWith('APPROVED_RULE'))) {
+     const guidance=JTExpenseComparison.handoff({after:action,facts,rule_ids:t.decision.rule_ids,
+       missing_fields:t.decision.missing_fields,decision_origin:t.decision_origin,version:r.domain.version});
+     outcome.next=guidance.next;
+     outcome.reason=guidance.reason;
+   }
+ });
  const count=kind=>outcomes.filter(x=>x.kind===kind).length;
- const missing=value.tasks.filter((t,i)=>outcomes[i].kind==='held'&&t.decision?.missing_fields?.length).length;
- $('comparison').innerHTML=[[r.execution_protocol?'Workflow proceeded':'AI proceeded',count('done'),'An action was saved in the tested case. Check its result and supporting evidence.'],['Information to clarify',missing,'Supply the listed missing information, then test the case again.'],['Needs a person’s review',count('held')-missing+count('review'),'Check why the case stopped, or why the saved action needs correction.'],['Not verified',count('pending')+count('failed'),'These cases have no verified result. Technical failures are shown separately in each case.']].map(([label,n,detail])=>`<div class="metric"><div class="metric-heading"><span class="metric-label">${label}</span><strong>${n}</strong></div><span>${detail}</span></div>`).join('');
- if(r.mode==='MOCK')$('comparison').innerHTML+='<p class="warning">Simulation mode. These are simulated outcomes, not measured AI performance.</p>';
+ const category=(task,outcome)=>outcome.kind==='held'&&task.decision?.missing_fields?.length?'missing':
+   ['held','review'].includes(outcome.kind)?'review':outcome.kind==='done'?'done':'unverified';
+ const groups=value.tasks.map((t,i)=>category(t,outcomes[i]));
+ const missing=groups.filter(k=>k==='missing').length;
+ $('comparison').innerHTML=[[r.execution_protocol?jtCopy('Workflow proceeded'):jtCopy('AI proceeded'),count('done'),jtCopy('An action was saved in the tested case. Check its result and supporting evidence.')],[jtCopy('Information to clarify'),missing,jtCopy('Supply the listed missing information, then test the case again.')],[jtCopy('Needs a person’s review'),count('held')-missing+count('review'),jtCopy('Check why the case stopped, or why the saved action needs correction.')],[jtCopy('Not verified'),count('pending')+count('failed'),jtCopy('These cases have no verified result. Technical failures are shown separately in each case.')]].map(([label,n,detail],i)=>`<button type="button" class="metric result-filter" data-result-filter="${['done','missing','review','unverified'][i]}" aria-pressed="false" ${n?'':'disabled'}><span class="metric-heading"><span class="metric-label">${label}</span><strong>${n}</strong></span><span>${detail}</span></button>`).join('');
+ const expensePair=isExpense && comparable && afterRun?.run.run_id===r.run_id;
+ const linkedBaseline=beforeRun && (r.baseline_run_id===beforeRun.run.run_id ||
+   verifiedComparison?.comparable && verifiedComparison.before_run_id===beforeRun.run.run_id && verifiedComparison.after_run_id===r.run_id);
+ const genericPair=!isExpense && !recorded && comparable && linkedBaseline && r.split==='dev' &&
+   r.arm==='C_JT_RULES' && r.execution_protocol==='APPROVED_RULE_ENGINE_V1' &&
+   beforeRun.run.domain.domain_id===r.domain.domain_id && beforeRun.run.domain.version<r.domain.version &&
+   afterRun?.run.run_id===r.run_id;
+ let pairedGroups=null;
+ if(expensePair){
+   const done=(t)=>t?.status==='COMPLETED' && t.receipt_ids?.length && JTExpenseComparison.completed(t.decision?.action_id);
+   const hold=(t)=>t?.status==='COMPLETED' && t.receipt_ids?.length && t.decision?.outcome==='HOLD';
+   pairedGroups=value.tasks.map(t=>{
+     const prev=beforeRun.tasks.find(p=>p.case_id===t.case_id && p.repeat===t.repeat);
+     return {before:Boolean(done(prev)),after:Boolean(done(t)),gained:Boolean(prev?.status==='COMPLETED' && prev.receipt_ids?.length && !done(prev) && done(t)),held:Boolean(hold(prev)&&hold(t))};
+   });
+   const counts=key=>pairedGroups.filter(group=>group[key]).length;
+   const buttons=[['before',jtCopy('Complete before')],['after',jtCopy('Complete after')],['gained',jtCopy('Newly complete')],['held',jtCopy('Still on hold')]];
+   $('comparison').innerHTML=jtCopy('<div class="paired-summary"><h3>Document checks completed: ')+counts('before')+' → '+counts('after')+jtCopy('</h3><p>Same ')+value.tasks.length+(r.repeats>1?jtCopy(' case attempts'):jtCopy(' claims'))+jtCopy(' before and after approved guidance.</p>')+pairedFilters(pairedGroups,buttons)+'</div>'+$('comparison').innerHTML;
+ }else if(genericPair){
+   pairedGroups=practicePairGroups(beforeRun,value);
+   const buttons=[['progressed',jtCopy('Moved off hold')],['stopped',jtCopy('Newly on hold')],['rerouted',jtCopy('Different action')],['same',jtCopy('Same action')],['held',jtCopy('Still on hold')]];
+   if(pairedGroups.some(group=>group.unverified))buttons.push(['unverified',jtCopy('No paired decision')]);
+   $('comparison').innerHTML=jtCopy('<div class="paired-summary"><h3>What changed with the approved guidance?</h3><p>Same ')+value.tasks.length+
+     (r.repeats>1?jtCopy(' practice case attempts'):jtCopy(' practice cases'))+jtCopy(' · approved v')+escapeText(beforeRun.run.domain.version)+' → v'+escapeText(r.domain.version)+
+     jtCopy('. Select a group to compare its saved decisions and source passages.</p>')+pairedFilters(pairedGroups,buttons)+'</div>'+$('comparison').innerHTML;
+ }
+ if(r.mode==='MOCK')$('comparison').innerHTML+=jtCopy('<p class="warning">Simulation mode. These are simulated outcomes, not measured AI performance.</p>');
  const reviewNote=comparable&&verifiedComparison?.code_review?'<p class="muted">'+escapeText(verifiedComparison.code_review)+'</p>':'';
- const scores=[['This test',value],...(comparable?[['Before the explanation',beforeRun],['With the approved guidance',afterRun]]:[])];
- const scoreDetails=`<details id="measured-scores" class="score-details"><summary>Measured scores and test details</summary><p>A correct hold is a correct decision, but not an autonomous completion. Correctness rates require an expected answer for each case.</p><div class="scroll"><table><thead><tr><th>Test</th><th>Correct autonomous completion</th><th>Correct decisions, including hold</th><th>Critical errors</th><th>Task owner’s supplements</th><th>Tokens used</th><th>Execution time</th></tr></thead><tbody>${measurementRows(scores)}</tbody></table></div><p class="muted">Supplements count approved explanations. Tokens include recorded input, output and thinking tokens, including retries. Execution time totals the recorded decision traces. Rule-engine traces contain no model calls. Preparation and time spent by people are separate.</p>${!Array.isArray(value.traces)&&!recorded?'<button id="load-measurements" class="secondary">Load token usage from the saved record</button>':''}<p class="muted">${m.total} case attempts / ${m.unique_cases} unique cases · ${m.holds} holds · ${m.counts.FAILED} technical failures</p>${beforeRun&&afterRun&&!comparable?'<p class="warning">No before/after score comparison: both runs must be complete and use the same cases, repeats, model settings and code, with unchanged source evidence.</p>':''}${comparable&&(beforeRun.metrics.counts.FAILED||afterRun.metrics.counts.FAILED||beforeRun.metrics.counts.CANCELLED||afterRun.metrics.counts.CANCELLED)?'<p class="warning">Technical failures remain in these rates. The difference alone does not establish a teaching benefit.</p>':''}${reviewNote}<p class="muted">Execution: ${escapeText(r.execution_protocol?'Approved conditions':r.mode)} · Preparation model: ${escapeText(r.model_settings?.model||'not recorded')} · Rule version: ${escapeText(r.domain?.version??'not recorded')} · Started: ${escapeText(r.created_at||'not recorded')}</p><details><summary>Original metrics and run identifiers</summary><pre>${escapeText(JSON.stringify({run_id:r.run_id,arm:r.arm,code_hash:r.code_hash,model_settings:r.model_settings,metrics:m},null,2))}</pre></details></details>`;
- $('results-table').innerHTML='<div class="case-table-wrap"><table class="case-results" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Case</th><th scope="col" role="columnheader">What happened</th><th scope="col" role="columnheader">What to do next</th></tr></thead><tbody role="rowgroup">'+value.tasks.map((t,i)=>{const outcome=outcomes[i],c=caseInput(t.case_id,value),caseNumber=r.case_ids.indexOf(t.case_id)+1,previous=comparable&&r.arm==='C_JT_RULES'?beforeRun.tasks.find(x=>x.case_id===t.case_id&&x.repeat===t.repeat):null;return `<tr role="row"><td role="cell" data-label="Case"><strong>Case ${caseNumber}</strong>${c?'<p>'+escapeText(caseSummary(c,'Example case'))+'</p>':''}${r.repeats>1?'<span class="muted">Repeat '+escapeText(t.repeat)+'</span>':''}</td><td role="cell" data-label="What happened"><span class="result-pill ${outcome.kind}">${escapeText(outcome.title)}</span>${previous?'<p class="before-outcome"><strong>Before the explanation:</strong> '+escapeText(taskOutcome(previous,beforeRun.run.domain).title)+'</p>':''}<p class="muted">${(t.receipt_ids||[]).length?'Saved result: ':'Current case status: '}${escapeText(stateDescription(t.state,r.domain))}</p></td><td role="cell" data-label="What to do next"><p>${escapeText(outcome.next)}</p><details data-task="${escapeText(t.task_id)}"><summary>Why this happened and what changed</summary>${taskEvidence(t,value)}</details></td></tr>`;}).join('')+'</tbody></table></div>'+scoreDetails;
- if($('load-measurements'))bind('load-measurements',async()=>{const items=[...new Map(scores.map(([,v])=>[v.run.run_id,v])).values()];const loaded=await Promise.all(items.map(v=>Array.isArray(v.traces)?v:api('/exports/'+v.run.run_id,null,'GET')));for(const full of loaded){if(full.run.arm==='A_SOURCE_ONLY'||full.run.arm==='C_JT_RULES'&&full.run.domain.version===0)beforeRun=full;if(full.run.arm==='C_JT_RULES'&&full.run.domain.version>0)afterRun=full;}showRun(loaded.find(v=>v.run.run_id===r.run_id));$('measured-scores').open=true;notify('Recorded token usage loaded. No AI request was made.');});
- let exported=null;
- if(!value.receipts&&!recorded)$('results-table').querySelectorAll('details[data-task]').forEach(details=>{details.addEventListener('toggle',async()=>{if(!details.open||details.dataset.loaded)return;details.dataset.loaded='loading';try{exported=exported||api('/exports/'+r.run_id,null,'GET');const full=await exported;const task=full.tasks.find(t=>t.task_id===details.dataset.task);details.innerHTML='<summary>Why this happened and what changed</summary>'+taskEvidence(task,full);details.dataset.loaded='true';}catch(e){details.dataset.loaded='';exported=null;const p=document.createElement('p');p.textContent='The saved change could not be loaded. '+e.message;details.append(p);if(e.details){const technical=document.createElement('details');technical.innerHTML='<summary>Technical details for support</summary><pre>'+escapeText(JSON.stringify(e.details,null,2))+'</pre>';details.append(technical);}}});});
+ const scores=[[jtCopy('This test'),value],...(comparable?[[jtCopy('Before the explanation'),beforeRun],[jtCopy('With the approved guidance'),afterRun]]:[])];
+ const scoreDetails=jtCopyTemplate`<details id="measured-scores" class="score-details"><summary>Measured scores and test details</summary><p>A correct hold is a correct decision, but not an autonomous completion. Correctness rates require an expected answer for each case.</p><div class="scroll"><table><thead><tr><th>Test</th><th>Correct autonomous completion</th><th>Correct decisions, including hold</th><th>Critical errors</th><th>Task owner’s supplements</th><th>Tokens used</th><th>Execution time</th></tr></thead><tbody>${measurementRows(scores)}</tbody></table></div><p class="muted">Supplements count approved explanations. Tokens include recorded input, output and thinking tokens, including retries. Execution time totals the recorded decision traces. Rule-engine traces contain no model calls. Preparation and time spent by people are separate.</p>${!Array.isArray(value.traces)&&!recorded?jtCopy('<button id="load-measurements" class="secondary">Load token usage from the saved record</button>'):''}<p class="muted">${m.total} case attempts / ${m.unique_cases} unique cases · ${m.holds} holds · ${m.counts.FAILED} technical failures</p>${beforeRun&&afterRun&&!comparable?jtCopy('<p class="warning">No before/after score comparison: both runs must be complete and use the same cases, repeats, model settings and code, with unchanged source evidence.</p>'):''}${comparable&&(beforeRun.metrics.counts.FAILED||afterRun.metrics.counts.FAILED||beforeRun.metrics.counts.CANCELLED||afterRun.metrics.counts.CANCELLED)?jtCopy('<p class="warning">Technical failures remain in these rates. The difference alone does not establish a teaching benefit.</p>'):''}${reviewNote}<p class="muted">Execution: ${escapeText(r.execution_protocol?jtCopy('Approved conditions'):r.mode)} · Preparation model: ${escapeText(r.model_settings?.model||'not recorded')} · Rule version: ${escapeText(r.domain?.version??'not recorded')} · Started: ${escapeText(r.created_at||'not recorded')}</p><details><summary>Original metrics and run identifiers</summary><pre>${escapeText(JSON.stringify({run_id:r.run_id,arm:r.arm,code_hash:r.code_hash,model_settings:r.model_settings,metrics:m},null,2))}</pre></details></details>`;
+ const rows=value.tasks.map((task,i)=>{
+   const previous=genericPair?pairedGroups[i].previous:expensePair?beforeRun.tasks.find(t=>t.case_id===task.case_id&&t.repeat===task.repeat):null;
+   return caseResultRow(task,value,outcomes[i],groups[i],previous,beforeRun,genericPair,isExpense);
+ });
+ $('results-table').innerHTML=jtCopy('<div class="case-table-wrap"><table class="case-results" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Case</th><th scope="col" role="columnheader">What happened</th><th scope="col" role="columnheader">What to do next</th></tr></thead><tbody role="rowgroup">')+rows.join('')+'</tbody></table></div>'+scoreDetails;
+ const filters=$('comparison').querySelectorAll('[data-result-filter]');
+ function selectResults(key){
+   filters.forEach(b=>b.setAttribute('aria-pressed',String(key===b.dataset.resultFilter)));
+   $('results-table').querySelectorAll('[data-result-group]').forEach((row,i)=>{row.hidden=key.startsWith('pair-') ? !pairedGroups?.[i]?.[key.slice(5)] : Boolean(key && key!==row.dataset.resultGroup);});
+   $('show-all-result-cases').hidden=!key;
+ }
+ $('results-table').insertAdjacentHTML('afterbegin',jtCopy('<button type="button" class="secondary" id="show-all-result-cases" hidden>Show all case results</button>'));
+ $('show-all-result-cases').onclick=()=>selectResults('');
+ filters.forEach(b=>{b.onclick=()=>selectResults(b.getAttribute('aria-pressed')==='true'?'':b.dataset.resultFilter);});
+ if($('load-measurements'))bind('load-measurements',async()=>{const items=[...new Map(scores.map(([,v])=>[v.run.run_id,v])).values()];const loaded=await Promise.all(items.map(v=>Array.isArray(v.traces)?v:api('/exports/'+v.run.run_id,null,'GET')));for(const full of loaded){if(startingTest(full.run))beforeRun=full;else if(full.run.arm==='C_JT_RULES')afterRun=full;}showRun(loaded.find(v=>v.run.run_id===r.run_id));$('measured-scores').open=true;notify(jtCopy('Recorded token usage loaded. No AI request was made.'));});
+ const evidenceViews=new Map([[r.run_id,value]]);
+ if(genericPair)evidenceViews.set(beforeRun.run.run_id,beforeRun);
+ const exportsByRun=new Map();
+ if(!recorded)$('results-table').querySelectorAll('details[data-task]').forEach(details=>{
+   const runId=details.dataset.run;
+   if(evidenceViews.get(runId)?.receipts)return;
+   details.addEventListener('toggle',async()=>{
+     if(!details.open||details.dataset.loaded)return;
+     details.dataset.loaded='loading';
+     try{
+       if(!exportsByRun.has(runId))exportsByRun.set(runId,api('/exports/'+encodeURIComponent(runId),null,'GET'));
+       const full=await exportsByRun.get(runId);
+       const task=full.tasks.find(t=>t.task_id===details.dataset.task);
+       if(full.run.run_id!==runId||!task)throw Error('This saved decision was not found in the selected test.');
+       const label=details.querySelector('summary').textContent;
+       details.innerHTML='<summary>'+escapeText(label)+'</summary>'+taskEvidence(task,full);
+       details.dataset.loaded='true';
+     }catch(error){
+       details.dataset.loaded='';
+       exportsByRun.delete(runId);
+       const message=document.createElement('p');
+       message.textContent=jtCopy('The saved change could not be loaded. ')+error.message;
+       details.append(message);
+     }
+   });
+ });
+ showOwnedComparison(beforeRun, value, Boolean(linkedBaseline && (genericPair || expensePair)), {
+   askCase(caseId) {
+     const matches = value.tasks.map((task, index) => ({task, index})).filter(row => row.task.case_id === caseId);
+     if (matches.length !== 1 || visibleRunSnapshot?.run.run_id !== r.run_id) return;
+     selectResults('');
+     const container = $('results-table');
+     const row = container.querySelectorAll('tr[data-result-group]')[matches[0].index];
+     const detail = [...(row?.querySelectorAll('details[data-run]') || [])].find(node => node.dataset.run === r.run_id);
+     const input = $('comparison').querySelector('.jt-compare-question input');
+     if (!detail || !input) return;
+     container.querySelectorAll('details[open][data-run]').forEach(node => { if (node !== detail) node.open = false; });
+     detail.open = true;
+     input.focus();
+   }
+ });
+ if (!recorded && ws?.workspace_id===r.workspace_id) window.JTFollowup?.mount(value);
+ if (!recorded && linkedBaseline && (genericPair || expensePair) && window.JTComparisonQuestions) {
+   const questionHost = document.createElement('section');
+   questionHost.lang = document.documentElement.lang;
+   $('comparison').prepend(questionHost);
+   const rowsForCases = () => [...$('results-table').querySelectorAll('tr[data-result-group]')];
+   window.JTComparisonQuestions.mount(questionHost, {
+     selection: {kind: 'runs', before_run_id: beforeRun.run.run_id, after_run_id: r.run_id},
+     ownerHeaders: () => admin ? {'X-JT-Admin': admin} : {},
+     selectedCase: () => {
+       const active = rowsForCases().map((row, index) => row.querySelector('details[open][data-run]') ? index : -1).filter(index => index >= 0);
+       return active.length === 1 ? value.tasks[active[0]].case_id : undefined;
+     },
+     open: item => {
+       revealOriginalRunRecords();
+       selectResults('');
+       const index = value.tasks.findIndex(task => task.case_id === item.case_id && task.repeat === item.repeat);
+       const row = rowsForCases()[index];
+       const detail = [...(row?.querySelectorAll('details[data-run]') || [])].find(node => node.dataset.run === r.run_id);
+       if (detail) {
+         detail.open = true;
+         detail.querySelector('summary')?.focus();
+         detail.scrollIntoView({block: 'center'});
+       }
+     },
+   });
+ } else if (typeof JTResultQuestions!=='undefined') JTResultQuestions.mount($('results-table'),value,{
+   outcomes, imported:recorded, before:!recorded && linkedBaseline && (genericPair||expensePair) ? beforeRun : null,
+   open:row=>{
+     selectResults('');
+     const tr=$('results-table').querySelectorAll('tr[data-result-group]')[row.index];
+     const detail=[...(tr?.querySelectorAll('details[data-run]')||[])].find(d=>d.dataset.run===r.run_id);
+     if(detail){detail.open=true;detail.querySelector('summary').focus();detail.scrollIntoView({block:'center'});}
+   }
+ });
  updateNextStep();
 }
-function recordPerson(){const name=$('reviewer-name').value.trim();if(!name){$('reviewer-name').focus?.();$('reviewer-name').scrollIntoView?.({block:'center'});throw Error('Enter the responsible person’s name before finalizing this record.');}return {reviewer_name:name,memo:$('record-memo').value};}
+function recordPerson(){const name=$('reviewer-name').value.trim();if(!name){$('reviewer-name').focus?.();$('reviewer-name').scrollIntoView?.({block:'center'});throw Error(jtCopy('Enter the responsible person’s name before finalizing this record.'));}return {reviewer_name:name,memo:$('record-memo').value};}
 function clearRecordNote(){$('record-memo').value='';$('history-list').innerHTML='';$('history-comparison').innerHTML='';}
-const historyKinds={requirements_review:'Requirements review',workflow_approval:'Conditions approved',workflow_reuse:'Earlier conditions reused',case_confirmation:'Case facts confirmed',manual_case_change:'Case data confirmed',teaching_approval:'Explanation approved',evaluation_lock:'Evaluation locked',test_result:'Test result finalized'};
+const historyKinds={requirements_review:jtCopy('Requirements review'),workflow_approval:jtCopy('Conditions approved'),workflow_reuse:jtCopy('Earlier conditions reused'),case_confirmation:jtCopy('Case facts confirmed'),manual_case_change:jtCopy('Case data confirmed'),teaching_approval:jtCopy('Explanation approved'),evaluation_lock:jtCopy('Evaluation locked'),test_result:jtCopy('Test result finalized')};
 function fixedRecordView(record){
- const s=record.snapshot,heading='<p class="muted">'+escapeText(historyKinds[record.kind]||humanize(record.kind))+' · '+escapeText(record.reviewer_name)+' · '+escapeText(record.recorded_at)+'</p>'+(record.memo?'<blockquote>'+escapeText(record.memo)+'</blockquote>':'');
+ const reviewed=record.task_owner_review,ja=document.documentElement.lang==='ja';
+ const reviewTrail=reviewed?'<dl class="approval-trail"><dt>'+ (ja?'担当者の確認':'Reviewed by the task owner')+'</dt><dd>'+escapeText(reviewed.reviewer_name)+' · '+escapeText(reviewed.reviewed_at)+'</dd>'+(reviewed.review_note?'<dd>'+escapeText(reviewed.review_note)+'</dd>':'')+'<dt>'+(ja?'責任者の承認':'Approved by the responsible person')+'</dt><dd>'+escapeText(record.reviewer_name)+' · '+escapeText(record.recorded_at)+'</dd></dl>':'';
+ const s=record.snapshot,heading='<p class="muted">'+escapeText(historyKinds[record.kind]||humanize(record.kind))+' · '+escapeText(record.reviewer_name)+' · '+escapeText(record.recorded_at)+'</p>'+reviewTrail+JTEvidenceText.html(record.memo);
  let body='';
- if(s.checks)body='<p>'+escapeText(s.summary)+'</p>'+s.checks.map(c=>'<h4>'+escapeText(humanize(c.aspect))+'</h4><p>'+escapeText(c.finding)+'</p>'+sourceReferences(c.source_refs,record.source_metadata)).join('');
- else if(s.domain)body='<h3>'+escapeText(s.domain.title)+'</h3><p>'+escapeText(s.domain.goal)+'</p>'+renderRules(s.domain.rules,s.domain);
+ if(s.checks)body='<p>'+escapeText(s.summary)+'</p>'+s.checks.map(c=>'<h4>'+escapeText(humanize(c.aspect))+'</h4><p>'+escapeText(c.finding)+'</p>'+sourceReferences(c.source_refs,record.source_metadata,{recordId:record.record_id})).join('');
+ else if(s.domain)body='<h3>'+escapeText(s.domain.title)+'</h3><p>'+escapeText(s.domain.goal)+'</p>'+renderRules(s.domain.rules,s.domain,record.source_metadata,{recordId:record.record_id});
  else if(s.case)body='<p>'+escapeText(s.case.raw_text)+'</p>'+caseFacts(s.case,{input_fields:s.input_fields||[],state_fields:[]});
  else if(s.cases)body=s.cases.map(c=>'<p>'+escapeText(c.raw_text)+'</p>'+caseFacts(c,{input_fields:s.input_fields||[],state_fields:[]})).join('');
- else if(s.metrics)body='<p>'+escapeText(s.metrics.counts.COMPLETED)+' completed · '+escapeText(s.metrics.counts.FAILED)+' technical failures · '+escapeText(s.metrics.holds)+' held for review</p>'+s.tasks.map(t=>'<h4>'+escapeText(t.case_id)+'</h4><p>'+escapeText(t.decision?.explanation||t.status)+'</p>').join('');
- else body='<p>Evaluation settings and evidence versions were finalized.</p>';
+ else if(s.metrics){
+  const {COMPLETED:completed,FAILED:failed}=s.metrics.counts;
+  const counts=ja?`完了 ${completed}件 · 処理エラー ${failed}件 · 確認待ち ${s.metrics.holds}件`:`${completed} completed · ${failed} technical failures · ${s.metrics.holds} held for review`;
+  body='<p>'+escapeText(counts)+'</p>'+s.tasks.map(t=>'<h4>'+escapeText(t.case_id)+'</h4>'+
+   (t.decision?.explanation?JTEvidenceText.html(t.decision.explanation,{tag:'p'}):'<p>'+escapeText(humanize(t.status))+'</p>')).join('');
+ }
+ else body=jtCopy('<p>Evaluation settings and evidence versions were finalized.</p>');
  const files=record.source_metadata.map(src=>'<li><button class="text-button" data-history-source="'+escapeText(src.source_id)+'" data-history-record="'+escapeText(record.record_id)+'" data-source-name="'+escapeText(src.name)+'">'+escapeText(src.name)+'</button></li>').join('');
- return heading+body+'<details><summary>Evidence and original record</summary><ul>'+files+'</ul><p>Record hash: '+escapeText(record.record_hash)+'</p><pre>'+escapeText(JSON.stringify(record,null,2))+'</pre></details>';
+ return heading+body+jtCopy('<details><summary>Evidence and original record</summary><ul>')+files+jtCopy('</ul><p>Record hash: ')+escapeText(record.record_hash)+'</p><pre>'+escapeText(JSON.stringify(record,null,2))+'</pre></details>';
 }
-function bindHistorySources(){document.querySelectorAll('[data-history-source]').forEach(button=>{button.onclick=()=>action(async()=>{const path='/api/v1/history/'+encodeURIComponent(button.dataset.historyRecord)+'/sources/'+encodeURIComponent(button.dataset.historySource),response=await fetch(path,{credentials:'same-origin',headers:admin?{'X-JT-Admin':admin}:{}});if(!response.ok)throw Error('The original evidence file could not be opened.');const url=URL.createObjectURL(await response.blob()),a=document.createElement('a');a.href=url;a.download=button.dataset.sourceName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Original evidence downloaded from the finalized record.');});});}
+function bindHistorySources(){document.querySelectorAll('[data-history-source]').forEach(button=>{button.onclick=()=>action(async()=>{const path='/api/v1/history/'+encodeURIComponent(button.dataset.historyRecord)+'/sources/'+encodeURIComponent(button.dataset.historySource),response=await fetch(path,{credentials:'same-origin',headers:admin?{'X-JT-Admin':admin}:{}});if(!response.ok)throw Error(jtCopy('The original evidence file could not be opened.'));const url=URL.createObjectURL(await response.blob()),a=document.createElement('a');a.href=url;a.download=button.dataset.sourceName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify(jtCopy('Original evidence downloaded from the finalized record.'));});});}
 async function loadHistory(){
- if(!ws)throw Error('Open a workspace first.');const {records}=await api('/workspaces/'+ws.workspace_id+'/history',null,'GET');
+ if(!ws)throw Error(jtCopy('Open a workspace first.'));const {records}=await api('/workspaces/'+ws.workspace_id+'/history',null,'GET');
  $('history-comparison').innerHTML='';
- if(!records.length){$('history-list').textContent='No finalized records in this workspace.';return;}
+ if(!records.length){$('history-list').textContent=jtCopy('No finalized records in this workspace.');return;}
  const opts=records.map(r=>'<option value="'+escapeText(r.record_id)+'">'+escapeText((historyKinds[r.kind]||r.kind)+' · '+r.reviewer_name+' · '+r.recorded_at)+'</option>').join('');
- $('history-list').innerHTML='<label for="history-current">Record</label><select id="history-current">'+opts+'</select><label for="history-previous">Compare with (optional)</label><select id="history-previous"><option value="">No comparison</option>'+opts+'</select><div class="history-actions"><button id="compare-history" class="secondary">Read selected records</button><button id="delete-history" class="text-button danger">Delete selected record</button><button id="reset-history" class="text-button danger">Reset history</button></div>';
- bind('compare-history',async()=>{const left=await api('/history/'+$('history-current').value,null,'GET');const previous=$('history-previous').value;const right=previous?await api('/history/'+previous,null,'GET'):null;$('history-comparison').innerHTML='<div class="history-compare '+(right?'two-records':'')+'"><article>'+fixedRecordView(left)+'</article>'+(right?'<article>'+fixedRecordView(right)+'</article>':'')+'</div>';bindHistorySources();notify('Finalized records opened. No evidence, decision or AI result has been changed.');});
+ $('history-list').innerHTML=jtCopy('<label for="history-current">Record</label><select id="history-current">')+opts+jtCopy('</select><label for="history-previous">Compare with (optional)</label><select id="history-previous"><option value="">No comparison</option>')+opts+jtCopy('</select><div class="history-actions"><button id="compare-history" class="secondary">Read selected records</button><button id="delete-history" class="text-button danger">Delete selected record</button><button id="reset-history" class="text-button danger">Reset history</button></div>');
+ bind('compare-history',async()=>{const left=await api('/history/'+$('history-current').value,null,'GET');const previous=$('history-previous').value;const right=previous?await api('/history/'+previous,null,'GET'):null;$('history-comparison').innerHTML='<div class="history-compare '+(right?'two-records':'')+'"><article>'+fixedRecordView(left)+'</article>'+(right?'<article>'+fixedRecordView(right)+'</article>':'')+'</div>';bindHistorySources();notify(jtCopy('Finalized records opened. No evidence, decision or AI result has been changed.'));});
  bind('delete-history',async()=>{
-  const selected=records.find(r=>r.record_id===$('history-current').value);if(!selected)throw Error('Select a record first.');
-  if(!window.confirm('Delete this finalized record?\n\n'+(historyKinds[selected.kind]||humanize(selected.kind))+' · '+selected.reviewer_name+'\n'+selected.recorded_at+'\n\nThis cannot be undone. Current materials, approved conditions and test results will remain.'))return;
-  await api('/history/delete',{workspace_id:ws.workspace_id,record_id:selected.record_id,confirmed:true});await loadHistory();notify('The selected history record was deleted.');
+  const selected=records.find(r=>r.record_id===$('history-current').value);if(!selected)throw Error(jtCopy('Select a record first.'));
+  if(!window.confirm(jtCopy('Delete this finalized record?\n\n')+(historyKinds[selected.kind]||humanize(selected.kind))+' · '+selected.reviewer_name+'\n'+selected.recorded_at+jtCopy('\n\nThis cannot be undone. Current materials, approved conditions and test results will remain.')))return;
+  await api('/history/delete',{workspace_id:ws.workspace_id,record_id:selected.record_id,confirmed:true});await loadHistory();notify(jtCopy('The selected history record was deleted.'));
  });
  bind('reset-history',async()=>{
-  if(!window.confirm('Delete all '+records.length+' finalized records in this workspace?\n\nThis cannot be undone. Current materials, approved conditions and test results will remain.'))return;
-  await api('/history/reset',{workspace_id:ws.workspace_id,record_ids:records.map(r=>r.record_id),confirmed:true});await loadHistory();notify('Decision history was reset for this workspace.');
+  if(!window.confirm(jtCopy('Delete all ')+records.length+' finalized records in this workspace?\n\nThis cannot be undone. Current materials, approved conditions and test results will remain.'))return;
+  await api('/history/reset',{workspace_id:ws.workspace_id,record_ids:records.map(r=>r.record_id),confirmed:true});await loadHistory();notify(jtCopy('Decision history was reset for this workspace.'));
  });
 }
 bind('load-history',loadHistory);
-bind('fix-result',async()=>{if(!currentRun||recorded)throw Error('Open a completed test in this application first.');await api('/history/fix',{run_id:currentRun,...recordPerson()});clearRecordNote();await refresh();notify('Result finalized with its responsible person, note, timestamp and original evidence.');});
-bind('download',async()=>{if(!currentRun||recorded)throw Error('Open a saved test in this application to download its full result.');const value=await api('/exports/'+currentRun,null,'GET');const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=currentRun+'.json';a.click();URL.revokeObjectURL(url);});
-$('recorded').onchange=()=>action(async()=>{const file=$('recorded').files[0];if(!file||file.size>20*1024*1024)throw Error('Choose an exported result file (.json) under 20 MiB.');const value=JSON.parse(await file.text());if(value.export_version!=='1.0'||!value.run||!value.metrics||!Array.isArray(value.tasks))throw Error('This is not a Judgment Transfer export.');recorded=true;beforeRun=afterRun=null;currentRun=null;$('mode').textContent='Saved result · '+modeLabel(value.run.mode);showRun(value);notify('Saved result opened for reading. No AI request was made.');});
-bind('admin-login',async()=>{admin=$('admin-token').value;$('admin-token').value='';await sessionInfo();ws=null;resetWorkspaceView();$('source-editor').hidden=false;$('workspace-label').textContent='';$('admin-workspace').textContent='';sessionStorage.removeItem('jt-workspace');notify('Administrator access enabled for this tab. Create or reopen an evaluation workspace.');});
-bind('open-workspace',async()=>{const id=$('open-workspace-id').value.trim();if(!/^ws_[a-f0-9]{32}$/.test(id))throw Error('Enter the saved Workspace ID.');ws=await api('/workspaces/'+id,null,'GET');recorded=false;renderWorkspace();await loadSavedTests();const latest=[...savedRuns].reverse().find(v=>v.run.split==='dev'&&v.run.domain.version>0&&v.metrics.complete)||savedRuns.at(-1);if(latest)await openSavedTest(latest.run.run_id);else tab('sources');notify('Saved workspace opened. Completed actions are preserved.');});
-bind('freeze',async()=>{if(!ws||!admin)throw Error('Use administrator access and approve the work and an explanation before locking the evaluation.');await api('/workspaces/freeze',{workspace_id:ws.workspace_id,...recordPerson()});clearRecordNote();await refresh();notify('Cases, expected answers and approved guidance are locked for comparison. Use the saved workspace ID in the administrator’s step 07.');});
-(async()=>{try{const workspaceId=sessionStorage.getItem('jt-workspace');savedWork=workspaceId?{workspaceId,runId:sessionStorage.getItem('jt-run')}:null;$('saved-work').hidden=!savedWork;updateNextStep();await sessionInfo();}catch(e){notifyError(e);}})();
+bind('fix-result',async()=>{if(!currentRun||recorded)throw Error(jtCopy('Open a completed test in this application first.'));await api('/history/fix',{run_id:currentRun,...recordPerson()});clearRecordNote();await refresh();notify(jtCopy('Result finalized with its responsible person, note, timestamp and original evidence.'));});
+bind('download',async()=>{if(!currentRun||recorded)throw Error(jtCopy('Open a saved test in this application to download its full result.'));const value=await api('/exports/'+currentRun,null,'GET');const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=currentRun+'.json';a.click();URL.revokeObjectURL(url);});
+$('recorded').onchange=()=>action(async()=>{const file=$('recorded').files[0];if(!file||file.size>20*1024*1024)throw Error(jtCopy('Choose an exported result file (.json) under 20 MiB.'));const value=JSON.parse(await file.text());if(value.export_version!=='1.0'||!value.run||!value.metrics||!Array.isArray(value.tasks))throw Error(jtCopy('This is not a Judgment Transfer export.'));recorded=true;beforeRun=afterRun=null;currentRun=null;$('mode').textContent='Saved result · '+modeLabel(value.run.mode);showRun(value);notify(jtCopy('Saved result opened for reading. No AI request was made.'));});
+if(evaluationLogin){
+ evaluationLogin.onsubmit=async event=>{
+   event.preventDefault();
+   const input=$('admin-token'),submit=$('admin-login'),status=$('evaluation-error');
+   if(submit.disabled||admin||!input.value)return;
+   const token=input.value;
+   input.value='';
+   status.textContent='';
+   submit.disabled=true;
+   try{
+     const verified=await requestApi('/session',null,'GET',null,'',token);
+     if(!verified.admin)throw serviceError({code:'UNAUTHORIZED'},401,'/session');
+     admin=token;
+     sessionPermission=token;
+     activeSession=verified;
+     showSession(verified);
+     $('evaluation-gate').hidden=true;
+     $('evaluation-workspace').hidden=false;
+     $('mode').hidden=false;
+     $('workbench').focus();
+     notify(jtCopy('Administrator access enabled for this tab. Create or reopen an evaluation workspace.'));
+   }catch(error){
+     status.textContent=error.message;
+     input.focus();
+   }finally{submit.disabled=false;}
+ };
+ bind('open-workspace',async()=>{if(!admin)return;const id=$('open-workspace-id').value.trim();if(!/^ws_[a-f0-9]{32}$/.test(id))throw Error(jtCopy('Enter the saved Workspace ID.'));ws=await api('/workspaces/'+id,null,'GET');recorded=false;renderWorkspace();await loadSavedTests();const latest=[...savedRuns].reverse().find(v=>v.run.split==='dev'&&v.run.domain.version>0&&v.metrics.complete)||savedRuns.at(-1);if(latest)await openSavedTest(latest.run.run_id);else tab('sources');notify(jtCopy('Saved workspace opened. Completed actions are preserved.'));});
+ bind('freeze',async()=>{if(!ws||!admin)throw Error(jtCopy('Use administrator access and approve the work and an explanation before locking the evaluation.'));await api('/workspaces/freeze',{workspace_id:ws.workspace_id,...recordPerson()});clearRecordNote();await refresh();notify(jtCopy('Cases, expected answers and approved guidance are locked for comparison. Use the saved workspace ID in the administrator’s step 07.'));});
+}
+(async()=>{
+ try{
+   if(evaluationLogin){renderTeaching();return;}
+   restoreIntakeDraft(null);
+   const inTab=sessionStorage.getItem('jt-workspace'),workspaceId=inTab||window.JTReviewJobs.remembered();
+   savedWork=workspaceId?{workspaceId,runId:inTab?sessionStorage.getItem('jt-run'):null}:null;
+   $('saved-work').hidden=!savedWork;
+   renderTeaching();
+   await sessionInfo();
+   const sample=location.search&&new URLSearchParams(location.search).get('start');
+   if(sample)await action(()=>openSampleWorkspace(sample));
+   else {
+    const linked=new URL(location.href).searchParams.get('review_workspace');
+    if(window.JTReviewJobs.validWorkspace(linked)&&!ws)await action(async()=>{
+     ws=await api('/workspaces/'+linked,null,'GET');renderWorkspace();await loadSavedTests();tab('sources');
+     notify(readCopy('Saved workspace opened.','保存した作業を開きました。'));
+    });
+   }
+ }catch(e){notifyError(e);}
+})();
+
+document.addEventListener?.('jt-language-change', () => {
+  const filter = $('comparison').querySelector('[data-result-filter][aria-pressed="true"]')?.dataset.resultFilter;
+  const restoreQuestion = JTLanguageContext.rememberQuestion($('comparison').querySelector('.jt-compare-question'));
+  const sections = ['source-list','requirements-review','workflow','observations','case-editor','dev-cases','question','rules','handover-reference','results-table'];
+  const restoreDetails = sections.map(id => JTLanguageContext.details($(id), id==='results-table' ? JTLanguageContext.resultKey : undefined));
+  const drafts = [...document.querySelectorAll('input[id],textarea[id],select[id]')]
+    .filter(el => el.type !== 'file' && el.type !== 'password')
+    .map(el => [el.id, el.value, el.checked]);
+  if (ws) renderWorkspace(true);
+  else renderTeaching();
+  if (visibleRunSnapshot) {
+    showRun(visibleRunSnapshot);
+    restoreQuestion($('comparison').querySelector('.jt-compare-question'));
+    if(filter) [...$('comparison').querySelectorAll('[data-result-filter]')].find(b=>b.dataset.resultFilter===filter)?.click();
+  }
+  restoreDetails.forEach(restore=>restore());
+  window.JTFreshChecks?.relabel();
+  for (const [id, value, checked] of drafts) {
+    const el = $(id);
+    if (!el) continue;
+    if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === value)) el.value = value;
+    if (el.type === 'checkbox' || el.type === 'radio') el.checked = checked;
+  }
+  if (operation?.message) {
+    operation.message = window.JTLocale.notice(operation.message);
+    paintNotice();
+  }
+  if (displayedPackageVersion) $('version').textContent = jtCopy('Version ') + displayedPackageVersion;
+  if(evaluationLogin && !admin)$('evaluation-error').textContent=window.JTLocale.notice($('evaluation-error').textContent);
+  if (!ws && !recorded && (!evaluationLogin || admin)) sessionInfo().catch(notifyError);
+});

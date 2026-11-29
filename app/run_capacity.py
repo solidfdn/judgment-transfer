@@ -10,6 +10,9 @@ def select_cases(service, body, ctx, ws, domain, cases, arm, split):
         raise JTError('INVALID_INPUT', 'Select a nonempty list of distinct case IDs.')
     if 'plan_comparison' in body and type(body['plan_comparison']) is not bool:
         raise JTError('INVALID_INPUT', 'The comparison option must be true or false.')
+    if 'restart_of_run_id' in body:
+        from baseline_recovery import cases as recovery_cases
+        chosen = recovery_cases(service, body, ctx, ws, domain, arm, split)
     baseline_id = body.get('baseline_run_id')
     if 'baseline_run_id' in body:
         if not isinstance(baseline_id, str) or not baseline_id:
@@ -18,7 +21,8 @@ def select_cases(service, body, ctx, ws, domain, cases, arm, split):
         run = baseline['run']
         if (run['workspace_id'] != ws['workspace_id'] or run['split'] != split or split != 'dev' or
                 arm != 'C_JT_RULES' or run['arm'] not in ('A_SOURCE_ONLY', 'C_JT_RULES') or
-                run['domain']['version'] >= domain['version'] or not baseline['metrics']['complete'] or baseline['metrics'].get('stale')):
+                run['domain']['version'] >= domain['version'] or not baseline['tasks'] or
+                any(task['status'] != 'COMPLETED' for task in baseline['tasks']) or baseline['metrics'].get('stale')):
             raise JTError('INVALID_INPUT', 'Choose a completed earlier test from this workspace.')
         from comparison import preparation_transport_pair
         compatible_code=(run['code_hash']==config.CODE_HASH or
@@ -45,25 +49,28 @@ def select_cases(service, body, ctx, ws, domain, cases, arm, split):
 
 def plan(service, body, ctx, inputs):
     ws, domain, cases, arm, split, repeats = inputs
-    # execute() always ends a default-action hold. Any other nonterminal action
-    # can use the full existing eight-step case cap; don't assume one call/case.
-    steps = 8 if any(not action['terminal'] and action['action_id'] != domain['default_action_id']
-                     for action in domain['actions']) else 1
+    engine = arm == 'C_JT_RULES'
+    has_continuation = any(not action['terminal'] and action['action_id'] != domain['default_action_id']
+                           and action.get('disposition') != 'HOLD' for action in domain['actions'])
+    # Model comparison arms reserve their maximum calls. Deterministic execution
+    # continues to the approved ending or a repeated decision state.
+    steps = 1
+    if has_continuation:
+        steps = None if engine else 8
     attempts = config.SETTINGS['attempts']
     pair = body.get('plan_comparison', False)
     if pair and (body.get('baseline_run_id') or split != 'dev' or repeats != 1):
         raise JTError('INVALID_INPUT', 'Plan a comparison from a single development baseline.')
-    engine=arm=='C_JT_RULES'
-    decisions = 0 if engine else len(cases) * repeats * steps * attempts * (2 if pair else 1)
+    calls_per_case = 0 if engine else steps * attempts * (2 if pair else 1)
+    decisions = len(cases) * repeats * calls_per_case
     # Question and guidance each have at most two generation attempts.
     preparation_attempts=2*attempts if pair else 0
     required = {'judgment_calls': decisions, 'model_calls': decisions + preparation_attempts}
     limited = service.adapter.mode == 'LIVE' and not ctx['admin']
     remaining = service.adapter.budget.public_allowance(ctx['owner']) if limited else None
     can_start = not limited or all(required[key] <= remaining[key] for key in required)
-    unit = steps * attempts * (2 if pair else 1)
-    max_cases = (40 if can_start else 0) if engine else (max(0, min(40, remaining['judgment_calls'] // unit,
-                          (remaining['model_calls'] - preparation_attempts) // unit)) if limited else None)
+    max_cases = (40 if can_start else 0) if engine else (max(0, min(40, remaining['judgment_calls'] // calls_per_case,
+                          (remaining['model_calls'] - preparation_attempts) // calls_per_case)) if limited else None)
     scope = 'this comparison' if pair else 'this test'
     message = ('Select up to '+str(max_cases)+' cases for '+scope+'.' if max_cases else
                'The remaining allowance is too small for '+scope+'. Ask the application owner to review the test allowance.') if not can_start else ''

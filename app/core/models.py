@@ -39,6 +39,8 @@ def scalar_ok(value, kind):
 
 def validate_domain(domain, source_check=None):
     check('DomainSpec', domain)
+    from default_handoff import validate as validate_default_handoff
+    validate_default_handoff(domain,source_check)
     fields = domain['input_fields'] + domain['state_fields']
     if len(fields) > 60 or len(domain['rules']) > 100 or len(domain['actions']) > 20:
         raise JTError('INVALID_INPUT', 'Maximum: 60 fields, 100 rules and 20 actions.')
@@ -48,6 +50,8 @@ def validate_domain(domain, source_check=None):
         raise JTError('INVALID_INPUT', 'Identifiers must be unique, including input and state fields.')
     if domain['default_action_id'] not in actions:
         raise JTError('INVALID_INPUT', 'The hold action is not defined.')
+    if actions[domain['default_action_id']].get('disposition','HOLD')!='HOLD':
+        raise JTError('INVALID_INPUT','The default action must wait for human review.')
     state_fields = {f['field_id']: f for f in domain['state_fields']}
     for action in actions.values():
         for effect in action['effects']:
@@ -56,7 +60,11 @@ def validate_domain(domain, source_check=None):
     identical = {}
     for rule in domain['rules']:
         if rule['action_id'] not in actions or not (rule['when']['all'] or rule['when']['any']):
-            raise JTError('INVALID_INPUT', 'Every rule needs conditions and a declared action.')
+            error = JTError('INVALID_INPUT', 'Every rule needs conditions and a declared action.')
+            error.rule_shape_issue = 'undeclared_action' if rule['action_id'] not in actions else 'empty_conditions'
+            error.rejected_rule_id = rule['rule_id']
+            error.rejected_action_id = rule['action_id']
+            raise error
         for condition in rule['when']['all'] + rule['when']['any']:
             f = field_map.get(condition['field_id'])
             if not f:
@@ -84,6 +92,10 @@ def validate_domain(domain, source_check=None):
         if signature in identical and identical[signature] != rule['action_id']:
             raise JTError('RULE_CONFLICT', 'Identical rules at the same priority prescribe different actions.', 422)
         identical[signature] = rule['action_id']
+        from recorded_followup import FIELDS, linked
+        for followup_field in FIELDS:
+            if followup_field in rule and not linked(rule[followup_field], rule['source_refs']):
+                raise JTError('INVALID_INPUT', 'A follow-up step or responsible party must appear verbatim in a cited passage.')
         for source in rule['source_refs']:
             if domain['source_hashes'].get(source['source_id']) != source['version_hash']:
                 raise JTError('INVALID_INPUT', 'Rule evidence does not match the source version.')
@@ -174,9 +186,15 @@ def execute(domain, case, state, decision, enforce_rules=True):
     if decision['action_id'] not in actions:
         raise JTError('INVALID_INPUT', 'Model requested an undeclared action.')
     result = copy.deepcopy(decision)
-    if result['outcome'] == 'HOLD' or result['action_id'] == domain['default_action_id']:
-        result['outcome'] = 'HOLD'
-        result['action_id'] = domain['default_action_id']
+    from action_disposition import declared_action
+    action=actions[result['action_id']]
+    intent=declared_action(action,domain['default_action_id'])
+    if intent=='HOLD':
+        # Preserve this named review queue and its verified rule; a default hold is distinct.
+        result['outcome']='HOLD'
+    elif result['outcome']=='HOLD':
+        # A model that defers a proceeding/legacy action does not gain permission to perform it.
+        result.update(outcome='HOLD',action_id=domain['default_action_id'])
     if enforce_rules and result['action_id'] != domain['default_action_id']:
         allowed, rules, reason = permitted(domain, {**case['facts'], **state})
         if result['action_id'] != allowed or not result['rule_ids'] or not set(result['rule_ids']).issubset(set(rules)):
@@ -185,7 +203,7 @@ def execute(domain, case, state, decision, enforce_rules=True):
     after = copy.deepcopy(state)
     for effect in action['effects']:
         after[effect['field_id']] = effect['value']
-    return result, after, action['terminal'] or result['action_id'] == domain['default_action_id']
+    return result, after, action['terminal'] or result['outcome'] == 'HOLD'
 
 def score(case, decision, state, expected, completed=True):
     if expected is None:

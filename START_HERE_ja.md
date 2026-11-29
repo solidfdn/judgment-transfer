@@ -2,7 +2,9 @@
 
 [English setup and operation guide](START_HERE.md)
 
-Judgment Transferを試すには、[アプリ](https://judgment-transfer-unql76xapq-an.a.run.app/)を開いてください。[説明用デモ](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html)では、v1.0.39で記録した経費書類の比較結果を確認できます。社員個人宛て領収書の受入条件を担当者が承認するとSamの案件が進む一方、支払情報の不足や滞在日程の変更がある案件は保留を続けます。詳細は[事例と検証方法](README.md#a-concrete-example-expense-document-checks)をご覧ください。
+[公開アプリを開く](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=ja) · [経費精算の実演](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=ja) · [決勝の収録画像](README_ja.md)
+
+公開アプリは **v1.0.98** です。経費精算の実演では、担当者が社員本人宛ての領収書を受け付ける条件を承認し、Samの書類確認が完了します。領収書や上長の判断を待つ案件は、確認待ちに残ります。
 
 ## 画面での操作
 
@@ -16,32 +18,26 @@ Judgment Transferを試すには、[アプリ](https://judgment-transfer-unql76x
 
 **Continue saved work** は同じタブで以前開いた作業を再開します。**Saved tests** は過去の検証結果を開きます。**Decision history** では確定済みの記録と版の比較を確認できます。確定済みの記録は編集できず、選択した記録の削除や履歴のリセットには確認が必要です。
 
-## ローカル実行・新規環境の構築
+## ローカルで実行する
 
-Python 3.12によるローカルのシミュレーションと、Google Cloud Shellによる新規環境の構築手順は [START_HERE.md](START_HERE.md) にまとめています。Geminiによる資料の確認や条件案の作成にはLIVE環境を使います。承認後の案件には、アプリ内のルールエンジンで条件を適用します。
-
-モデル利用とCloud Run等の基盤利用には料金が発生します。モデルの利用上限は、各環境に保存された設定に従います。
-
-## 既存環境を更新する
-
-既存環境の版に対応する更新スクリプトと、その版の手順を使用します。案内されたスクリプトをCloud ShellのHOMEに保存し、既存のフォルダで実行してください。適用前の版と進行状態は、下記の `bash jt status` で確認できます。
-
-更新プログラムは元のファイルを照合し、変更対象をバックアップしてデプロイします。`.jt`、既存の資料・承認・検証結果・利用量を保持します。デプロイ後の照合結果と表示URLを確認してください。
-
-既存の完了済み環境の更新には、初期構築の00〜08を繰り返し実行する必要はありません。
-
-配布パッケージとアプリの版は [SPEC_LOCK.json](SPEC_LOCK.json) に分けて記録しています。資料のみの更新では、アプリの版を維持したままパッケージの版が変わることがあります。
-
-## 状態確認と停止時の対応
+Python 3.12を使い、リポジトリのルートで以下を実行します。
 
 ```bash
-cd "$HOME/Judgment_Transfer_Runbook_v1.0" &&
-bash jt status
-bash jt support
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.lock
+JT_MODE=MOCK .venv/bin/python app/main.py
 ```
 
-`support` は版・工程・停止理由をまとめた共有用の診断を出力します。認証情報や素材本文を含むログ全体を共有する必要はありません。停止理由を確認してから、該当する更新スクリプトまたは停止した工程を再開します。
+`http://127.0.0.1:8080` を開きます。Geminiでの資料確認と条件案の作成は公開アプリで試せます。
 
-初期構築の番号付き工程が失敗した場合のみ、例えば04なら `bash jt 04 --retry` で再開します。更新スクリプトの失敗には、その更新スクリプトの再開手順を使います。
+```bash
+PYTHONPATH=app .venv/bin/python -m unittest discover -s tests
+```
 
-`bash jt close` はアプリのデータを削除せず、アクセスを認証必須に戻します。`.jt/`、認証情報、個人の資料、クラウドの生ログをソース管理に含めないでください。
+## Google Cloudへの配備
+
+`Dockerfile` は v1.0.98 のCloud Run用イメージを構築します。LIVE環境ではFirestore Native、非公開のCloud Storage、Vertex AI用のCloud Runサービスアカウント、Secret Managerのセッション・管理者用シークレットを使います。[技術構成](docs/architecture.md)
+
+番号付きのCloud Shell手順は [v1.0.39の運用ガイド](https://github.com/solidfdn/judgment-transfer/blob/3f84e79f7c096f913b837f67bec7554e70051517/START_HERE_ja.md) で確認できます。既存環境は、導入済みの版に対応する更新手順を使い、`.jt/` の記録を保管してください。
+
+[版と配布ファイルの確認](docs/distribution.md)

@@ -60,15 +60,18 @@ def resolve_reference(reference, source, blobs, allow_omissions=False):
         validate_ref({**reference, 'quote':''}, source, blobs)
         quote = reference['quote']
         if not isinstance(quote, str) or not quote.strip(): raise original_error
-        data = blobs.get(source['blob_id'])
-        if source['mime'] == 'text/plain':
+        if '#' in reference['locator']:
+            from adapters.source_locations import SourceLocations
+            excerpt = SourceLocations([source], blobs).excerpt(source, reference['locator'])
+        elif source['mime'] == 'text/plain':
+            data = blobs.get(source['blob_id'])
             excerpt = data.decode('utf-8-sig')
             if not source.get('human'):
                 match = re.fullmatch(r'line:(\d+)(?:-(\d+))?', reference['locator'])
                 excerpt = '\n'.join(excerpt.splitlines()[int(match[1])-1:int(match[2] or match[1])])
         else:
             page = int(reference['locator'].split(':')[1])-1
-            excerpt = PdfReader(io.BytesIO(data)).pages[page].extract_text() or ''
+            excerpt = PdfReader(io.BytesIO(blobs.get(source['blob_id']))).pages[page].extract_text() or ''
         text, starts, ends = normalized_text(excerpt)
         normalized_quote = re.sub(r'\s+', ' ', quote).strip()
         mode = 'whitespace_restored'

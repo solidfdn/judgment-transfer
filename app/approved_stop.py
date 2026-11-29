@@ -6,7 +6,8 @@ from core.models import digest, permitted
 def decision(domain, case, state, arm):
     if arm!='C_JT_RULES':return None
     action,ids,_=permitted(domain,{**case['facts'],**state})
-    if action!=domain['default_action_id'] or not ids:return None
+    from action_disposition import disposition
+    if disposition(domain,action)!='HOLD' or not ids:return None
     rules=[r for r in domain['rules'] if r['rule_id'] in ids]
     if len(rules)!=len(set(ids)) or any(not str(r.get('approved_by') or '').startswith('human:') for r in rules):return None
     refs=[];seen=set()

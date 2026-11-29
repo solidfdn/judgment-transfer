@@ -1,0 +1,209 @@
+/* State and supporting detail follow CareLoop's case-detail hierarchy. */
+.work-area #workspace-progress {
+  --state-ink: #566579;
+  --state-surface: #eef1f4;
+  --state-heading: var(--state-ink);
+  --progress-text: #1a2a3b;
+  --progress-muted: #46586c;
+  --progress-line: #d8e1ea;
+  color: var(--progress-text);
+  font: 400 1rem/1.55 var(--jt-sans);
+}
+.work-area #workspace-progress[data-tone="idle"] { --state-ink: #566579; --state-surface: #eef1f4; }
+.work-area #workspace-progress[data-tone="active"] { --state-ink: #244e95; --state-surface: #e9f1fc; }
+.work-area #workspace-progress[data-tone="waiting"] { --state-ink: #956b24; --state-surface: #f8efd9; --state-heading: #77551c; }
+.work-area #workspace-progress[data-tone="attention"] { --state-ink: #784a86; --state-surface: #f2e9f5; }
+.work-area #workspace-progress[data-tone="error"] { --state-ink: #984b45; --state-surface: #f9e8e6; }
+.work-area #workspace-progress[data-tone="stopped"] { --state-ink: #71665b; --state-surface: #f1e9e1; }
+.work-area #workspace-progress[data-tone="read"] { --state-ink: #406783; --state-surface: #e4edf2; }
+.work-area #workspace-progress[data-tone="done"] { --state-ink: #5d4a8a; --state-surface: #eee9f8; }
+
+.work-area #workspace-progress:not([hidden]) { display: block; margin: 0 0 16px; }
+#workspace-progress .progress-overview {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 20px 24px;
+  border: 1px solid var(--progress-line);
+  border-top: 3px solid var(--state-ink);
+  border-radius: 7px;
+  background-color: var(--state-surface);
+}
+#workspace-progress .progress-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 9px 26px;
+  flex-wrap: wrap;
+}
+#workspace-progress .progress-top { flex: 1 1 300px; min-width: 0; }
+.work-area #workspace-progress .progress-heading {
+  margin: 0;
+  color: var(--state-heading);
+  font: 680 clamp(1.125rem, 1.6vw, 1.375rem)/1.35 var(--jt-sans);
+  letter-spacing: -.015em;
+  overflow-wrap: anywhere;
+}
+#workspace-progress .progress-status {
+  margin: 5px 0 0;
+  color: var(--progress-text);
+  font-size: .95rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+#workspace-progress .progress-count:not([hidden]) {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 .3em;
+  max-width: 100%;
+  padding-top: 1px;
+  color: var(--progress-muted);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+}
+#workspace-progress .progress-number {
+  color: var(--progress-text);
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+#workspace-progress .progress-denominator { font-weight: 600; }
+#workspace-progress .progress-caption { margin-inline-start: 2px; }
+#workspace-progress .progress-composition:not([hidden]) {
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 1px solid var(--progress-line);
+}
+#workspace-progress .progress-steps:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 8px 16px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+#workspace-progress .progress-steps li {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  color: var(--progress-muted);
+  font-size: .9rem;
+  line-height: 1.48;
+}
+#workspace-progress .progress-name { min-width: 0; overflow-wrap: anywhere; }
+#workspace-progress .progress-index {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-content: center;
+  flex: 0 0 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid #8290a0;
+  color: var(--progress-muted);
+  background: white;
+  font-size: .77rem;
+  font-weight: 630;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+#workspace-progress .progress-steps li[data-state="done"] { color: var(--progress-text); }
+#workspace-progress .progress-steps li[data-state="done"] .progress-index {
+  color: var(--state-ink);
+  border-color: var(--state-ink);
+}
+#workspace-progress .progress-steps li[data-state="current"] { color: var(--progress-text); font-weight: 650; }
+#workspace-progress .progress-steps li[data-state="current"] .progress-index {
+  background: var(--state-ink);
+  border-color: var(--state-ink);
+  color: white;
+}
+.work-area #workspace-progress .progress-next:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 10px 0 0;
+  padding: 9px 15px;
+  border: 1px solid #7087a6;
+  border-radius: 6px;
+  color: #18365f;
+  background: #edf3fb;
+  font: 620 .95rem/1.45 var(--jt-sans);
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.work-area #workspace-progress .progress-next:enabled:hover { background: #dde9f8; border-color: #52749e; cursor: pointer; }
+.work-area #workspace-progress .progress-next:enabled:active { background: #cddff3; border-color: #244e95; }
+.work-area #workspace-progress .progress-next:disabled { color: #59636d; background: #f2f3f5; border-color: #bcc3cc; opacity: 1; }
+.work-area #workspace-progress .progress-next:focus { outline: 3px solid #244e95 !important; outline-offset: 3px; }
+.work-area #workspace-progress .progress-next:focus:not(:focus-visible) { outline: none !important; }
+@media (max-width: 760px) {
+  #workspace-progress .progress-overview { padding: 15px 16px; }
+  #workspace-progress .progress-top { flex-basis: 235px; }
+  #workspace-progress .progress-steps:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 420px) {
+  #workspace-progress .progress-summary { row-gap: 6px; }
+  #workspace-progress .progress-composition:not([hidden]) { margin-top: 11px; padding-top: 10px; }
+  #workspace-progress .progress-steps:not([hidden]) { column-gap: 10px; }
+}
+@media (forced-colors: active) {
+  #workspace-progress .progress-overview { border-color: CanvasText; }
+  #workspace-progress .progress-steps li[data-state="current"] .progress-index { border: 3px double Highlight; }
+}
+
+/* The operation's recorded state colours the complete progress panel. */
+.work-area #workspace-progress {
+  --banner-ink: #394b62;
+  --banner-near: #f6f8fb;
+  --banner-middle: #e7edf5;
+  --banner-far: #c7d4e4;
+}
+.work-area #workspace-progress[data-tone="active"] {
+  --banner-ink: #224779; --banner-near: #f0f6ff; --banner-middle: #d9e8fc; --banner-far: #a8c9ee;
+}
+.work-area #workspace-progress[data-tone="waiting"] {
+  --banner-ink: #664317; --banner-near: #fff8e9; --banner-middle: #f6e5bd; --banner-far: #e6c487;
+}
+.work-area #workspace-progress[data-tone="attention"] {
+  --banner-ink: #643664; --banner-near: #fbf2f9; --banner-middle: #eedbea; --banner-far: #d9b4d1;
+}
+.work-area #workspace-progress[data-tone="error"] {
+  --banner-ink: #782f39; --banner-near: #fff3f0; --banner-middle: #f5d9d4; --banner-far: #e8b1a8;
+}
+.work-area #workspace-progress[data-tone="stopped"] {
+  --banner-ink: #604639; --banner-near: #fbf4ee; --banner-middle: #ece0d6; --banner-far: #d7bca7;
+}
+.work-area #workspace-progress[data-tone="read"] {
+  --banner-ink: #254d69; --banner-near: #eff7fb; --banner-middle: #dbeaf1; --banner-far: #b5d2df;
+}
+.work-area #workspace-progress[data-tone="done"] {
+  --banner-ink: #4d386c; --banner-near: #f8f4ff; --banner-middle: #e7def6; --banner-far: #c7b7e5;
+}
+.work-area #workspace-progress .progress-overview {
+  background-color: var(--banner-middle);
+  background-image: linear-gradient(108deg,var(--banner-near) 2%,var(--banner-middle) 59%,var(--banner-far) 100%);
+  border: 1px solid var(--banner-far);
+  border-inline-start: 4px solid var(--state-ink);
+  border-radius: 12px;
+  padding: clamp(16px,2.2vw,28px);
+  color: var(--banner-ink);
+}
+.work-area #workspace-progress .progress-heading,
+.work-area #workspace-progress .progress-number {color: var(--banner-ink);}
+.work-area #workspace-progress .progress-status,
+.work-area #workspace-progress .progress-count {color: #25354a;}
+.work-area #workspace-progress .progress-composition:not([hidden]) {border-top-color: rgba(40,51,67,.24);}
+.work-area #workspace-progress .progress-steps li {color: #344559;}
+.work-area #workspace-progress .progress-next:not([hidden]) {background: #fff; border-color: var(--banner-ink); color: var(--banner-ink);}
+.work-area #workspace-progress .progress-next:enabled:hover {background: var(--banner-near);}
+@media (forced-colors: active) {
+  .work-area #workspace-progress .progress-overview {background: Canvas; border-color: CanvasText;}
+  .work-area #workspace-progress .progress-next:not([hidden]) {color: ButtonText; border-color: ButtonText;}
+}

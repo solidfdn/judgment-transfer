@@ -34,6 +34,11 @@ class MockAdapter:
                  'affected_dev_case_ids':[f['case_id'] for f in failures], 'missing_field_ids':[], 'source_refs':[],
                  'why_needed':'These development cases are unresolved by the approved source workflow.'}
         return self.out('propose_question', value, {'development_cases':failures})
+    def propose_contrast(self, cases, fields, language, owner, admin):
+        focus = [field['field_id'] for field in fields[:2]]
+        value = {'angle':'CONDITION', 'focus_field_ids':focus}
+        return self.out('propose_question', value, {'question_kind':'same_expert_contrast',
+                        'development_cases':cases, 'differing_fields':fields, 'question_language':language})
     def draft_rules(self, domain, question, human_text, human_source, owner, admin):
         path = ROOT/'fixtures'/domain['domain_id']/'teaching_response_mock.json'
         if not path.exists(): raise JTError('MOCK_CUSTOM_WORKFLOW', 'Use LIVE to derive rules from custom answers.')

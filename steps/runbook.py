@@ -339,6 +339,9 @@ def main():
         c=config();gc('run','services','update',c['service'],'--region='+c['region'],'--invoker-iam-check');print('公開アクセスを停止しました。リソースは削除していません。');return
     if args.step not in STEPS:raise Stop('UNKNOWN_STEP','00〜08、status、support、local、admin-token、close のいずれかを指定してください。')
     number=args.step;m=integrity();s=state()
+    if m.get('app_version') != '1.0.39':
+        raise Stop('RUNBOOK_VERSION_MISMATCH',
+                   'この番号付き手順は v1.0.39 用です。START_HERE_ja.md の Google Cloud への配備を確認してください。')
     if s['steps'].get(number,{}).get('status')=='DONE':print(number+' は完了済み。再実行しません。');return
     earlier=[n for n in STEPS if n<number and s['steps'].get(n,{}).get('status')!='DONE']
     if earlier:raise Stop('PREVIOUS_STEP','先に bash jt '+earlier[0]+' を実行してください。')

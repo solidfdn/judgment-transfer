@@ -5,6 +5,7 @@ import time
 import uuid
 from pathlib import Path
 import config
+from decision_progress import CYCLE_MESSAGE, decision_fields, state_key
 from workflow_review import input_issues
 from adapters.evidence import inspect_file, validate_ref
 from core.models import ROOT, JTError, check, digest, execute, score, validate_case, validate_domain
@@ -49,6 +50,8 @@ class Service:
               'goal':str(body.get('goal',''))[:2000], 'version':-1, 'status':'EMPTY', 'source_ids':[], 'human_source_ids':[],
               'case_ids':[], 'run_ids':[], 'teaching_ids':[], 'question_ids':[], 'leases':{}, 'sample':pack,
               'frozen':False, 'approved_count':0, 'shared_trace_ids':[]}
+        if body.get('approval_process') == 'review_then_approve':
+            ws['approval_process'] = 'review_then_approve'
         self.repo.put('workspaces',wid,ws)
         if pack:
             folder=ROOT/'fixtures'/pack
@@ -72,21 +75,39 @@ class Service:
         metadata,_=inspect_file(name,data,mime)
         sid=source_id or ident('src',ctx)
         if not all(c.isalnum() or c in '_-' for c in sid) or len(sid)>64: raise JTError('INVALID_INPUT','Invalid source ID.')
+        def check_capacity(count, size):
+            if count > 5 or size > 20*1024*1024:
+                raise JTError('INPUT_TOO_LARGE','Maximum five source files and 20 MiB per workspace.',413)
+
         current=[s for s in self.sources(ws) if s['source_id']!=sid]
-        if len(current)>=5 or sum(s['size'] for s in current)+len(data)>20*1024*1024: raise JTError('INPUT_TOO_LARGE','Maximum five source files and 20 MiB per workspace.',413)
+        check_capacity(len(current)+1, sum(s['size'] for s in current)+len(data))
         blob_id=digest([wid,sid,metadata['version_hash']])
         self.blobs.put(blob_id,data,metadata['mime'])
         source={**metadata,'source_id':sid,'workspace_id':wid,'blob_id':blob_id,'human':False}
         wk,sk=('workspaces',wid),('sources',wid+'-'+sid)
+        source_keys={s['source_id']:('sources',wid+'-'+s['source_id']) for s in current}
+
         def commit(values):
             w=values[wk]
             if w['frozen']: raise JTError('FROZEN','Workspace is frozen.',409)
+            others=[existing for existing in w['source_ids'] if existing!=sid]
+            missing=[existing for existing in others if existing not in source_keys]
+            if missing:
+                return missing
+            check_capacity(len(others)+1, sum(values[source_keys[i]]['size'] for i in others)+len(data))
             if sid not in w['source_ids']: w['source_ids'].append(sid)
             old=values[sk]
             if w['version']>=0 and (old is None or old['version_hash']!=source['version_hash']): w['status']='STALE'
             values[sk]=source
             return source
-        return self.repo.atomic([wk,sk],commit)
+
+        # Firestore reads must be declared before a write. Include any new file
+        # registered by another tab, then recheck every current size atomically.
+        while True:
+            result=self.repo.atomic([wk,sk,*source_keys.values()],commit)
+            if isinstance(result,dict):
+                return result
+            source_keys.update({i:('sources',wid+'-'+i) for i in result})
 
     def summary(self,wid,ctx):
         ws=self.workspace(wid,ctx)
@@ -95,7 +116,10 @@ class Service:
         value['domain']=self.domain(ws) if ws['version']>=0 else None
         value['draft']=copy.deepcopy(self.repo.get('drafts',ws['draft_id'])) if ws.get('draft_id') else None
         if value['draft']:
-            value['draft']['input_review_issues']=input_issues(value['draft']['domain'])
+            if value['draft'].get('repair_baseline_run_id'):
+                value['draft']['recovery_sources'] = [{k:v for k,v in self.source(wid,sid).items() if k!='blob_id'}
+                    for sid in ws['human_source_ids'] if sid in value['draft']['domain']['source_hashes']]
+            value['draft']['input_review_issues']=self.draft_input_issues(ws, value['draft'])
         value['dev_cases']=[self.case(wid,cid) for cid in ws['case_ids'] if self.case(wid,cid)['split']=='dev']
         value['questions']=[self.repo.get('questions',qid) for qid in ws['question_ids']]
         value['teachings']=[self.repo.get('teachings',tid) for tid in ws['teaching_ids']]
@@ -103,6 +127,47 @@ class Service:
         if ws['sample']:
             value['example_answer']=(ROOT/'fixtures'/ws['sample']/'expert_teaching_reference.txt').read_text()
         return value
+
+    def input_record_refs(self, ws, domain):
+        from workflow_review import record_evidence
+
+        def literal_sources():
+            from io import BytesIO
+            from pypdf import PdfReader
+            from pypdf.errors import PdfReadError
+            for source in self.sources(ws):
+                sid = source['source_id']
+                if domain['source_hashes'].get(sid) != source['version_hash']:
+                    continue
+                mime = source['mime']
+                if mime not in ('text/plain', 'application/pdf'):
+                    continue
+                data = self.blobs.get(source['blob_id'])
+                if mime == 'text/plain':
+                    parts = enumerate(data.decode('utf-8-sig').splitlines(), 1)
+                    kind = 'line'
+                else:
+                    try:
+                        pages = PdfReader(BytesIO(data)).pages
+                        parts = ((i, page.extract_text() or '') for i, page in enumerate(pages, 1))
+                    except (PdfReadError, ValueError):
+                        continue
+                    kind = 'page'
+                try:
+                    for number, text in parts:
+                        yield {'source_id':sid, 'version_hash':source['version_hash'],
+                               'locator':kind+':'+str(number), 'quote':text}
+                except (PdfReadError, ValueError):
+                    continue
+
+        extraction = ws.get('extraction') or {}
+        return record_evidence(domain, extraction.get('observations', ()), literal_sources)
+
+    def draft_input_issues(self, ws, draft):
+        refs = draft.get('input_record_refs')
+        if refs is None:
+            refs = self.input_record_refs(ws, draft['domain'])
+        return input_issues(draft['domain'], refs)
 
     def draft_domain(self,body,ctx):
         wid=required(body,'workspace_id'); ws=self.workspace(wid,ctx)
@@ -119,10 +184,33 @@ class Service:
             if (prior['workspace_id']!=wid or prior['draft_id']!=ws.get('draft_id') or prior['base_version']!=ws['version'] or
                     prior['domain']['source_hashes']!={s['source_id']:s['version_hash'] for s in sources}):
                 raise JTError('STALE','Open the current unapproved draft before revising it.',409)
-            findings=input_issues(prior['domain'])
+            findings=self.draft_input_issues(ws, prior)
             if not findings:raise JTError('INVALID_INPUT','This draft has no flagged input issues to revise.')
             revision={'draft_id':prior['draft_id'],'domain':copy.deepcopy(prior['domain']),'input_review_issues':findings}
-        if body.get('domain') is not None:
+        correction = None
+        from baseline_recovery import materials as recovery_materials, materials_match
+        recovery_id = body.get('repair_baseline_run_id')
+        if 'repair_baseline_run_id' in body:
+            from baseline_recovery import draft as recovery_draft
+            domain = recovery_draft(self, ws, body, ctx)
+            sources = recovery_materials(self, ws, domain)
+            origin = 'HUMAN_EDIT'
+        elif 'guided_edit' in body:
+            from guided_edit import prepare
+            if not isinstance(body['guided_edit'],dict) or revision or body.get('domain') is not None:
+                raise JTError('INVALID_INPUT','Choose one draft correction.')
+            prior=self.owned('drafts',required(body,'edit_draft_id'),ctx)
+            if prior['workspace_id']==wid and prior.get('repair_baseline_run_id'):
+                sources=recovery_materials(self, ws, prior['domain'])
+            if (prior['workspace_id']!=wid or prior['draft_id']!=ws.get('draft_id') or prior['base_version']!=ws['version'] or
+                    prior['domain']['source_hashes']!={s['source_id']:s['version_hash'] for s in sources}):
+                raise JTError('STALE','The draft changed. Reopen the current draft. / 条件案が更新されました。開き直してください。',409)
+            domain,correction=prepare(prior,body['guided_edit'],lambda ref:self.source_check(wid,ref),not ws['case_ids'] and not ws['run_ids'])
+            recovery_id = prior.get('repair_baseline_run_id')
+            revision={'draft_id':prior['draft_id']}
+            observations=copy.deepcopy(prior.get('observations',[]))
+            origin='HUMAN_EDIT'
+        elif body.get('domain') is not None:
             domain=copy.deepcopy(body['domain']); origin='HUMAN_EDIT'
         else:
             extracted=ws.get('extraction')
@@ -133,7 +221,14 @@ class Service:
                 check('Observation',observation)
                 for ref in observation['source_refs']: self.source_check(wid,ref)
             domain_id=self.domain(ws)['domain_id'] if ws['version']>=0 else ws['sample'] or ident('workflow',ctx)
-            domain,trace=self.adapter.draft_domain(str(body.get('goal') or ws['goal'])[:2000],domain_id,ws['version']+1,sources,observations,ctx['owner'],ctx['admin'],**({'revision':revision} if revision else {}))
+            goal = str(body.get('goal') or ws['goal'])[:2000]
+            options = {'revision': revision} if revision else {}
+            if self.adapter.mode == 'LIVE' and not revision:
+                from draft_rule_feedback import context, read
+                feedback = read(ws, context(ws, goal, sources))
+                if feedback:
+                    options['rule_feedback'] = feedback
+            domain,trace=self.adapter.draft_domain(goal,domain_id,ws['version']+1,sources,observations,ctx['owner'],ctx['admin'],**options)
             domain=copy.deepcopy(domain)  # Keep the provider answer unchanged in its trace.
             traces.append(trace['trace_id']); origin=self.adapter.mode
         domain['version']=ws['version']+1
@@ -143,17 +238,49 @@ class Service:
             if domain['source_hashes']!={s['source_id']:s['version_hash'] for s in sources}: raise JTError('INVALID_EVIDENCE','The proposed workflow must identify every current source version.')
             if ws['version']>=0 and domain['domain_id']!=self.domain(ws)['domain_id']:raise JTError('INVALID_INPUT','Workflow ID is immutable.')
         except JTError as error:
+            shape_issue = getattr(error, 'rule_shape_issue', None)
+            if traces and origin == 'LIVE' and shape_issue:
+                # The user supplied source material, while the model authored the defective draft.
+                from draft_rule_feedback import context, record
+                goal = str(body.get('goal') or ws['goal'])[:2000]
+                if not revision:
+                    record(self, ws, context(ws, goal, sources), trace, shape_issue, error.rejected_rule_id, error.rejected_action_id, domain)
+                failure = JTError('MODEL_DRAFT_RULE_INVALID',
+                    'The AI draft contains a rule without a declared action or supported condition. '
+                    'The draft was discarded. You can generate a new draft from the saved materials.', 422, True)
+                failure.trace = trace
+                failure.validation = {'stage':'workflow_validation','path':'domain.rules','reason':shape_issue}
+                raise failure from error
             if traces:
                 error.trace=trace
                 error.validation={'stage':'workflow_validation','path':'domain'}
             raise
+        input_record_refs = self.input_record_refs(ws, domain)
         draft={'draft_id':draft_id,'workspace_id':wid,'base_version':ws['version'],'domain':domain,'observations':observations,'origin':origin,'trace_ids':traces,
-               'input_review_issues':input_issues(domain),'revision_of':revision['draft_id'] if revision else None}
+               'input_record_refs':input_record_refs, 'input_review_issues':input_issues(domain, input_record_refs),'revision_of':revision['draft_id'] if revision else None}
+        from action_completion import nonprogress
+        draft['check_action_completion']=True
+        draft['action_completion_issues']=nonprogress(domain)
+        if recovery_id:
+            draft['repair_baseline_run_id'] = recovery_id
+        if origin=='LIVE' or (correction and prior.get('review_dispositions')):
+            draft['review_dispositions']=True
+        if correction:
+            corrections=dict(prior.get('guided_corrections',{}))
+            corrections[correction['field_id']]=correction
+            draft['guided_corrections']=corrections
         wk,dk=('workspaces',wid),('drafts',draft_id)
         def commit(values):
+            if recovery_id and (values[wk].get('draft_id') != ws.get('draft_id') or values[wk]['frozen'] or
+                    values[wk]['status'] != 'READY' or not materials_match(values[wk],domain,recovery_id)):
+                raise JTError('VERSION_CONFLICT','The workspace changed. Reopen the saved test.',409)
+            if correction and (values[wk].get('frozen') or not materials_match(values[wk],domain,recovery_id) or
+                    (correction['kind'] in ('compare','add') and (values[wk]['case_ids'] or values[wk]['run_ids']))):
+                raise JTError('VERSION_CONFLICT','The sources or cases changed. Reopen the draft. / 資料または案件が更新されました。開き直してください。',409)
             if values[wk]['version']!=ws['version']:raise JTError('VERSION_CONFLICT','The workflow changed; reopen it.',409)
             if revision and values[wk].get('draft_id')!=revision['draft_id']:
                 raise JTError('VERSION_CONFLICT','Another draft replaced this one. Reopen the latest draft.',409)
+            values[wk].pop('model_rule_retry',None)
             values[dk]=draft;values[wk]['draft_id']=draft_id;values[wk]['shared_trace_ids']+=traces
             return draft
         return self.repo.atomic([wk,dk],commit)
@@ -175,26 +302,40 @@ class Service:
 
     def approve_domain(self,body,ctx):
         draft=self.owned('drafts',required(body,'draft_id'),ctx);wid=draft['workspace_id'];ws=self.workspace(wid,ctx)
+        from action_disposition import verify_approval
+        verify_approval(draft)
+        from baseline_recovery import materials_match
+        repaired_run = self.owned('runs',draft['repair_baseline_run_id'],ctx) if draft.get('repair_baseline_run_id') else None
         base=required(body,'base_version');domain=copy.deepcopy(draft['domain'])
-        if input_issues(domain):
+        if input_issues(domain, self.input_record_refs(ws, domain)):
             raise JTError('INVALID_INPUT','Revise the flagged input fields before approving these conditions.')
         if base!=draft['base_version']:raise JTError('VERSION_CONFLICT','The draft is based on a different version.',409)
         domain['version']=base+1
-        for rule in domain['rules']:rule['approved_by']='human:'+digest(ctx['owner'])[:12]
+        for rule in domain['rules']:rule['approved_by']='human:'+digest(ctx.get('signing_session', ctx['owner']))[:12]
         validate_domain(domain,lambda ref:self.source_check(wid,ref))
         for cid in ws['case_ids']:validate_case(self.case(wid,cid),domain)
         source_keys=[('sources',wid+'-'+sid) for sid in domain['source_hashes']]
         wk,dk=('workspaces',wid),('domains',wid+'-v'+str(base+1))
         from history import prepared
-        hk,record,fix=prepared(self,ws,ctx,body,'workflow_approval',{'domain':domain},[self.source(wid,sid) for sid in domain['source_hashes']])
+        hk,record,fix=prepared(self,ws,ctx,body,'workflow_approval',{'domain':domain,**({'repair_baseline_run_id':draft['repair_baseline_run_id']} if draft.get('repair_baseline_run_id') else {}),**({'input_corrections':draft['guided_corrections']} if draft.get('guided_corrections') else {})},[self.source(wid,sid) for sid in domain['source_hashes']])
         def commit(values):
             w=values[wk]
             if w['version']!=base:raise JTError('VERSION_CONFLICT','Another approval changed the workflow. Reload before approving.',409)
+            if not materials_match(w,domain,repaired_run):
+                raise JTError('STALE','The set of work materials changed. Review all current materials and prepare a new draft.',409)
             if w['frozen']:raise JTError('FROZEN','Workspace is frozen.',409)
             for sid,hashed in domain['source_hashes'].items():
                 if not values[('sources',wid+'-'+sid)] or values[('sources',wid+'-'+sid)]['version_hash']!=hashed:raise JTError('STALE','Source changed. Draft and review again.',409)
             fix(values)
             values[dk]={'domain':domain,'approved_at':record['recorded_at'],'origin':draft['origin'],'record_id':record['record_id'],'reviewer_name':record['reviewer_name'],'memo':record['memo']}
+            if repaired_run:
+                repair = {'run_id':repaired_run['run_id'], 'version':base+1, 'case_ids':repaired_run['case_ids']}
+                if repaired_run.get('baseline_run_id'):
+                    repair['baseline_run_id'] = repaired_run['baseline_run_id']
+                    w['comparison_repair'] = repair
+                else:
+                    w['baseline_repair'] = repair
+                values[dk]['repair_baseline_run_id'] = repaired_run['run_id']
             w.update(version=base+1,status='READY',goal=domain['goal'])
             return {'version':base+1,'domain':domain}
         return self.repo.atomic([wk,dk,hk]+source_keys,commit)
@@ -247,8 +388,21 @@ class Service:
         return self.repo.atomic(keys,commit)
 
     def question(self,body,ctx):
-        run=self.owned('runs',body.get('run_id') or required(body,'dev_run_id'),ctx);ws=self.workspace(run['workspace_id'],ctx);wid=ws['workspace_id']
+        run_id=body.get('run_id') or required(body,'dev_run_id')
+        if body.get('initiation')=='contrast' and (not isinstance(run_id,str) or not run_id):
+            raise JTError('INVALID_INPUT','Select a saved practice run.')
+        run=self.owned('runs',run_id,ctx);ws=self.workspace(run['workspace_id'],ctx);wid=ws['workspace_id']
         if run['split']!='dev':raise JTError('HOLDOUT_ISOLATION','Teaching uses development cases only.',403)
+        if body.get('initiation')=='contrast':
+            from contrast_question import open_question
+            return open_question(self,body,ctx,run,ws)
+        if body.get('initiation')=='expert':
+            from expert_question import open_question
+            return open_question(self,body,ctx,run,ws)
+        if 'initiation' in body and body['initiation']!='ai':
+            raise JTError('INVALID_INPUT','Choose an automatic, expert-initiated, or case comparison question.')
+        if {'case_ids','question_text','observations','same_expert_confirmed'} & body.keys():
+            raise JTError('INVALID_INPUT','Choose expert initiation when selecting cases or entering a question.')
         failures=[]
         for task_id in run['task_ids']:
             task=self.repo.get('tasks',task_id)
@@ -283,15 +437,34 @@ class Service:
         if not isinstance(text,str) or not text.strip() or len(text)>6000:raise JTError('INVALID_INPUT','Use 1–6000 characters.')
         if q['base_version']!=ws['version']:raise JTError('VERSION_CONFLICT','Ask a new question against the current version.',409)
         if body.get('base_version',ws['version'])!=ws['version']:raise JTError('VERSION_CONFLICT','The answer refers to an older workflow.',409)
+        from contrast_question import saved_evidence
+        evidence=saved_evidence(q)
+        if evidence:self.repo.atomic(evidence.keys,evidence.check)
         tid=ident('teaching',ctx);sid=ident('human',ctx)
+        author = body.get('explanation_author_name', '')
+        if not isinstance(author, str) or len(author.strip()) > 120 or any(not (c.isprintable() or c == '　') for c in author):
+            raise JTError('INVALID_INPUT', 'Enter an optional explainer name of up to 120 characters.')
+        author = author.strip()
+        parent_id=body.get('replaces_teaching_id')
+        if parent_id is not None:
+            from teaching_revision import withdraw
+            existing=withdraw(self,ws,q,parent_id,tid,now())
+            if existing:
+                if existing['teaching']['human_text']!=text:raise JTError('IDEMPOTENCY_CONFLICT','This operation already identifies a different correction.',409)
+                return existing
         metadata,_=inspect_file('expert_answer.txt',text.encode(),'text/plain')
         source={**metadata,'source_id':sid,'workspace_id':wid,'blob_id':digest([wid,sid]),'human':True}
+        if parent_id is not None:source['replaces_teaching_id']=parent_id
+        if author:
+            source['explanation_author_name'] = author
         self.blobs.put(source['blob_id'],text.encode(),'text/plain');self.repo.put('sources',wid+'-'+sid,source)
         result,trace=self.adapter.draft_rules(self.domain(ws),q['question'],text,source,ctx['owner'],ctx['admin'])
         return self.save_teaching(ws,q,text,source,result,trace,ctx)
 
     def save_teaching(self,ws,q,text,source,result,trace,ctx,recovery=None):
         from teaching_evidence import prepare_rules
+        from contrast_question import saved_evidence
+        evidence=saved_evidence(q)
         wid=ws['workspace_id'];sid=source['source_id'];tid=ident('teaching',ctx)
         try:
             rules,resolutions=prepare_rules(self,wid,copy.deepcopy(result['rules']))
@@ -305,38 +478,59 @@ class Service:
             error.trace=trace
             raise
         doc={'workspace_id':wid,'teaching':teaching,'source_id':sid,'trace_id':trace['trace_id'],'created_at':now()}
+        if result.get('followup_omissions'):
+            doc['followup_omissions']=copy.deepcopy(result['followup_omissions'])
         if result.get('application_source_binding'):
             doc['application_source_binding']=copy.deepcopy(result['application_source_binding'])
         if resolutions:doc['citation_resolutions']=resolutions
         if recovery:doc['recovery']=recovery
         wk,tk=('workspaces',wid),('teachings',tid)
+        parent_id=source.get('replaces_teaching_id')
+        parent_key=('teachings',parent_id) if parent_id is not None else None
+        if parent_key:doc['replaces_teaching_id']=parent_id
         def commit(values):
             current=values[wk]
+            if evidence:evidence.check(values)
             if current['version']!=ws['version'] or current['frozen'] or current['status']!=ws['status'] or current['approved_count']!=ws['approved_count']:
                 raise JTError('VERSION_CONFLICT','The workflow changed while drafting.',409)
             if values[tk]:
                 if values[tk].get('trace_id')!=trace['trace_id']:raise JTError('IDEMPOTENCY_CONFLICT','This draft belongs to another answer.',409)
                 return values[tk]
+            if parent_key:
+                parent=values[parent_key]
+                if (not parent or not parent.get('review_withdrawn_at') or parent.get('superseded_by') or
+                    parent['workspace_id']!=wid or parent['teaching']['question_id']!=q['question']['question_id'] or
+                    parent['teaching']['approval_state']!='DRAFT' or parent['teaching']['base_domain_version']!=current['version']):
+                    from teaching_revision import stale
+                    raise stale()
+                parent['superseded_by']=tid
             values[tk]=doc
             if tid not in current['teaching_ids']:current['teaching_ids'].append(tid)
             if trace['trace_id'] not in current['shared_trace_ids']:current['shared_trace_ids'].append(trace['trace_id'])
             return doc
-        return self.repo.atomic([wk,tk],commit)
+        return self.repo.atomic([wk,tk]+([parent_key] if parent_key else [])+(evidence.keys if evidence else []),commit)
 
     def approve_teaching(self,tid,body,ctx):
         doc=self.owned('teachings',tid,ctx);wid=doc['workspace_id'];ws=self.workspace(wid,ctx);base=required(body,'base_version')
         if base!=doc['teaching']['base_domain_version']:raise JTError('VERSION_CONFLICT','Teaching base version does not match.',409)
         domain=copy.deepcopy(self.domain(ws,base));rules=copy.deepcopy(doc['teaching']['proposed_rules'])
-        for rule in rules:rule['approved_by']='human:'+digest(ctx['owner'])[:12]
+        for rule in rules:rule['approved_by']='human:'+digest(ctx.get('signing_session', ctx['owner']))[:12]
         replacements={r['rule_id'] for r in rules};domain['rules']=[r for r in domain['rules'] if r['rule_id'] not in replacements]+rules
         human=self.source(wid,doc['source_id']);domain['source_hashes'][human['source_id']]=human['version_hash'];domain['version']=base+1
         validate_domain(domain,lambda ref:self.source_check(wid,ref))
         wk,tk,dk=('workspaces',wid),('teachings',tid),('domains',wid+'-v'+str(base+1))
+        from contrast_question import saved_evidence
+        q=self.repo.get('questions',doc['teaching']['question_id'])
+        evidence=saved_evidence(q)
         from history import prepared
-        hk,record,fix=prepared(self,ws,ctx,body,'teaching_approval',{'domain':domain,'explanation':doc['teaching']['human_text'],'question':self.repo.get('questions',doc['teaching']['question_id'])},[self.source(wid,sid) for sid in domain['source_hashes']])
+        hk,record,fix=prepared(self,ws,ctx,body,'teaching_approval',{'domain':domain,**({'handoff_corrections':doc['guided_corrections']} if doc.get('guided_corrections') else {}),'explanation':doc['teaching']['human_text'],'question':q},[self.source(wid,sid) for sid in domain['source_hashes']])
         def commit(values):
             w=values[wk]
+            if evidence:evidence.check(values)
             if w['frozen']:raise JTError('FROZEN','Evaluation is frozen.',409)
+            if values[tk].get('review_withdrawn_at'):
+                from teaching_revision import stale
+                raise stale()
             if w['version']!=base or values[tk]['teaching']['approval_state']!='DRAFT':raise JTError('VERSION_CONFLICT','This approval is no longer current.',409)
             if w['status']=='STALE':raise JTError('STALE','Re-approve current sources first.',409)
             fix(values)
@@ -345,7 +539,7 @@ class Service:
             values[tk]['teaching'].update(approval_state='APPROVED',proposed_rules=rules)
             w.update(version=base+1,status='READY',approved_count=w['approved_count']+1);w['human_source_ids'].append(doc['source_id'])
             return {'version':base+1,'domain':domain}
-        return self.repo.atomic([wk,tk,dk,hk],commit)
+        return self.repo.atomic([wk,tk,dk,hk]+(evidence.keys if evidence else []),commit)
 
     def freeze(self,body,ctx):
         if not ctx['admin']:raise JTError('ADMIN_REQUIRED','Evaluation freeze requires administrator access.',403)
@@ -376,6 +570,8 @@ class Service:
         if body.get('mode',self.adapter.mode)!=self.adapter.mode:raise JTError('MODE_MISMATCH','Requested mode does not match this deployment. Recorded exports are read-only.',409)
         arm=body.get('arm','C_JT_RULES');split=body.get('split','dev');repeats=body.get('repeats',1)
         if arm not in ARMS or split not in ('dev','holdout') or type(repeats) is not int or not 1<=repeats<=3:raise JTError('INVALID_INPUT','Invalid evaluation options.')
+        if ws.get('approval_process') == 'review_then_approve' and arm != 'C_JT_RULES' and not ctx['admin']:
+            raise JTError('ADMIN_REQUIRED','Research comparisons require administrator access. Use the approved conditions for this workspace.',403)
         if (split=='holdout' or repeats>1) and not ctx['admin']:raise JTError('ADMIN_REQUIRED','Formal evaluation is reserved for the administrator.',403)
         if split=='holdout' and not ws['frozen']:raise JTError('FREEZE_REQUIRED','Freeze cases, labels, prompts and rules before evaluation.',409)
         if split=='holdout' and (ws['freeze'].get('code_hash')!=config.CODE_HASH or ws['freeze'].get('model_settings')!=config.SETTINGS):
@@ -434,6 +630,10 @@ class Service:
              'baseline_run_id':body.get('baseline_run_id'),'task_ids':task_ids,'created_at':now(),'cancelled':False,'active_version':ws['version'],'human_text':'\n\n'.join(texts),'source_ids':[s['source_id'] for s in sources],
              'source_hashes':{s['source_id']:s['version_hash'] for s in (sources if arm=='C_JT_RULES' else self.sources(ws,True))},'evidence_sources_snapshot':copy.deepcopy(sources if arm=='C_JT_RULES' else self.sources(ws,True)),
              'human_inputs':(0 if domain['version']==0 else ws['approved_count']),'shared_trace_ids':([] if arm=='C_JT_RULES' and domain['version']==0 else list(ws['shared_trace_ids']))}
+        if 'restart_of_run_id' in body:
+            run['restart_of_run_id'] = body['restart_of_run_id']
+        if arm == 'C_JT_RULES' and domain['version'] > 0 and (body.get('plan_comparison') or body.get('restart_of_run_id')):
+            run['practice_role'] = 'baseline'
         if arm=='C_JT_RULES':
             from approved_execution import PROTOCOL
             run['execution_protocol']=PROTOCOL
@@ -476,6 +676,16 @@ class Service:
             w,r,t=values[wk],values[rk],values[tk];request=values[opkey]
             if request and request.get('receipt_id'):return {'cached':request}
             if request and request.get('done'):return {'finished':request['result']}
+            # An interrupted request may have been resumed under another operation
+            # key after its lease expired. Replay the original step in that case.
+            if request and request['step_index'] < t['step_index']:
+                receipt_id = t['receipt_ids'][request['step_index']]
+                values[opkey] = {'task_id':selected, 'receipt_id':receipt_id, 'done':True}
+                return {'cached':values[opkey]}
+            if request and t['status'] == 'FAILED':
+                result = {'task_id':selected, 'failed':True, 'error':t['error']}
+                values[opkey] = {'done':True, 'result':result}
+                return {'finished':result}
             if r['cancelled']:raise JTError('CANCELLED','This run was cancelled.',409)
             if w['status']!='READY' or w['version']!=r['active_version']:raise JTError('STALE','The workflow changed. Start a fresh run.',409)
             if t['status'] in ('COMPLETED','FAILED','CANCELLED'):return {'finished':{'done':True,'task_id':selected}}
@@ -515,7 +725,16 @@ class Service:
                 raw,trace=self.adapter.decide(run['domain'],case,task['state'],run['arm'],run['human_text'],sources,ctx['owner'],ctx['admin'])
             for ref in raw['source_refs']:self.source_check(wid,ref)
             decision,after,terminal=execute(run['domain'],case,task['state'],raw,run['arm']=='C_JT_RULES')
-            if not terminal and task['step_index']>=7:raise JTError('STEP_LIMIT','The case reached the eight-step prototype limit.',422)
+            progress_keys = []
+            if not terminal:
+                if run['arm'] == 'C_JT_RULES':
+                    fields = decision_fields(run['domain'])
+                    # The task identifies a fixed case, repeat, and approved domain.
+                    # Small separate records allow constant-size lookups per step.
+                    progress_keys = [('decision_states', selected + '-' + state_key(fields, case, state))
+                                     for state in (task['state'], after)]
+                elif task['step_index'] >= 7:
+                    raise JTError('STEP_LIMIT', 'The model comparison reached its eight-step limit.', 422)
             expected=self.repo.get('expected',wid+'-'+case['case_id'])
             result_score=score(case,decision,after,expected,terminal)
             rid='receipt_'+digest([run_id,run['arm'],case['case_id'],task['repeat'],task['step_index']])[:40]
@@ -527,12 +746,27 @@ class Service:
                 if time.monotonic()-started>135:raise JTError('APP_DEADLINE','The application call window expired. No operation was committed.',503,True)
                 if t['lease_token']!=lease or t['lease_until']<=time.time():raise JTError('LEASE_LOST','A later worker owns this case. Refresh the run.',409)
                 if w['status']!='READY' or w['version']!=run['active_version']:raise JTError('STALE','Workflow changed during the model call. No operation was committed.',409)
+                if progress_keys:
+                    before_key, after_key = progress_keys
+                    step_number = t['step_index'] + 1
+                    if before_key == after_key or values[after_key] is not None:
+                        first_step = step_number if before_key == after_key else values[after_key]['step']
+                        error = {'code':'DECISION_CYCLE', 'message':CYCLE_MESSAGE, 'action_id':decision['action_id'],
+                                 'rule_ids':decision['rule_ids'], 'first_step':first_step, 'attempted_step':step_number}
+                        t.update(status='FAILED', error=error, lease_token=None, lease_until=0, attempts=0,
+                                 score=score(case, {}, t['state'], expected, False))
+                        t['trace_ids'].append(trace['trace_id'])
+                        w['leases'].pop(selected, None)
+                        result = {'task_id':selected, 'failed':True, 'error':error}
+                        values[opkey] = {'done':True, 'result':result}
+                        return result
+                    values[before_key] = {'step':step_number}
                 values[receipt_key]=receipt;t.update(state=after,decision=decision,raw_decision=raw,decision_origin=origin,score=result_score,
                     status='COMPLETED' if terminal else 'CANCELLED' if values[rk]['cancelled'] else 'PENDING',step_index=t['step_index']+1,lease_token=None,lease_until=0,attempts=0)
                 t['receipt_ids'].append(rid);t['trace_ids'].append(trace['trace_id']);w['leases'].pop(selected,None)
                 values[opkey]={'task_id':selected,'receipt_id':rid,'done':True}
                 return {'receipt':receipt,'decision':decision,'score':result_score,'terminal':terminal}
-            return self.repo.atomic([wk,rk,tk,receipt_key,opkey],commit)
+            return self.repo.atomic([wk,rk,tk,receipt_key,opkey] + progress_keys,commit)
         except Exception as error:
             if not isinstance(error,JTError):error=JTError('INTERNAL_ERROR','This case could not complete. Use the saved run ID to resume.',500)
             trace=trace or getattr(error,'trace',None)
@@ -570,10 +804,29 @@ class Service:
                  'complete':not(counts['PENDING']+counts['LEASED']),'result_kind':'SIMULATION' if run['mode']=='MOCK' else 'MEASURED',
                  'stale':ws['status']=='STALE' or any(self.source(run['workspace_id'],sid)['version_hash']!=value for sid,value in run['source_hashes'].items()),
                  'historical_rule_version':ws['version']!=run['active_version']}
-        traces=[self.repo.get('traces',i) for t in tasks for i in t['trace_ids']]
+        trace_ids=[i for t in tasks for i in t['trace_ids']]
+        traces=[record for i in trace_ids if (record:=self.repo.get('traces',i)) is not None]
+        if len(traces)!=len(trace_ids): metrics['missing_trace_count']=len(trace_ids)-len(traces)
         metrics['cost_usd']=sum(a.get('cost_usd',0) for trace in traces for a in trace.get('attempts',[]))
         metrics['latency_ms']=sum(trace.get('elapsed_ms',0) for trace in traces)
         value={'run':{k:v for k,v in run.items() if k not in ('human_text','task_ids','shared_trace_ids')},'tasks':[{k:v for k,v in t.items() if k not in ('lease_token',)} for t in tasks],'metrics':metrics}
+        # Reuse traces already loaded for metrics. Bind the displayed facts to the
+        # particular task/repeat and its saved decision, even for historical runs.
+        traces_by_id = {trace['trace_id']: trace for trace in traces}
+        from contrast_question import trial_decision
+        for task in value['tasks']:
+            if task['status'] != 'COMPLETED' or not task['receipt_ids'] or not task['trace_ids']:
+                continue
+            trace = traces_by_id.get(task['trace_ids'][-1], {})
+            recorded_case = trace.get('payload', {}).get('case') or {}
+            if recorded_case.get('case_id') == task['case_id'] and isinstance(recorded_case.get('facts'), dict):
+                task['recorded_facts'] = recorded_case['facts']
+            if run['arm']=='C_JT_RULES' and run['split']=='dev':
+                first = traces_by_id.get(task['trace_ids'][0], {})
+                if first.get('purpose')=='approved_rule_execution' and first.get('result',{}).get('case_id')==task['case_id']:
+                    decision = first['result']
+                    if initial := trial_decision(run['domain'],decision.get('action_id'),decision.get('outcome')):
+                        task['first_decision'] = initial
         if export:
             value.update(export_version='1.0',exported_at=now(),receipts=[self.repo.get('receipts',rid) for t in tasks for rid in t['receipt_ids']],
                 traces=traces,shared_preparation_traces=[self.repo.get('traces',i) for i in run['shared_trace_ids']],

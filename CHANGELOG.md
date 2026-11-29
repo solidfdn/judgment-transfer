@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.98+docs.1 — 29 November 2026 (JST)
+
+- Synchronize the application source with public Cloud Run release **1.0.98**.
+- Document the Grand Finale expense walkthrough and contractor invoice review in English and Japanese.
+- Refresh the screenshots from the final recordings and link to the public expense walkthrough.
+
 ## 1.0.39+docs.1 — 18 October 2026 (JST)
 
 Application version: **1.0.39**.

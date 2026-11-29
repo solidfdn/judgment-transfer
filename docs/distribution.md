@@ -2,28 +2,24 @@
 
 | Item | Current edition |
 |---|---|
-| Application | **1.0.39** |
-| Repository distribution | **1.0.39+docs.1** |
-| Application code hash | `285bf2e577cecbcece2c9a178975d0fd908f4d9818d8109f1e149c861543b76b` |
+| Public application and repository application code | **1.0.98** |
+| Repository distribution | **1.0.98+docs.1** |
+| Application code SHA-256 | `61ef0f1ab993bfec4e59483aebe7506a87323e26b9cf469e8449cd6b258e0b01` |
 
-This repository edition updates public documentation and its file-integrity record. The application code, execution protocol and recorded results retain their existing versions.
+The application files match the release manifest for the public Cloud Run deployment. The application code hash is calculated from the SHA-256 entries for the `app/` files, sorted by path.
 
-## New installations
+[Cloud Run health and version](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/health) · [Operating guide](../START_HERE.md)
 
-Follow [Setup and operation](../START_HERE.md). The `package-manifest.json` file identifies this repository edition and records the SHA-256 of its application, runbook, documentation and evidence files. The numbered runbook checks these files before starting a step.
+## Repository verification
 
-The manifest excludes itself and the historical, self-contained installers in `releases/`. Those installers retain their original payloads and checks.
+`package-manifest.json` records the application hash and the individual hashes of the application, build and test files, documentation, runbook and evidence. `SPEC_LOCK.json` records the application and distribution versions.
 
-## Existing installations
+The package manifest excludes itself and the historical, self-contained installers in `releases/`. The installers retain the payloads and checks for their respective editions.
 
-Use the update procedure prepared for the installed application and its saved checkpoint. The historical installers check the exact package they were built to update.
+## Demonstration materials
 
-This documentation edition is for the published repository. It is not a Cloud Shell updater: keep an existing installation and its `.jt` state in their current directory, and use a separate checkout to inspect this edition.
+The public walkthrough displays recorded expense cases and their approved conditions. The Grand Finale screenshots also include the contractor invoice workflow recorded locally. [Screenshot details](screenshots/README.md)
 
-## Traceability
-
-The manifest records the preceding distribution version, its manifest hash and the source commit. `SPEC_LOCK.json` records the documentation revision while retaining the baseline specification and application version. The application code hash is calculated from the same `app/` file set used by the application packager.
-
-When preparing another distribution revision, record the change in [CHANGELOG](../CHANGELOG.md), update the distribution metadata and file hashes together, and verify the runbook’s integrity check against the complete final file set.
+The original repository distribution and its runbook are available at the [v1.0.39 documentation release](https://github.com/solidfdn/judgment-transfer/tree/3f84e79f7c096f913b837f67bec7554e70051517). For an existing Cloud Shell installation, use the updater built for its installed version and preserve its `.jt` checkpoint.
 
 [Change history](../CHANGELOG.md) · [README](../README.md)
