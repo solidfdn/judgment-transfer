@@ -40,6 +40,6 @@ PYTHONPATH=app .venv/bin/python -m unittest discover -s tests
 
 ## Google Cloudへの配備
 
-`Dockerfile` は公開版v1.0.98のアプリケーションをビルドします。LIVE環境では `JT_MODE=LIVE` を指定し、サービスアカウントによるVertex AIへのアクセス、Firestore Native、非公開のCloud Storage、セッション・管理者用シークレット、およびワーカーURLを設定したCloud Tasksの資料整理キューを用意します。[技術構成と実装箇所](docs/architecture.md) · [公開版とソースの照合](docs/distribution.md)
+`Dockerfile` はこのブランチのアプリケーションをビルドします。LIVE環境では `JT_MODE=LIVE` を指定し、サービスアカウントによるVertex AIへのアクセス、Firestore Native、非公開のCloud Storage、セッション・管理者用シークレット、およびワーカーURLを設定したCloud Tasksの資料整理キューを用意します。[技術構成と実装箇所](docs/architecture.md) · [公開版とソースの照合](docs/distribution.md)
 
 番号付きのCloud Shell手順は、対象版の [v1.0.39の運用ガイド](https://github.com/solidfdn/judgment-transfer/blob/3f84e79f7c096f913b837f67bec7554e70051517/START_HERE_ja.md) にあります。既存環境を更新するときは導入済みの版に対応する手順を使い、`.jt/` の記録を保管してください。

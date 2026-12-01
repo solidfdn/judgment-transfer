@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.100 candidate — 2 December 2026 (JST)
+
+- Ask product and judging questions in English or Japanese, open the cited GitHub passage, and explore what happens when case or upload facts change. The examples run independently of workspace records.
+
 ## 1.0.99+docs.1 — 2 December 2026 (JST)
 
 - Add English and Japanese jury Q&A, printable editions, and the two-document review comparison.

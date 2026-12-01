@@ -1,0 +1,110 @@
+{
+  "revision": "235425cad2a3669573c23bae12e4ce6b784effdc",
+  "results": {
+    "valid-txt": {
+      "empty": "accepted",
+      "four-files": "accepted",
+      "five-files": "INPUT_TOO_LARGE",
+      "approved": "stale",
+      "frozen": "FROZEN"
+    },
+    "blank-txt": {
+      "empty": "blank_text",
+      "four-files": "blank_text",
+      "five-files": "blank_text",
+      "approved": "blank_text",
+      "frozen": "FROZEN"
+    },
+    "bad-encoding": {
+      "empty": "text_encoding",
+      "four-files": "text_encoding",
+      "five-files": "text_encoding",
+      "approved": "text_encoding",
+      "frozen": "FROZEN"
+    },
+    "empty-txt": {
+      "empty": "empty",
+      "four-files": "empty",
+      "five-files": "empty",
+      "approved": "empty",
+      "frozen": "FROZEN"
+    },
+    "oversized-txt": {
+      "empty": "size",
+      "four-files": "size",
+      "five-files": "size",
+      "approved": "size",
+      "frozen": "FROZEN"
+    },
+    "valid-pdf": {
+      "empty": "accepted",
+      "four-files": "accepted",
+      "five-files": "INPUT_TOO_LARGE",
+      "approved": "stale",
+      "frozen": "FROZEN"
+    },
+    "scanned-pdf": {
+      "empty": "pdf_text",
+      "four-files": "pdf_text",
+      "five-files": "pdf_text",
+      "approved": "pdf_text",
+      "frozen": "FROZEN"
+    },
+    "locked-pdf": {
+      "empty": "pdf_locked",
+      "four-files": "pdf_locked",
+      "five-files": "pdf_locked",
+      "approved": "pdf_locked",
+      "frozen": "FROZEN"
+    },
+    "eleven-pages": {
+      "empty": "pdf_pages",
+      "four-files": "pdf_pages",
+      "five-files": "pdf_pages",
+      "approved": "pdf_pages",
+      "frozen": "FROZEN"
+    },
+    "valid-png": {
+      "empty": "accepted",
+      "four-files": "accepted",
+      "five-files": "INPUT_TOO_LARGE",
+      "approved": "stale",
+      "frozen": "FROZEN"
+    },
+    "corrupt-png": {
+      "empty": "unreadable",
+      "four-files": "unreadable",
+      "five-files": "unreadable",
+      "approved": "unreadable",
+      "frozen": "FROZEN"
+    },
+    "corrupt-jpeg": {
+      "empty": "unreadable",
+      "four-files": "unreadable",
+      "five-files": "unreadable",
+      "approved": "unreadable",
+      "frozen": "FROZEN"
+    },
+    "valid-video": {
+      "empty": "accepted",
+      "four-files": "accepted",
+      "five-files": "INPUT_TOO_LARGE",
+      "approved": "stale",
+      "frozen": "FROZEN"
+    },
+    "wrong-mime": {
+      "empty": "format_mismatch",
+      "four-files": "format_mismatch",
+      "five-files": "format_mismatch",
+      "approved": "format_mismatch",
+      "frozen": "FROZEN"
+    },
+    "unsupported-xlsx": {
+      "empty": "format",
+      "four-files": "format",
+      "five-files": "format",
+      "approved": "format",
+      "frozen": "FROZEN"
+    }
+  }
+}

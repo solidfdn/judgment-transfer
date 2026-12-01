@@ -1,0 +1,1418 @@
+{
+  "revision": "235425cad2a3669573c23bae12e4ce6b784effdc",
+  "entries": [
+    {
+      "id": "Q01",
+      "en": {
+        "question": "Can Gemini find a decision rule that the procedure never states?",
+        "answer": "Yes. In a live test, Gemini spotted a case the written rule did not cover. The policy covered receipts billed to the company. Rowan Ellis’s $286 hotel receipt was billed to Rowan. Gemini cited policy line 3 and receipt page 2 and asked how the travel desk should handle an employee’s receipt. When we added the missing condition, it cited the new line and asked no questions.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q01",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q01",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q01"
+          },
+          {
+            "label": "Rowan’s two review records",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/rowan-review.json#L1-L75"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "Geminiは、手順書に書かれていない判断条件を本当に見つけられますか。",
+        "answer": "はい。実機では、領収書を規程と照合し、扱いが書かれていないケースを特定しました。規程3行目は会社宛の領収書だけを扱い、領収書2ページ目の宛名は、286ドルを支払ったローワンさん本人でした。Geminiはこの2か所を示して本人宛ならどう扱うかを尋ねました。規程に条件を一文加えると、その行を引用し、質問は0件になりました。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q01",
+        "sources": [
+          {
+            "label": "審査Q&A · Q01",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q01"
+          },
+          {
+            "label": "ローワンさんの2件の読解記録",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/rowan-review.json#L1-L75"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q02",
+      "en": {
+        "question": "Whose judgment does JT help pass on?",
+        "answer": "It helps an experienced colleague pass an unwritten decision on to the next reviewer. The task owner explains when an exception is acceptable. Gemini helps draft the rule. A designated person approves it, and JT applies that version to confirmed case facts. In the expense workflow, the manager still decides whether to approve spending.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q02",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q02",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q02"
+          },
+          {
+            "label": "How an approved version is applied",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "JTは、誰のどんな判断を引き継ぐための仕組みですか。",
+        "answer": "手順書だけでは決められず、後任が経験者に聞いていた判断を引き継ぐための仕組みです。業務担当者が「どの条件なら例外を認めるか」を説明し、Geminiが条件案にまとめます。指定された承認者がその版を承認すると、JTは確認済みの案件情報に適用します。経費の支出を承認するのは上長です。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q02",
+        "sources": [
+          {
+            "label": "審査Q&A · Q02",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q02"
+          },
+          {
+            "label": "承認された版を案件に適用する仕組み",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q03",
+      "en": {
+        "question": "Which part of the demonstration runs live?",
+        "answer": "We upload the policy and the claim PDF, then select “Organize the work” for a fresh Gemini review. The question and citations come from that request. The four-claim comparison opens saved decisions, so the jury can inspect the same evidence. The contractor-invoice segment was recorded in a separate local workflow.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q03",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q03",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q03"
+          },
+          {
+            "label": "Where to inspect each demonstration",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/distribution.md#L22-L31"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "当日の実演では、どこがその場で動いていますか。",
+        "answer": "新しい作業画面で規程と申請・領収書のPDFを登録し、資料の整理を実行すると、その場で新しい読解が始まります。表示される質問と根拠は、その依頼から生成されます。経費4件の前後比較には保存済みの判定記録を使うため、審査員も同じ根拠を確認できます。業務委託の請求照合は、別のローカル環境で収録した実演です。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q03",
+        "sources": [
+          {
+            "label": "審査Q&A · Q03",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q03"
+          },
+          {
+            "label": "各実演の確認方法",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/distribution.md#L22-L31"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q04",
+      "en": {
+        "question": "Why use JT alongside a document assistant or a rules engine?",
+        "answer": "JT lets the next reviewer test what changed after an expert explained an exception. They can open the cited passage, see which version a person approved, and test the original and revised rules on the same cases. That shows which cases can move forward and which still need a person.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q04",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q04",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q04"
+          },
+          {
+            "label": "How an approved version is applied",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "文書に答えるAIや既存のルールエンジンに、JTは何を加えますか。",
+        "answer": "経験者が例外の扱いを説明した結果、後任がどの案件を先に進められるようになったかを検証できます。後任は根拠の原文と人が承認した版を開き、同じ案件に説明前後の条件を適用できます。どの判断が変わり、どこに人の確認が残るかが分かります。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q04",
+        "sources": [
+          {
+            "label": "審査Q&A · Q04",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q04"
+          },
+          {
+            "label": "承認された版を案件に適用する仕組み",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q05",
+      "en": {
+        "question": "Which files can a reviewer upload?",
+        "answer": "JT accepts text, PDFs with selectable text, images and short videos. The workflow-material limit is five files and 20 MiB in total. A PDF can contain up to ten pages and an MP4 up to 60 seconds. For a scanned PDF, upload the relevant page as a PNG or JPEG.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q05",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q05",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q05"
+          },
+          {
+            "label": "Evidence by file type",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L9-L19"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "どのような資料を登録できますか。",
+        "answer": "テキスト、文字を選択できるPDF、画像、短い動画を登録できます。業務資料は最大5ファイル、合計20 MiBです。PDFは10ページまで、MP4動画は60秒までです。画像だけのスキャンPDFは、該当ページをPNGまたはJPEGにして登録します。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q05",
+        "sources": [
+          {
+            "label": "審査Q&A · Q05",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q05"
+          },
+          {
+            "label": "ファイル形式別の根拠",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L9-L19"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q06",
+      "en": {
+        "question": "What did Gemini read on Sam’s receipt? Could it spot a $1 change?",
+        "answer": "The claim shows $348. Page 2 identifies Sam as the guest and addressee and records his $348 payment. Sam’s demo policy explicitly tells the reviewer on line 10 to ask the owner about employee-addressed receipts. In a separate reading test, the claim stayed at $348 and the payment on the receipt changed to $349. Gemini flagged the $1 difference and cited the correction rule on policy line 8.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q06",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q06",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q06"
+          },
+          {
+            "label": "Sam’s receipt and the $1 test",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L5-L9"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "サムさんの領収書は正しく読めましたか。1ドルの変更にも気づきますか。",
+        "answer": "申請額は348ドルです。PDFの2ページ目には、宛名と宿泊者がサムさんで、本人が348ドルを支払ったことが記載されています。サムさんの実演用規程では、10行目に「本人宛なら担当者に確認する」と明記されています。別の読解検証で、申請額を348ドルのまま、領収書の本人支払額だけを349ドルに変えると、Geminiは1ドルの差を指摘し、訂正の根拠として規程8行目を示しました。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q06",
+        "sources": [
+          {
+            "label": "審査Q&A · Q06",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q06"
+          },
+          {
+            "label": "サムさんの領収書と1ドル差の検証",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L5-L9"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q07",
+      "en": {
+        "question": "Did you tell Gemini to look at the name on the receipt?",
+        "answer": "No. Our request was simply to check the claim before it went to the expense manager. We used the same claim and request in two fresh workspaces. Gemini’s question on the original policy was “How should the Travel Desk handle a receipt made out to the individual employee rather than 'Alder Quay Operations'?” The second policy added one sentence covering employee receipts.\nCompany receipts only: Questions: 1, What Gemini cited: Policy line 3 and page 2 of Rowan Ellis’s claim PDF\nEmployee receipts covered: Questions: 0, What Gemini cited: Policy line 3 and the new employee-receipt clause on line 6",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q07",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q07",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q07"
+          },
+          {
+            "label": "Rowan’s two review records",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/rowan-review.json#L1-L75"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "領収書の宛名に注目するよう、あらかじめ指示したのですか。",
+        "answer": "宛名には触れず、「上長に回す前に宿泊費申請の書類を確認してください」とだけ依頼しました。同じ申請書と依頼文を使い、各版を新規画面で1回ずつ実行しました。元の規程での質問は「会社宛ではなく従業員個人宛の領収書を、出張担当者はどう扱えばよいですか」です（日本語訳）。もう一方の規程には本人宛の条件を一文加えました。\n会社宛の条件のみ：質問数：1件、Geminiが示した根拠：規程3行目と、ローワン・エリスさんの申請PDFの2ページ目\n本人宛の条件を追記：質問数：0件、Geminiが示した根拠：規程3行目と、本人宛も受理できると追記した6行目",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q07",
+        "sources": [
+          {
+            "label": "審査Q&A · Q07",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q07"
+          },
+          {
+            "label": "ローワンさんの2件の読解記録",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/rowan-review.json#L1-L75"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q08",
+      "en": {
+        "question": "Can a correct citation still support a wrong interpretation?",
+        "answer": "Yes. A valid reference tells the reviewer where to look. JT checks the source version and location, such as the quoted text on a PDF page or the time range in a video. The reviewer checks the meaning against the original, including who paid, and confirms the facts before applying the rule.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q08",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q08",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q08"
+          },
+          {
+            "label": "Evidence by file type",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L9-L19"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "引用先が正しくても、読み取りを誤ることはありますか。",
+        "answer": "あります。引用は、担当者が読み取りの正しさを原本で確かめる手掛かりです。JTは資料の版と引用箇所を照合します。担当者はPDFの該当ページや動画の該当場面で「誰が支払ったか」などを確かめ、案件情報を確定します。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q08",
+        "sources": [
+          {
+            "label": "審査Q&A · Q08",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q08"
+          },
+          {
+            "label": "ファイル形式別の根拠",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L9-L19"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q09",
+      "en": {
+        "question": "What condition did the owner add?",
+        "answer": "An employee-addressed receipt is acceptable when the claimant is both the addressee and the guest. The approved stay dates must match. The receipt must state what the employee actually paid, mark it as paid, and support the amount claimed. An unexplained date change still goes to the manager.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q09",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q09",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q09"
+          },
+          {
+            "label": "Case-by-case results and test conditions",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L11-L26"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "担当者は、どのような条件を補いましたか。",
+        "answer": "領収書の宛名と宿泊者がどちらも申請者本人であれば、本人宛でも受け付けられると説明しました。そのうえで、宿泊日程が承認済みの日程と一致し、領収書に本人の支払額と支払済みであることが明記され、申請額と一致する必要があります。日程変更の可否は上長が判断します。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q09",
+        "sources": [
+          {
+            "label": "審査Q&A · Q09",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q09"
+          },
+          {
+            "label": "案件別の結果と検証条件",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L11-L26"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q10",
+      "en": {
+        "question": "What changed when you applied the clarification?",
+        "answer": "Only Sam advanced. Two of the four claims were ready for the manager, up from one.\nAlex Morgan: Before the clarification: Ready for manager review, After the clarification: Ready for manager review\nSam Rivera: Before the clarification: On hold for an acceptance rule, After the clarification: Ready for manager review\nJordan Chen: Before the clarification: Booking confirmation only, After the clarification: Still waiting for the hotel receipt\nTaylor Brooks: Before the clarification: Changed stay requires review, After the clarification: Manager must decide on the date change",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q10",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q10",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q10"
+          },
+          {
+            "label": "Case-by-case results and test conditions",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L11-L26"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "同じ案件に補足後の条件を適用すると、何が変わりましたか。",
+        "answer": "新たに進んだのはサムさんだけです。書類確認を終え、上長の承認に回せる申請は4件中1件から2件になりました。\nアレックス・モーガン：条件を補う前：書類確認が完了、条件を補った後：引き続き上長の承認へ\nサム・リベラ：条件を補う前：本人宛を受理できるか保留、条件を補った後：書類確認が完了し、上長の承認へ\nジョーダン・チェン：条件を補う前：予約確認書のみで、領収書待ち、条件を補った後：引き続き領収書の提出待ち\nテイラー・ブルックス：条件を補う前：宿泊日程の変更について判断待ち、条件を補った後：引き続き上長の日程変更判断待ち",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q10",
+        "sources": [
+          {
+            "label": "審査Q&A · Q10",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q10"
+          },
+          {
+            "label": "案件別の結果と検証条件",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L11-L26"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q11",
+      "en": {
+        "question": "Did the rule work on cases held back when it was written?",
+        "answer": "Casey’s $276 claim passed the document check. Jamie’s $424 claim went back for correction. Jamie paid $264 and the company prepaid $160. The hotel bill totaled $424. Only $264 was Jamie’s own expense.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q11",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q11",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q11"
+          },
+          {
+            "label": "Case-by-case results and test conditions",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L11-L26"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "条件を作る際に使わなかった案件にも適用できましたか。",
+        "answer": "ケイシーさんの276ドルは書類確認が完了し、ジェイミーさんの424ドルは金額の訂正に戻りました。ジェイミーさんの本人支払額は264ドルで、会社の前払いが160ドルありました。宿泊代の総額は申請額と一致しても、本人が支払った額とは一致しません。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q11",
+        "sources": [
+          {
+            "label": "審査Q&A · Q11",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q11"
+          },
+          {
+            "label": "案件別の結果と検証条件",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L11-L26"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q12",
+      "en": {
+        "question": "What happens if evidence is missing or approved rules conflict?",
+        "answer": "JT holds the case when it lacks a fact required by the approved rule. It also holds when two rules at the same priority call for different actions. A known discrepancy can go back for correction when an approved rule covers it. The decision record shows the reason.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q12",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q12",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q12"
+          },
+          {
+            "label": "How an approved version is applied",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "必要な根拠が足りない場合や、承認済みの条件が矛盾する場合はどうなりますか。",
+        "answer": "承認済みの条件を適用するために必要な案件情報が欠けていれば、保留して人の確認に戻します。同じ優先順位の条件が異なる処理を求める場合も保留します。一方、金額の不一致が確認でき、訂正に戻す条件が承認済みなら、その条件を適用します。理由は判定記録で確認できます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q12",
+        "sources": [
+          {
+            "label": "審査Q&A · Q12",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q12"
+          },
+          {
+            "label": "承認された版を案件に適用する仕組み",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q13",
+      "en": {
+        "question": "How do the Google Cloud services work together?",
+        "answer": "Cloud Run hosts the workspace, review worker and rule engine. Cloud Storage holds the original files in a private bucket. Cloud Tasks queues the review. Gemini 3.5 Flash on Vertex AI reads the material and helps draft the conditions. Firestore in Native mode records approved versions, case states and execution receipts.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q13",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q13",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q13"
+          },
+          {
+            "label": "Cloud components and service configuration",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L29-L39"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "Google Cloudの各サービスは、何を担当していますか。",
+        "answer": "Cloud Run上で、作業画面、資料の読解を処理するプログラム、承認済み条件を適用するルールエンジンが動きます。原本は非公開のCloud Storageに保存し、Cloud Tasksが読解依頼を受け付け、処理担当に渡します。Vertex AI上のGemini 3.5 Flashが資料を読み、判断条件の案を作ります。FirestoreのNativeモードに、承認した版、案件の状態、実行記録を保存します。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q13",
+        "sources": [
+          {
+            "label": "審査Q&A · Q13",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q13"
+          },
+          {
+            "label": "クラウド構成と設定",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L29-L39"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q14",
+      "en": {
+        "question": "Who approves a proposed rule? What if the source changes?",
+        "answer": "The designated approver reviews a specific version of the proposal. The task owner checks the evidence and can send a separate approval link. JT records the approver, time and version. It checks the source fingerprints and current version before an action is committed. Changed evidence requires renewed review. Earlier approved versions remain available for comparison.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q14",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q14",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q14"
+          },
+          {
+            "label": "How an approved version is applied",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "条件案は誰が承認しますか。根拠資料が改訂されたらどうなりますか。",
+        "answer": "承認者は、どの版の条件案を承認するのかを確認します。業務担当者が根拠を確認し、指定した承認者に専用リンクを渡せます。JTは承認者・日時・版を記録し、案件の処理を確定する前に資料を識別するハッシュ値と版を照合します。根拠が変われば改めて確認します。承認済みの旧版を指定して比較することもできます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q14",
+        "sources": [
+          {
+            "label": "審査Q&A · Q14",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q14"
+          },
+          {
+            "label": "承認された版を案件に適用する仕組み",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q15",
+      "en": {
+        "question": "If a request is retried, how do you avoid two conflicting records?",
+        "answer": "The same upload request can return its original receipt. For an approved action, JT checks the current case state before writing. Firestore saves the new state and its execution receipt together in one transaction. The receipt links the outcome to the approved rule and evidence version.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q15",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q15",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q15"
+          },
+          {
+            "label": "How an approved version is applied",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "同じ依頼を再送したとき、記録の重複や食い違いをどう防ぎますか。",
+        "answer": "同じ識別キーで同じ資料の登録を再送した場合、最初の受付記録を返せます。承認済みの処理を確定する前には、案件の現在の状態も照合します。新しい状態と実行記録はFirestoreの一つのトランザクションで保存します。後から結果を開けば、適用した条件と根拠資料の版までたどれます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q15",
+        "sources": [
+          {
+            "label": "審査Q&A · Q15",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q15"
+          },
+          {
+            "label": "承認された版を案件に適用する仕組み",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q16",
+      "en": {
+        "question": "Who can see the documents, and what would a customer deployment require?",
+        "answer": "The original files are private. Access to a workspace is tied to the browser session that created it. The approval link covers a specific proposal. The Google edition uses Vertex AI’s global model location. Before using customer records, we would agree identity and access controls, retention, and allowed processing locations with the customer.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q16",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q16",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q16"
+          },
+          {
+            "label": "Cloud components and service configuration",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L29-L39"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "資料の閲覧範囲はどう決まりますか。顧客の本番環境で何を確認しますか。",
+        "answer": "原本は非公開で、作業画面へのアクセスは作成時のブラウザーセッションにひも付きます。承認用リンクの対象は特定の条件案です。Google Cloud版では、Vertex AIのモデルの利用先をグローバルに設定しています。顧客の実データを扱う前に、本人確認と権限、保存期間、処理を許可する地域を顧客と定めます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q16",
+        "sources": [
+          {
+            "label": "審査Q&A · Q16",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q16"
+          },
+          {
+            "label": "クラウド構成と設定",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L29-L39"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q17",
+      "en": {
+        "question": "What does “10 out of 10” measure?",
+        "answer": "Ten rule outcomes matched the reference decisions across six expense claims. The v1.0.98 recheck used the same four claims before and after clarification, plus two additional claims. It reused the owner’s recorded guidance and human-checked facts with a test approval. The rule engine made zero model calls for those ten decisions.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q17",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q17",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q17"
+          },
+          {
+            "label": "Case-by-case results and test conditions",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L11-L26"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "「10件中10件が一致」とは、何を測定した数字ですか。",
+        "answer": "経費申請6件に対してルールを延べ10回適用し、すべて参照用の判定結果と一致したという意味です。v1.0.98で、同じ4件の補足前・補足後と、追加2件を再検証しました。記録済みの担当者説明と人が確認した案件情報を使い、検証用に承認しました。この10回の条件適用でモデルの呼び出しは0回です。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q17",
+        "sources": [
+          {
+            "label": "審査Q&A · Q17",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q17"
+          },
+          {
+            "label": "案件別の結果と検証条件",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L11-L26"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q18",
+      "en": {
+        "question": "Did structured rules outperform giving Gemini the same expert explanation?",
+        "answer": "The two methods tied on correct autonomous completion in our earlier benchmark. We tested each method three times on 24 cases in v1.0.15. Source material alone reached 33.3%. Adding the expert’s text reached 66.7%, as did JT’s structured rules. All attempts counted. The demonstrated benefit of the rules is the ability to trace and replay an approved decision.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q18",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q18",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q18"
+          },
+          {
+            "label": "Original three-way evaluation",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/EVALUATION_REPORT.md#L5-L21"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "同じ担当者説明をGeminiに渡す場合より、構造化した条件の成績はよかったですか。",
+        "answer": "初期の比較試験では、人手を要さず正しく完了した割合は両方式で同じでした。v1.0.15で異なる24案件を各方式につき3回ずつ実行しました。資料のみは33.3％、担当者の説明文を加えると66.7％、JTの構造化条件でも66.7％でした。失敗も分母に含めています。承認済み条件では、どの根拠で判定したかをたどり、同じ条件で再実行できます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q18",
+        "sources": [
+          {
+            "label": "審査Q&A · Q18",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q18"
+          },
+          {
+            "label": "3方式の評価結果",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/EVALUATION_REPORT.md#L5-L21"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q19",
+      "en": {
+        "question": "How can the team check what the next reviewer understood?",
+        "answer": "The next reviewer decides a fresh case and gives a reason before seeing JT’s result. They receive the case facts, the approved procedure and its cited passages. JT compares their chosen action with the action the approved rule gives for that case. The task owner reads their reason alongside the source to see whether they relied on the same condition.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q19",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q19",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q19"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "後任に判断のポイントが伝わったか、どう確かめられますか。",
+        "answer": "後任は、新しい案件について、JTの判定を見る前に次の対応を選び、その理由を書きます。手元には案件の事実、承認済みの手順、根拠の引用箇所があります。JTが後任の選んだ対応と承認済み条件による判定を照合します。引き継ぎ元は、結論が一致したかに加え、理由を原資料と見比べ、同じ条件に着目したかを確認できます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q19",
+        "sources": [
+          {
+            "label": "審査Q&A · Q19",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q19"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q20",
+      "en": {
+        "question": "What did the live reading test cost, and how long did it take?",
+        "answer": "The two $286 document reviews together used an estimated US$0.0482 in model usage. From submitting the review to observing completion, the two runs took 9.58 and 9.60 seconds. The estimate covers model tokens for those two requests. Hosting, storage and other cloud charges are separate. Applying an approved rule to confirmed facts adds no model call.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q20",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q20",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q20"
+          },
+          {
+            "label": "Rowan’s two review records",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/rowan-review.json#L1-L75"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "原資料を読ませた検証では、費用と時間はどれくらいでしたか。",
+        "answer": "286ドルの申請を使った2回の読解で、モデル利用料の推計は合計0.0482米ドルでした。読解を依頼して完了を確認するまでの時間は、それぞれ9.58秒と9.60秒です。金額はこの2回の入出力トークンから算出し、サーバーや保存などの費用は別です。確認済みの案件情報に承認済みの条件を適用する際、モデルは呼び出しません。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q20",
+        "sources": [
+          {
+            "label": "審査Q&A · Q20",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q20"
+          },
+          {
+            "label": "ローワンさんの2件の読解記録",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/rowan-review.json#L1-L75"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q21",
+      "en": {
+        "question": "Can you give an example outside employee expenses?",
+        "answer": "We compared a contractor’s invoice with the fee in the contract. The owner approved calendar-day proration for a mid-month start. The matching invoice moved to draft journal review. A second invoice asked for ¥34,000 against a calculated ¥33,333. The ¥667 difference kept it on hold for a person.\n¥90,000 × 15 ÷ 30 = ¥45,000",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q21",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q21",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q21"
+          },
+          {
+            "label": "Contractor invoice demonstration",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/screenshots/README.md#L32-L38"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "経費精算以外では、どのような仕事に使えますか。",
+        "answer": "業務委託者の請求書を契約書の報酬額と突き合わせ、月の途中で開始した初月分を確認しました。担当者が暦日による日割りを承認すると、一致した請求は仕訳案の確認に進みました。もう1件は計算額33,333円に対して請求額34,000円で、差額667円があるため担当者の確認待ちになりました。\n90,000円 × 15日 ÷ 30日 ＝ 45,000円",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q21",
+        "sources": [
+          {
+            "label": "審査Q&A · Q21",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q21"
+          },
+          {
+            "label": "業務委託の請求照合の実演",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/screenshots/README.md#L32-L38"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q22",
+      "en": {
+        "question": "What would another team need to bring?",
+        "answer": "Start with one recurring decision, its source documents, a few cases and someone who owns the rule. Each team defines the facts and permitted actions for the shared rule engine. The public invoice-routing kit is available to try a second workflow.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q22",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q22",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q22"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "別の部署が、自分たちの業務で試すには何が必要ですか。",
+        "answer": "繰り返し発生する判断を一つ選び、原資料、数件の案件、条件を説明できる業務担当者をそろえます。業務ごとの確認項目と許される処理を定め、共通のルールエンジンで試します。公開版には、請求書を経理の承認に回せるかを試す資料一式があります。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q22",
+        "sources": [
+          {
+            "label": "審査Q&A · Q22",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q22"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q23",
+      "en": {
+        "question": "What happens when many reviewers submit documents at once?",
+        "answer": "Cloud Tasks queues the requests, and reviewers can reopen their saved request in the same browser. In a v1.0.84 test, all 50 simultaneous material reviews completed and passed source-reference checks. The 95th-percentile completion time was about 68 seconds. This measured the review stage under that load.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q23",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q23",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q23"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "複数の担当者が一斉に資料を登録するとどうなりますか。",
+        "answer": "Cloud Tasksが読解依頼を受け付け、担当者は同じブラウザーから受付記録を開いて結果を確認できます。v1.0.84で資料の読解を50件同時に依頼した検証では、全件が完了し、すべての出典照合が通りました。完了時間の95パーセンタイルは約68秒です。この数値は当該負荷での資料読解を測ったものです。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q23",
+        "sources": [
+          {
+            "label": "審査Q&A · Q23",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q23"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q24",
+      "en": {
+        "question": "Who would you pilot this with, and how would you judge its value?",
+        "answer": "We would start with an operations team that repeatedly refers the same exception to one experienced colleague. On cases the team has held back, we would compare the successor’s decisions with an agreed reference. We would also track unnecessary escalations, cases passed in error, review time and the owner’s time spent clarifying the rule.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q24",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q24",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q24"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "どのような現場で試し、導入効果を何で測りますか。",
+        "answer": "同じ例外が起きるたびに特定の経験者に確認している業務チームから始めます。条件を作る際に使わなかった案件を後任に任せ、事前に合意した判定と照合します。不要な照会だけでなく、誤って先に進めた件数、後任の確認時間、経験者の説明にかかった時間も測ります。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q24",
+        "sources": [
+          {
+            "label": "審査Q&A · Q24",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q24"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q25",
+      "en": {
+        "question": "What if an expert advances one case but holds a similar one?",
+        "answer": "JT can ask what led the same reviewer to treat the two cases differently. The reviewer selects two cases where JT originally gave the same decision, records their own different actions, and confirms both observations came from the same person. Gemini can select a difference to ask about. For repeated invoice numbers, JT can ask whether the two records refer to different deliveries.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q25",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q25",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q25"
+          },
+          {
+            "label": "Two invoices before and after approval",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/tests/test_contrast_question.py#L61-L84"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "似た2件を、ある担当者が「進める」「保留」に分けた理由を聞けますか。",
+        "answer": "はい。JTが当初同じ判断をした2件を選び、同じ担当者が実際には対応を分けたことを記録します。Geminiが案件情報から確認すべき違いを選び、JTがその点について質問を表示します。たとえば同じ請求書番号でも、前回と別の納品を確認できたかが違えば、その違いが判断に影響したかを担当者に聞けます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q25",
+        "sources": [
+          {
+            "label": "審査Q&A · Q25",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q25"
+          },
+          {
+            "label": "請求書2件で承認の前後を確認するテスト",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/tests/test_contrast_question.py#L61-L84"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q26",
+      "en": {
+        "question": "What if the recorded facts are identical?",
+        "answer": "JT asks what other information the reviewer used. In the two-case comparison, the reviewer may have consulted a delivery note or a message that nobody recorded. The question gives them a way to identify that source before anyone proposes a condition.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q26",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q26",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q26"
+          },
+          {
+            "label": "Test with identical recorded facts",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/tests/test_contrast_question.py#L85-L92"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "記録されている項目がすべて同じなら、何を質問しますか。",
+        "answer": "「ほかにどの資料や情報を見て判断しましたか」と尋ねます。担当者が納品書や連絡事項を別途確認していた可能性があります。まず、実際に何を見て対応を分けたかを確かめ、その根拠を条件案に使えます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q26",
+        "sources": [
+          {
+            "label": "審査Q&A · Q26",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q26"
+          },
+          {
+            "label": "記録された事実が同じ場合のテスト",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/tests/test_contrast_question.py#L85-L92"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q27",
+      "en": {
+        "question": "Does saving an expert’s answer immediately change a case?",
+        "answer": "Saving a draft leaves the approved rule in force. In a local v1.0.99 test through the normal API, we replayed two invoices with repeated numbers. Both stayed on hold before and after the explanation was saved as a draft. We then approved the draft for testing and replayed the same two cases.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q27",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q27",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q27"
+          },
+          {
+            "label": "Two invoices before and after approval",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/tests/test_contrast_question.py#L61-L84"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "担当者の回答を下書き保存しただけで、案件の扱いは変わりますか。",
+        "answer": "下書きの段階では、それまでに承認された条件が有効です。v1.0.99の通常APIを使ったローカル検証で、請求書番号が重複した2件を再処理しました。説明を保存する前も、下書き保存後も、両方が保留でした。その後、検証用に条件を承認し、同じ2件をもう一度処理しました。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q27",
+        "sources": [
+          {
+            "label": "審査Q&A · Q27",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q27"
+          },
+          {
+            "label": "請求書2件で承認の前後を確認するテスト",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/tests/test_contrast_question.py#L61-L84"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q28",
+      "en": {
+        "question": "Which invoice moved after approval?",
+        "answer": "Only the invoice for a different, verified delivery went to the approval queue. Both had a verified supplier and delivery, a repeated invoice number and a staged-billing agreement. One referred to a different delivery from the previous invoice. The other referred to the same delivery and stayed on hold. Finance retains payment authority.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q28",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q28",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q28"
+          },
+          {
+            "label": "Two invoices before and after approval",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/tests/test_contrast_question.py#L61-L84"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "承認後、どちらの請求書が経理に回りましたか。",
+        "answer": "以前の請求とは別の納品を確認できた1件だけが、承認待ちに進みました。どちらも取引先と納品は確認済みで、分割請求の契約があり、請求書番号は重複していました。前回と同じ納品を指すもう1件は保留のままです。支払うかどうかは経理が決めます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q28",
+        "sources": [
+          {
+            "label": "審査Q&A · Q28",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q28"
+          },
+          {
+            "label": "請求書2件で承認の前後を確認するテスト",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/tests/test_contrast_question.py#L61-L84"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q29",
+      "en": {
+        "question": "What level of model confidence lets a case proceed?",
+        "answer": "The approved rule determines whether confirmed facts are sufficient. For Sam, a confident reading of his name alone cannot complete the check. The approved version also requires the stay dates, guest, paid status and employee-paid amount to match. With the same approved version, facts and starting state, the rule engine gives the same next action.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q29",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q29",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q29"
+          },
+          {
+            "label": "How an approved version is applied",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "AIの確信度がどれくらいなら案件を先に進めますか。",
+        "answer": "先に進めるかは、確認済みの案件情報が承認された条件を満たすかで決まります。サムさんの名前がはっきり読めても、それだけで書類確認は完了しません。宿泊日程、宿泊者、支払状況、本人支払額も照合します。適用する版・案件情報・開始時の状態が同じなら、次の対応も同じです。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q29",
+        "sources": [
+          {
+            "label": "審査Q&A · Q29",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q29"
+          },
+          {
+            "label": "承認された版を案件に適用する仕組み",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q30",
+      "en": {
+        "question": "Can the claim amount match while the receipt still needs checking?",
+        "answer": "Yes. An employee pays $184.75 and the company prepays $75.25. Together they paid $260. If the final receipt says $220, a $40 difference remains even though the claim matches the employee’s payment. The published expense rule completed document checks in this test. A local improvement held the case once the source confirmed two payers and no adjustments.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q30",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q30",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q30"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "申請額が本人支払額と一致しても、保留すべき例はありますか。",
+        "answer": "あります。本人支払184.75ドルと会社前払75.25ドルの合計は260ドルです。最終領収書の総額が220ドルなら、申請額と本人支払額が一致していても40ドルの差が残ります。この入力では公開版の経費ルールは書類確認を完了しました。ローカルの改善候補では、原資料で支払者が2者だけで調整額もないと確認できた場合に保留できました。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q30",
+        "sources": [
+          {
+            "label": "審査Q&A · Q30",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q30"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q31",
+      "en": {
+        "question": "How can judges check the result themselves?",
+        "answer": "Open the four-claim comparison, choose Sam and inspect the receipt and the owner’s explanation. To test a fresh reading, open a new workspace, upload the procedure and claim PDF, then choose “Organize the work.” The public starter kits include files you can use. Compare the question with the source passages it cites.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q31",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q31",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q31"
+          },
+          {
+            "label": "Where to inspect each demonstration",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/distribution.md#L22-L31"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "審査員自身が確かめるには、どこを開けばよいですか。",
+        "answer": "公開画面の「経費4件の判断を比較する」でサムさんを選ぶと、元の領収書と担当者の説明を確認できます。新たに読解を試すには、新しい作業画面で規程と申請・領収書のPDFを登録し、「業務を整理する」を実行します。公開のサンプル資料を使い、出た質問と、根拠として示された原文を照合できます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q31",
+        "sources": [
+          {
+            "label": "審査Q&A · Q31",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q31"
+          },
+          {
+            "label": "各実演の確認方法",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/distribution.md#L22-L31"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "Q32",
+      "en": {
+        "question": "Can a team keep its documents on premises?",
+        "answer": "SOLIFAN also built a separate edition for the Lenovo ThinkEdge SE100. After provisioning, that edition can read new material locally with OpenVINO on the CPU and keep originals, approved guidance and decision records on the device. The Google Cloud edition used in this competition reads the material with Gemini on Vertex AI.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q32",
+        "sources": [
+          {
+            "label": "Jury Q&A · Q32",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q32"
+          }
+        ],
+        "aliases": []
+      },
+      "ja": {
+        "question": "原資料を社内に置く運用はできますか。",
+        "answer": "ソリファンは、Lenovo ThinkEdge SE100向けにもJTを実装しました。機器への導入後は、OpenVINOを使ってCPU上で新しい資料を読み、原本・承認済みの条件・判断記録を機器内に保存できます。今回出展するGoogle Cloud版では、Vertex AI上のGeminiが資料を読みます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q32",
+        "sources": [
+          {
+            "label": "審査Q&A · Q32",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q32"
+          }
+        ],
+        "aliases": []
+      }
+    },
+    {
+      "id": "G01",
+      "en": {
+        "question": "How do I start a workflow with my own files?",
+        "answer": "Describe the decision in the workspace, select “Upload file” to add the procedure, and select “Organize the work.” Open the cited passages and check the questions before selecting “Prepare a practice test.” Review the proposed conditions and send the approval link to the designated approver before trying a case.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE.md#L11-L17",
+        "sources": [
+          {
+            "label": "Start a workflow",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE.md#L11-L17"
+          }
+        ],
+        "aliases": [
+          "get started",
+          "start my first workflow",
+          "upload a procedure",
+          "use my own documents"
+        ]
+      },
+      "ja": {
+        "question": "自分の資料で新しい業務を試すには、どこから始めますか。",
+        "answer": "作業画面に判断したいことを書き、「ファイルを追加する」で手順書を登録し、「業務を整理する」を選びます。根拠と質問を確認して「案件を試す準備をする」に進みます。条件案を確認し、指定した業務責任者へ承認リンクを送ってから案件を試します。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE_ja.md#L11-L17",
+        "sources": [
+          {
+            "label": "自分の資料で試す",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE_ja.md#L11-L17"
+          }
+        ],
+        "aliases": [
+          "初めて使う",
+          "自分の資料で始めたい",
+          "手順書をアップロード",
+          "使い方を教えて"
+        ]
+      }
+    },
+    {
+      "id": "G02",
+      "en": {
+        "question": "How do I resume a saved review or find its final record?",
+        "answer": "While the review is processing, reopen the link on its receipt. In the same browser, “Continue saved work” opens available work and “Saved tests” opens earlier runs. Open “Decision history” for finalized records and their evidence.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE.md#L19-L21",
+        "sources": [
+          {
+            "label": "Return to a review",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE.md#L19-L21"
+          }
+        ],
+        "aliases": [
+          "closed my tab",
+          "resume a review",
+          "where is my decision history",
+          "reopen a previous test"
+        ]
+      },
+      "ja": {
+        "question": "作業画面を閉じた後、処理中の依頼や確定済みの記録を開くには？",
+        "answer": "資料整理の処理中は受付時のリンクを開きます。同じブラウザで「保存した作業を再開する」を選ぶと続きを開けます。過去の個々の検証は「保存した検証」、確定した記録と根拠は「判断の履歴」で確認できます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE_ja.md#L19-L21",
+        "sources": [
+          {
+            "label": "作業を再開する",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE_ja.md#L19-L21"
+          }
+        ],
+        "aliases": [
+          "タブを閉じた",
+          "作業再開",
+          "保存したレビュー",
+          "判断の履歴はどこ"
+        ]
+      }
+    },
+    {
+      "id": "G03",
+      "en": {
+        "question": "How do I run the local simulation?",
+        "answer": "From the repository root, create a Python 3.12 virtual environment, install requirements.lock into it, then run bash jt local. Open http://127.0.0.1:8080/?lang=en and choose a supplied example. The “Simulation” label identifies this mode. Install FFmpeg with ffprobe on the command path to validate MP4 files.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE.md#L23-L33",
+        "sources": [
+          {
+            "label": "Local setup commands",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE.md#L23-L33"
+          }
+        ],
+        "aliases": [
+          "offline simulation",
+          "run on my laptop",
+          "local setup",
+          "localhost"
+        ]
+      },
+      "ja": {
+        "question": "ローカルでシミュレーションを起動するには？",
+        "answer": "リポジトリのルートでPython 3.12の仮想環境を作り、requirements.lockの依存関係を入れ、bash jt local を実行します。http://127.0.0.1:8080/?lang=ja を開き、「すべての事例を見る」から事例を選びます。画面の表示は「シミュレーション」です。MP4の検証にはFFmpegのffprobeを使います。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE_ja.md#L23-L33",
+        "sources": [
+          {
+            "label": "ローカルの起動コマンド",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE_ja.md#L23-L33"
+          }
+        ],
+        "aliases": [
+          "オフラインで試す",
+          "PC上で動かす",
+          "ローカル起動",
+          "localhost"
+        ]
+      }
+    },
+    {
+      "id": "G04",
+      "en": {
+        "question": "What does a live Google Cloud deployment need?",
+        "answer": "Deploy the container on Cloud Run in LIVE mode with a service identity that can call Vertex AI. Configure Firestore Native, a private Cloud Storage bucket, the review queue and worker, session and admin secrets, and a code digest. The architecture guide lists the exact runtime variables, model location and budget settings.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L29-L39",
+        "sources": [
+          {
+            "label": "Live service configuration",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L29-L39"
+          }
+        ],
+        "aliases": [
+          "deploy JT on Google Cloud",
+          "live environment requirements",
+          "Cloud Run deployment"
+        ]
+      },
+      "ja": {
+        "question": "Google CloudにLIVE版を配備するには、何を用意しますか。",
+        "answer": "Cloud RunでコンテナをLIVEモードで起動し、サービスアカウントにVertex AIへのアクセスを設定します。Firestore Native、非公開のCloud Storage、資料整理キューとワーカー、セッション・管理者用のシークレット、コードのハッシュ値を設定します。構成資料には環境変数、モデルの処理場所、予算の設定項目があります。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L29-L39",
+        "sources": [
+          {
+            "label": "LIVE環境の設定項目",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L29-L39"
+          }
+        ],
+        "aliases": [
+          "クラウドにデプロイ",
+          "本番環境の構成",
+          "Cloud Runへの配備"
+        ]
+      }
+    },
+    {
+      "id": "G05",
+      "en": {
+        "question": "How is the Cloud Tasks review queue connected to its worker?",
+        "answer": "Configure JT_REVIEW_QUEUE, JT_REVIEW_QUEUE_LOCATION and JT_REVIEW_WORKER_URL. The worker URL uses HTTPS on Cloud Run and ends in /internal/review-jobs/dispatch. The service identity enqueues material reviews and the queue calls the worker with a signed request bound to the job and code version.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L33-L38",
+        "sources": [
+          {
+            "label": "Queue and worker settings",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L33-L38"
+          },
+          {
+            "label": "Signed review request",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L7-L9"
+          }
+        ],
+        "aliases": [
+          "Cloud Tasks worker URL",
+          "queue location",
+          "dispatch endpoint",
+          "review worker configuration"
+        ]
+      },
+      "ja": {
+        "question": "Cloud Tasksの資料整理キューをワーカーに接続する設定は？",
+        "answer": "JT_REVIEW_QUEUE、JT_REVIEW_QUEUE_LOCATION、JT_REVIEW_WORKER_URLを設定します。ワーカーURLはCloud RunのHTTPSアドレスで、末尾は /internal/review-jobs/dispatch です。サービスアカウントが資料整理をキューに登録し、キューがジョブとコードの版に結び付いた署名付きリクエストでワーカーを呼び出します。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L33-L38",
+        "sources": [
+          {
+            "label": "キューとワーカーの設定",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L33-L38"
+          },
+          {
+            "label": "署名付きの資料整理依頼",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L7-L9"
+          }
+        ],
+        "aliases": [
+          "キューのリージョン",
+          "ワーカーURL",
+          "非同期実行の設定",
+          "資料整理キュー"
+        ]
+      }
+    },
+    {
+      "id": "G06",
+      "en": {
+        "question": "How do I verify my checkout against the public deployment?",
+        "answer": "Run bash jt verify from the repository root. It checks files against the distribution manifest and prints the application SHA-256. Compare it with code_hash from the public health response. That response reports the hash supplied at deployment. Local verification runs offline.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/distribution.md#L10-L20",
+        "sources": [
+          {
+            "label": "Verify the checkout and compare the digest",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/distribution.md#L10-L20"
+          }
+        ],
+        "aliases": [
+          "verify release",
+          "source checksum",
+          "manifest verification",
+          "verify GitHub against Cloud Run",
+          "code hash"
+        ]
+      },
+      "ja": {
+        "question": "手元のGitHub版と公開サービスのコードのハッシュ値を照合するには？",
+        "answer": "リポジトリのルートで bash jt verify を実行します。配布マニフェストとファイルを照合し、アプリのSHA-256を表示します。公開サービスのヘルス情報にある code_hash と比較できます。ヘルス情報が示す値は配備時に設定されたもので、手元の照合はオフラインで実行できます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/distribution.md#L10-L20",
+        "sources": [
+          {
+            "label": "配布版のハッシュを照合する手順",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/distribution.md#L10-L20"
+          }
+        ],
+        "aliases": [
+          "リリース検証",
+          "チェックサム",
+          "マニフェスト照合",
+          "公開版とソースは同じ",
+          "ハッシュを確認"
+        ]
+      }
+    },
+    {
+      "id": "G07",
+      "en": {
+        "question": "Where can I check a citation for text, a PDF, an image or a video?",
+        "answer": "Open the cited line or passage for text, the original page and passage for a selectable-text PDF, the source image for a PNG or JPEG, or the referenced time range for an MP4. The reviewer checks how that evidence supports the question.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L7-L19",
+        "sources": [
+          {
+            "label": "Evidence a reviewer can inspect",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L7-L19"
+          }
+        ],
+        "aliases": [
+          "check a video timestamp",
+          "inspect PDF citation",
+          "locate source evidence",
+          "image citation"
+        ]
+      },
+      "ja": {
+        "question": "文章・PDF・画像・動画で、引用された根拠のどこを確認できますか。",
+        "answer": "文章は引用行や抜粋、文字を選択できるPDFは元のページと該当箇所、PNG・JPEGは元画像、MP4は指定された時間帯を開けます。担当者は元の内容を見て、質問の根拠になるかを確かめます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L7-L19",
+        "sources": [
+          {
+            "label": "形式別に確認できる根拠",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L7-L19"
+          }
+        ],
+        "aliases": [
+          "動画のタイムスタンプ",
+          "PDFの引用ページ",
+          "元画像の根拠",
+          "引用元を確認する"
+        ]
+      }
+    },
+    {
+      "id": "G08",
+      "en": {
+        "question": "Which starter kits can I try with supplied documents?",
+        "answer": "Choose a starter kit for invoice routing or meeting-room key return. Each includes the procedure, sample cases and the task owner’s explanation. Follow the starter-kit link in the guide to open the examples.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE.md#L5-L9",
+        "sources": [
+          {
+            "label": "Choose a starter kit",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE.md#L5-L9"
+          }
+        ],
+        "aliases": [
+          "sample workflows",
+          "meeting-room key return",
+          "invoice routing starter kit",
+          "try with sample files"
+        ]
+      },
+      "ja": {
+        "question": "手元に資料がなくても試せるスターターキットはありますか。",
+        "answer": "「請求書の承認回付」と「会議室の鍵返却」があります。それぞれ手順書、案件、担当者の説明がそろっています。操作ガイドの「スターターキット」から選べます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE_ja.md#L5-L9",
+        "sources": [
+          {
+            "label": "スターターキットの案内",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE_ja.md#L5-L9"
+          }
+        ],
+        "aliases": [
+          "会議室の鍵返却",
+          "サンプル資料で試す",
+          "用意された事例",
+          "請求書のスターターキット"
+        ]
+      }
+    },
+    {
+      "id": "G09",
+      "en": {
+        "question": "How do I run the local unit tests?",
+        "answer": "After setting up the Python 3.12 virtual environment with requirements.lock, run PYTHONPATH=app .venv/bin/python -m unittest discover -s tests from the repository root on a POSIX shell.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE.md#L23-L39",
+        "sources": [
+          {
+            "label": "Set up Python and run the unit tests",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE.md#L23-L39"
+          }
+        ],
+        "aliases": [
+          "unit test command",
+          "test suite",
+          "unittest discover",
+          "run automated tests"
+        ]
+      },
+      "ja": {
+        "question": "ローカルで単体テストを実行するコマンドは？",
+        "answer": "Python 3.12の仮想環境にrequirements.lockの依存関係を入れてから、リポジトリのルートでPOSIXシェルを使い、PYTHONPATH=app .venv/bin/python -m unittest discover -s tests を実行します。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE_ja.md#L23-L39",
+        "sources": [
+          {
+            "label": "Python環境と単体テストの手順",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/START_HERE_ja.md#L23-L39"
+          }
+        ],
+        "aliases": [
+          "単体テストの実行",
+          "テストスイート",
+          "自動テストのコマンド",
+          "unittest discover"
+        ]
+      }
+    }
+  ]
+}

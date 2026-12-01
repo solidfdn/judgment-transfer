@@ -40,6 +40,6 @@ PYTHONPATH=app .venv/bin/python -m unittest discover -s tests
 
 ## Google Cloud deployment
 
-The `Dockerfile` builds the public v1.0.98 application. A LIVE deployment requires `JT_MODE=LIVE`, Vertex AI access for the service account, Firestore Native, a private Cloud Storage bucket, session and admin secrets, and a Cloud Tasks review queue with a configured worker URL. [Architecture and implementation](docs/architecture.md) · [Release and source verification](docs/distribution.md)
+The `Dockerfile` builds the application in this checkout. A LIVE deployment requires `JT_MODE=LIVE`, Vertex AI access for the service account, Firestore Native, a private Cloud Storage bucket, session and admin secrets, and a Cloud Tasks review queue with a configured worker URL. [Architecture and implementation](docs/architecture.md) · [Release and source verification](docs/distribution.md)
 
 The original numbered Cloud Shell runbook is preserved with the [v1.0.39 release](https://github.com/solidfdn/judgment-transfer/blob/3f84e79f7c096f913b837f67bec7554e70051517/START_HERE.md#deploy-a-new-google-cloud-environment). For an existing installation, follow its version-specific updater and preserve its `.jt/` checkpoint.

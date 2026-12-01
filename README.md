@@ -65,7 +65,7 @@ flowchart TD
     class FILES,QUEUE,GEMINI,DB service
 ```
 
-The public app and repository source are **v1.0.99**. The Python/Flask backend checks approvals and evidence versions before a case can advance. Firestore retains versions, approvals and execution history. [Architecture and code map](docs/architecture.md) · [Release verification](docs/distribution.md) · [SOLIFAN’s development notes](https://www.solid-fdn.co.jp/en/readinessops/judgment-transfer-development.html)
+This checkout is the **v1.0.100 candidate**. It adds source-backed questions and case simulations to the Help page. The Singapore release was **v1.0.99**. To open the candidate in Cloud Shell, run `bash tools/preview_help_cloud_shell.sh` in this checkout. The Python/Flask backend checks approvals and evidence versions before a case can advance. Firestore retains versions, approvals and execution history. [Architecture and code map](docs/architecture.md) · [Release verification](docs/distribution.md) · [SOLIFAN’s development notes](https://www.solid-fdn.co.jp/en/readinessops/judgment-transfer-development.html)
 
 A new workflow supplies its own fields, conditions and actions to the same engine. A team can start with one task, have its owner approve the conditions, and test them on additional cases before handing the work to someone else. [Workflow contract](app/contracts/jt_contracts.schema.json)
 

@@ -1,0 +1,143 @@
+import json
+import unittest
+from unittest.mock import patch
+
+from core import models
+from help_answers import CATALOG, EDGE_CATALOG, REPOSITORY, _pinned_url, _policy, answer
+
+
+class PublicHelp(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+        edges = json.loads(EDGE_CATALOG.read_text(encoding="utf-8"))
+        cls.catalog["entries"].extend(edges["entries"])
+
+    def test_each_published_question_in_both_languages_returns_its_cited_passage(self):
+        for item in self.catalog["entries"]:
+            for lang in ("en", "ja"):
+                with self.subTest(entry=item["id"], language=lang):
+                    passage = item[lang]
+                    result = answer(passage["question"], lang)
+                    self.assertEqual(result["status"], "answered")
+                    match, = result["matches"]
+                    self.assertEqual(match["id"], item["id"])
+                    self.assertEqual(match["answer"], passage["answer"])
+                    self.assertEqual(match["sources"][0]["url"], passage["source_url"])
+                    self.assertEqual(match["source_url"], passage["source_url"])
+                    self.assertEqual(result["revision"], self.catalog["revision"])
+                    for source in match["sources"]:
+                        self.assertTrue(source["label"])
+                        self.assertTrue(source["url"].startswith(REPOSITORY + result["revision"] + "/"))
+
+    def test_natural_questions_and_cross_language_help(self):
+        for query, key in (
+            ("How much did the live reading test cost?", "Q20"),
+            ("What file formats can I upload?", "Q05"),
+            ("Who can approve a rule?", "Q14"),
+            ("what does JT do?", "Q02"),
+            ("What happens if I upload a scanned PDF?", "Q05"),
+            ("How do I run it locally?", "G03"),
+            ("Can I run the unit tests?", "G09"),
+            ("どのファイル形式に対応していますか？", "Q05"),
+            ("費用はどれくらいですか？", "Q20"),
+            ("後任の理解", "Q19"),
+            ("ワーカーURL", "G05"),
+            ("Ｑ１７", "Q17"),
+        ):
+            with self.subTest(query=query):
+                result = answer(query, "ja")
+                self.assertEqual(result["status"], "answered")
+                match, = result["matches"]
+                self.assertEqual(match["id"], key)
+                passage = next(item["ja"] for item in self.catalog["entries"] if item["id"] == key)
+                self.assertEqual(match["answer"], passage["answer"])
+
+    def test_oral_paraphrases_disambiguate_product_use_sources_and_rule_changes(self):
+        cases = {
+            "Q01": ("Geminiは未記載の条件に気づけたのか", "Can Gemini detect a missing decision condition?",
+                    "Can Gemini spot an undocumented decision rule?"),
+            "Q02": ("どんなサービスですか", "そもそも何ができるの？", "なにができるの？"),
+            "Q07": ("領収書の宛名を探すようGeminiに指示したのか", "プロンプトで宛名を指定しましたか"),
+            "Q10": ("What did the new rule actually change?", "Which outcome changed after the revised rule?"),
+            "Q12": ("What happens if two rules disagree?", "Two approved conditions conflict; what then?"),
+            "Q16": ("文書を誰が読めますか", "文書の閲覧は誰ができますか", "Who can access raw documents?"),
+            "Q17": ("What does the 10/10 score mean?", "What does 10/10 mean?"),
+        }
+        for key, questions in cases.items():
+            for query in questions:
+                with self.subTest(query=query):
+                    response = answer(query)
+                    self.assertEqual(response["status"], "answered")
+                    self.assertEqual(response["matches"][0]["id"], key)
+
+    def test_choices_are_real_questions_and_do_not_release_an_answer(self):
+        for phrase in ("cost and privacy", "費用とプライバシー"):
+            response = answer(phrase)
+            self.assertEqual(response["status"], "choices")
+            self.assertEqual({match["id"] for match in response["matches"]}, {"Q16", "Q20"})
+            for choice in response["matches"]:
+                self.assertNotIn("answer", choice)
+                self.assertEqual(answer(choice["id"])["matches"][0]["question"], choice["question"])
+        self.assertEqual(answer("approval")["status"], "choices")
+        self.assertEqual({m["id"] for m in answer("How accurate is JT?")["matches"]}, {"Q17", "Q18"})
+
+    def test_unsupported_questions_are_held_even_if_one_topic_word_matches(self):
+        for query in ("", "Q99", "weather in Tokyo", "今日の東京の天気", "enterprise license cost per month",
+                      "Does JT integrate with Oracle Netsuite?", "どこのホテルに予約できますか？",
+                      "What does the price of gold cost?", "How much does the source review cost per seat?",
+                      "What is the monthly cost of live test runs?", "本番サービスの月額料金はいくら？", "x" * 501):
+            with self.subTest(query=query):
+                response = answer(query)
+                self.assertEqual(response["status"], "unavailable")
+                self.assertEqual(response["matches"], [])
+
+    def test_native_rules_gate_the_answer_and_return_their_rule_ids(self):
+        policy = _policy()
+        self.assertEqual(models.validate_domain(policy), policy)
+        for query, action, rule_ids in (
+            ("Q20", "answered", ["single_sourced_passage"]),
+            ("cost and privacy", "choices", ["clarify_sourced_question"]),
+            ("weather in Tokyo", "unavailable", []),
+        ):
+            with self.subTest(query=query), patch.object(models, "permitted", wraps=models.permitted) as evaluate:
+                response = answer(query)
+                evaluate.assert_called_once()
+                self.assertEqual(response["decision"], {
+                    "action_id": action, "rule_ids": rule_ids, "policy_version": policy["version"]})
+        for pinned in (False, None):
+            with self.subTest(pinned=pinned):
+                action, _, _ = models.permitted(policy, {"candidate_count": 1, "coverage": 1, "pinned": pinned})
+                self.assertEqual(action, "unavailable")
+        with patch.object(models, "permitted", return_value=("unavailable", [], "held")):
+            self.assertEqual(answer("Q20")["matches"], [])
+
+    def test_scenario_prefills_only_recognized_explicit_facts(self):
+        for query, family, facts in [
+            ("請求番号が重複しています", "invoice", {"number_repeated": "yes"}),
+            ("If 20 users are affected and no workaround is available", "support",
+             {"affected_users": "20", "workaround": "no"}),
+            ("スキャンPDFを空のワークスペースにアップロード", "file-upload",
+             {"file_profile": "scanned-pdf", "workspace_state": "empty"}),
+            ("What if at least 20 users are affected?", "support", {}),
+            ("What if the invoice number is repeated or unique?", "invoice", {}),
+            ("Is the invoice number repeated?", "invoice", {}),
+            ("If the file is not a scanned PDF", "file-upload", {}),
+        ]:
+            with self.subTest(query=query):
+                response = answer(query)
+                self.assertEqual(response["scenario_family"], family)
+                self.assertEqual(response["scenario_facts"], facts)
+        self.assertEqual(answer("SUP-0001")["scenario_id"], "SUP-001")
+        self.assertNotIn("scenario_id", answer("SUP-9999"))
+
+    def test_sources_must_be_immutable_paths_in_this_repository(self):
+        sha = self.catalog["revision"]
+        for url in ("https://example.org/", REPOSITORY + "main/README.md", REPOSITORY + sha + "/../private",
+                    REPOSITORY + sha + "/a%2f..%2fb", REPOSITORY + sha + "/README.md?redirect=away"):
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                _pinned_url(url, sha)
+
+
+if __name__ == "__main__":
+    unittest.main()

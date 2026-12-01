@@ -4,8 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ item.title if item is defined else (topics[topic].title if topic in topics else ui.title) }} · Judgment Transfer</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='help/help.css', v='1.0.86') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='help/help.css', v='qa1') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='brand/japanese-type.css', v='ui87') }}">
+  {% if topic == 'home' %}
+  <script defer src="{{ url_for('static', filename='help/ask.js', v='qa1') }}"></script>
+  <script defer src="{{ url_for('static', filename='help/scenarios.js', v='1') }}"></script>
+  {% endif %}
 </head>
 <body class="jt-help">
 <header class="help-header">
@@ -39,6 +43,49 @@
     <p>{{ ui.welcome_body }}</p>
     <a class="help-primary" href="{{ url_for('help_center', topic='starter-kits', lang=lang) }}">{{ ui.browse_kits }}</a>
   </div>
+  <section class="help-ask" id="ask-jt" aria-labelledby="ask-jt-title">
+    <div class="help-ask-heading">
+      <h2 id="ask-jt-title">{{ ui.ask.title }}</h2>
+      <a href="https://github.com/solidfdn/judgment-transfer/blob/main/docs/qa/jury-qa-{{ lang }}.md">{{ ui.ask.all }}</a>
+    </div>
+    <div id="ask-controls" hidden>
+      <p id="ask-description">{{ ui.ask.description }}</p>
+      <form id="ask-form" action="{{ request.script_root }}/api/v1/help/answer" method="get" aria-describedby="ask-description">
+        <label class="help-sr" for="ask-query">{{ ui.ask.label }}</label>
+        <input type="text" id="ask-query" name="q" placeholder="{{ ui.ask.placeholder }}" maxlength="500" required>
+        <input type="hidden" name="lang" value="{{ lang }}">
+        <button type="submit">{{ ui.ask.submit }}</button>
+      </form>
+      <div class="help-ask-examples" role="group" aria-label="{{ ui.ask.examples_label }}">
+        {% for example in ui.ask.examples %}
+        <button type="button" data-example="{{ example.id }}">{{ example.label }}</button>
+        {% endfor %}
+      </div>
+      <p class="help-ask-status" id="ask-status" role="status"></p>
+      <div id="ask-result" class="help-ask-result" hidden></div>
+    </div>
+    <script type="application/json" id="ask-messages">{{ ui.ask | tojson }}</script>
+  </section>
+  <section class="help-ask help-scenarios" id="what-if" aria-labelledby="what-if-title" hidden>
+    <div class="help-ask-heading">
+      <h2 id="what-if-title">{{ ui.scenario.title }}</h2>
+    </div>
+    <p id="scenario-description">{{ ui.scenario.description }}</p>
+    <form id="scenario-form" action="{{ request.script_root }}/api/v1/help/scenarios" method="get" aria-describedby="scenario-description" hidden>
+      <label for="scenario-family">{{ ui.scenario.family }}</label>
+      <select id="scenario-family" name="family" required></select>
+      <p id="scenario-count" hidden></p>
+      <fieldset id="scenario-facts" hidden>
+        <legend>{{ ui.scenario.facts }}</legend>
+        <div class="help-scenario-fields"></div>
+      </fieldset>
+      <button type="submit" id="scenario-submit" hidden>{{ ui.scenario.submit }}</button>
+    </form>
+    <p class="help-ask-status" id="scenario-status" role="status"></p>
+    <button type="button" id="scenario-retry" hidden>{{ ui.scenario.retry }}</button>
+    <div id="scenario-result" class="help-ask-result" hidden></div>
+    <script type="application/json" id="scenario-messages">{{ ui.scenario | tojson }}</script>
+  </section>
   <h2>{{ ui.by_task }}</h2>
   <div class="help-grid">
     {% for key, page in topics.items() %}

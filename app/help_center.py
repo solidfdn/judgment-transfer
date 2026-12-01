@@ -1,10 +1,11 @@
 """Public guides and downloads built from sample files shipped with JT."""
 import io
 import json
+import re
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from flask import abort, render_template, request, send_file, url_for
+from flask import abort, jsonify, render_template, request, send_file, url_for
 
 
 CONTENT = json.loads((Path(__file__).parent / 'help_content.json').read_text(encoding='utf-8'))
@@ -32,6 +33,50 @@ def register(app):
         if topic not in ('home', 'starter-kits') and topic not in data['topics']:
             abort(404)
         return render_template('jt_help.html', **data, topic=topic)
+
+    @app.get('/api/v1/help/answer')
+    def help_answer():
+        from help_answers import answer
+
+        questions = request.args.getlist('q')
+        identifiers = request.args.getlist('id')
+        if len(questions) + len(identifiers) != 1:
+            return jsonify(error='Provide one question or one topic ID.'), 400
+        if identifiers and not re.fullmatch(r'[QGE][0-9]{2}', identifiers[0]):
+            return jsonify(error='Invalid help topic ID.'), 400
+        question = (questions or identifiers)[0].strip()
+        if not question or len(question) > 500:
+            return jsonify(error='A help question must contain 1 to 500 characters.'), 400
+        return jsonify(answer(question, language()))
+
+    @app.get('/api/v1/help/scenarios')
+    def help_scenarios():
+        from help_cases import catalog, scenario, scenario_by_id
+        from help_file_scenarios import FAMILY, file_by_id, file_catalog, file_scenario
+
+        lang = language()
+        params = request.args
+        if len(params) > 12 or any(len(params.getlist(key)) != 1 for key in params):
+            return jsonify(error='Invalid scenario parameters.'), 400
+        selected = {k: v for k, v in params.items() if k != 'lang'}
+        if not selected:
+            data = catalog(lang)
+            extra = file_catalog(lang)
+            return jsonify({**data, 'families': [*data['families'], extra],
+                            'count': data['count'] + extra['count']})
+        try:
+            if set(selected) == {'id'}:
+                identifier = selected['id']
+                lookup = file_by_id if identifier.startswith('FIL-') else scenario_by_id
+                return jsonify(lookup(identifier, lang))
+            family = selected.pop('family', None)
+            if not family or 'id' in selected:
+                raise ValueError('Choose one family or one scenario ID.')
+            if family == FAMILY:
+                return jsonify(file_scenario(selected, lang))
+            return jsonify(scenario(family, selected, lang))
+        except ValueError:
+            return jsonify(error='Choose an available scenario and one option for each field.'), 400
 
     @app.get('/help/starter-kits/<kit>')
     def help_kit(kit):

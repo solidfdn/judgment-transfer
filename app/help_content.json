@@ -35,7 +35,67 @@
       "keep_separate": "照合用の想定判断は手順資料に入れず、結果を読むときに使います。",
       "next_guide": "次のガイド",
       "on_this_page": "このページの内容",
-      "related": "関連するガイド"
+      "related": "関連するガイド",
+      "ask": {
+        "title": "JTに質問する",
+        "description": "質問を入力すると、JTの公開資料から回答と根拠を確認できます。",
+        "all": "GitHubでQ&A一覧を読む",
+        "label": "JTについての質問",
+        "placeholder": "条件案は誰が承認しますか？",
+        "submit": "質問する",
+        "examples_label": "質問例",
+        "examples": [
+          {
+            "id": "Q01",
+            "label": "手順書にない条件をどう見つける？"
+          },
+          {
+            "id": "Q10",
+            "label": "担当者の補足で何が変わった？"
+          }
+        ],
+        "loading": "公開資料を確認しています…",
+        "sources": "回答の根拠",
+        "choices": "知りたい内容に近い質問を選んでください。",
+        "unavailable": "この質問に答えられる根拠が見つかりませんでした。言い換えるか、Q&A一覧を開いてください。",
+        "error": "回答を読み込めませんでした。もう一度試すか、Q&A一覧を開いてください。",
+        "explain": "JTの判定根拠",
+        "outcomes": {
+          "answered": "公開資料に対応する回答が見つかりました。",
+          "choices": "回答を特定するため、候補の質問を表示しました。",
+          "unavailable": "回答の根拠になる資料を特定できず、判定を保留しました。"
+        },
+        "rules": "適用したルール",
+        "policy": "判定ルールの版"
+      },
+      "scenario": {
+        "title": "条件を変えて判断を試す",
+        "description": "経費・請求書・サポート・ファイル登録を選び、架空の条件でJTの判定を試せます。結果は、ここで選んだ条件から計算した試算です。",
+        "family": "業務を選ぶ",
+        "placeholder": "業務を選択してください",
+        "facts": "案件の条件",
+        "submit": "この条件で判定する",
+        "sources": "判定の根拠資料",
+        "case": "試算した条件",
+        "outcome": "試算結果",
+        "reason": "理由",
+        "rules": "適用ルール",
+        "code": "判定コード",
+        "default_rule": "この判定で返された個別のルールIDはありません。",
+        "loading": "ケースを読み込んでいます…",
+        "evaluating": "選んだ条件を照合しています…",
+        "error": "ケースを読み込めませんでした。もう一度お試しください。",
+        "retry": "再試行",
+        "permalink": "この条件へのリンク",
+        "choose": "条件を選んでください",
+        "before": "補足前の判定",
+        "after": "補足後の判定",
+        "changed": "補足後に判定が変わりました。",
+        "same": "補足の前後で判定は同じです。",
+        "count": "{count}通りの条件を試せます。",
+        "handoff": "この条件で試算を開く",
+        "incomplete": "業務の例で条件を指定すると、判定を試算できます。"
+      }
     },
     "topics": {
       "materials": {
@@ -637,7 +697,67 @@
       "keep_separate": "Keep the expected decisions separate from the procedure files. Use them when checking the results.",
       "next_guide": "Next guide:",
       "on_this_page": "On this page",
-      "related": "Related guides"
+      "related": "Related guides",
+      "ask": {
+        "title": "Ask JT",
+        "description": "Ask a question about JT and check the answer against its published sources.",
+        "all": "Browse the Q&A on GitHub",
+        "label": "Your question about JT",
+        "placeholder": "Who approves a proposed rule?",
+        "submit": "Ask",
+        "examples_label": "Example questions",
+        "examples": [
+          {
+            "id": "Q01",
+            "label": "How does JT find an unwritten rule?"
+          },
+          {
+            "id": "Q10",
+            "label": "What changed after the owner explained an exception?"
+          }
+        ],
+        "loading": "Checking the published sources…",
+        "sources": "Sources",
+        "choices": "Which question is closest to yours?",
+        "unavailable": "We couldn’t find a documented answer to this question. Try different wording or browse the full Q&A.",
+        "error": "The answer could not be loaded. Try again or browse the full Q&A.",
+        "explain": "How JT chose this response",
+        "outcomes": {
+          "answered": "JT found a matching answer in its published sources.",
+          "choices": "JT needs a more specific question to select one answer.",
+          "unavailable": "JT held the answer because it could not identify a supporting source."
+        },
+        "rules": "Applied rules",
+        "policy": "Policy version"
+      },
+      "scenario": {
+        "title": "Try a what-if case",
+        "description": "Choose an expense claim, invoice, support ticket or file upload, then change its facts. Each result is a simulation using the published JT rules.",
+        "family": "Choose a workflow",
+        "placeholder": "Select a workflow",
+        "facts": "Case facts",
+        "submit": "Check this case",
+        "sources": "Source material",
+        "case": "Facts used in this simulation",
+        "outcome": "Simulated outcome",
+        "reason": "Reason",
+        "rules": "Applied rules",
+        "code": "Decision code",
+        "default_rule": "The evaluator returned no individual rule ID.",
+        "loading": "Loading cases…",
+        "evaluating": "Checking the selected facts…",
+        "error": "The case could not be loaded. Please try again.",
+        "retry": "Try again",
+        "permalink": "Link to this case",
+        "choose": "Select a value",
+        "before": "Before clarification",
+        "after": "After clarification",
+        "changed": "The clarification changes the outcome.",
+        "same": "The outcome is the same before and after clarification.",
+        "count": "{count} possible combinations.",
+        "handoff": "Try these facts in a what-if case",
+        "incomplete": "You can test this question by choosing facts for a sample workflow."
+      }
     },
     "topics": {
       "materials": {

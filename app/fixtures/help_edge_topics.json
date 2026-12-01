@@ -1,0 +1,1521 @@
+{
+  "revision": "235425cad2a3669573c23bae12e4ce6b784effdc",
+  "entries": [
+    {
+      "id": "E01",
+      "en": {
+        "question": "I opened the approval link tomorrow and it had expired. What should I do?",
+        "answer": "An approval request expires 24 hours after it is issued. Ask the task owner for a new link and review the proposal attached to that request.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L74-L82",
+        "sources": [
+          {
+            "label": "responsible_approval.py · 74–82",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L74-L82"
+          },
+          {
+            "label": "responsible_approval.py · 110–122",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L110-L122"
+          }
+        ],
+        "aliases": [
+          "approval invitation expired"
+        ]
+      },
+      "ja": {
+        "question": "翌日に承認リンクを開いたら期限切れでした。どうすればよいですか。",
+        "answer": "承認依頼の有効期間は発行から24時間です。業務担当者にリンクの再発行を依頼し、新しい依頼に紐づく案を確認してください。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L74-L82",
+        "sources": [
+          {
+            "label": "responsible_approval.py · 74–82",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L74-L82"
+          },
+          {
+            "label": "responsible_approval.py · 110–122",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L110-L122"
+          }
+        ],
+        "aliases": [
+          "承認URLの有効期限"
+        ]
+      }
+    },
+    {
+      "id": "E02",
+      "en": {
+        "question": "I pressed Confirm but lost the response. Will a second click approve twice?",
+        "answer": "While the link is valid, repeating the confirmation for that request retrieves the saved record if the first confirmation was committed. Check its version and approval time.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L150-L171",
+        "sources": [
+          {
+            "label": "responsible_approval.py · 150–171",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L150-L171"
+          }
+        ],
+        "aliases": [
+          "lost confirmation response"
+        ]
+      },
+      "ja": {
+        "question": "承認ボタンを押した直後に通信が切れました。もう一度押すと二重承認になりますか。",
+        "answer": "リンクの有効期間内なら、同じ依頼の確定を再度行えます。初回の承認が保存済みなら、その記録の版と承認時刻が返ります。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L150-L171",
+        "sources": [
+          {
+            "label": "responsible_approval.py · 150–171",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L150-L171"
+          }
+        ],
+        "aliases": [
+          "承認結果が返らない"
+        ]
+      }
+    },
+    {
+      "id": "E03",
+      "en": {
+        "question": "I still have yesterday’s proposal open. Can I approve it after someone replaced the draft?",
+        "answer": "JT compares the pending request, base version, proposal and cited source versions with the current workspace. If they differ, the task owner must review the current proposal before it can be approved.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L125-L147",
+        "sources": [
+          {
+            "label": "responsible_approval.py · 125–147",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L125-L147"
+          }
+        ],
+        "aliases": [
+          "stale approval tab"
+        ]
+      },
+      "ja": {
+        "question": "開きっぱなしの承認画面で、差し替え前の案を承認できますか。",
+        "answer": "JTは承認依頼、元の版、案の内容、根拠資料の版を現在の状態と照合します。差があれば、業務担当者が現在の案を確認し直す必要があります。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L125-L147",
+        "sources": [
+          {
+            "label": "responsible_approval.py · 125–147",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L125-L147"
+          }
+        ],
+        "aliases": [
+          "古いタブで承認"
+        ]
+      }
+    },
+    {
+      "id": "E04",
+      "en": {
+        "question": "What exactly can the person opening the separate approval link inspect?",
+        "answer": "The preview includes the goal, proposed version, conditions, possible actions, source names, reviewer's note and designated approver. To confirm, the approver must enter the designated name and explicitly confirm the conditions.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L137-L154",
+        "sources": [
+          {
+            "label": "responsible_approval.py · 137–154",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L137-L154"
+          }
+        ],
+        "aliases": [
+          "approval preview"
+        ]
+      },
+      "ja": {
+        "question": "別の承認者に送るリンクには、何が表示されますか。",
+        "answer": "業務の目的、承認予定の版、判断条件、実行可能な対応、資料名、確認者のメモ、指定された承認者名を表示します。確定する際は指定の氏名を入力し、条件を確認したことを明示します。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L137-L154",
+        "sources": [
+          {
+            "label": "responsible_approval.py · 137–154",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L137-L154"
+          }
+        ],
+        "aliases": [
+          "承認者の確認画面"
+        ]
+      }
+    },
+    {
+      "id": "E05",
+      "en": {
+        "question": "If generating a replacement for an incorrect draft fails, can the old draft still be signed?",
+        "answer": "Requesting a correction withdraws the named supplemental draft from approval. Its text and rules are retained, and the old approval link stays inactive even if generating the replacement fails.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/teaching_revision.py#L9-L27",
+        "sources": [
+          {
+            "label": "teaching_revision.py · 9–27",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/teaching_revision.py#L9-L27"
+          }
+        ],
+        "aliases": [
+          "failed draft replacement"
+        ]
+      },
+      "ja": {
+        "question": "誤った補足案を作り直して失敗したら、元の案が承認されてしまいますか。",
+        "answer": "修正の対象に指定した補足案は承認対象から外れます。修正案を生成できなかった場合も元のリンクは無効のままで、以前の文章と条件は記録に残ります。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/teaching_revision.py#L9-L27",
+        "sources": [
+          {
+            "label": "teaching_revision.py · 9–27",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/teaching_revision.py#L9-L27"
+          }
+        ],
+        "aliases": [
+          "条件案の再生成に失敗"
+        ]
+      }
+    },
+    {
+      "id": "E06",
+      "en": {
+        "question": "A practice workflow loops back to the same step. Can I repair the test and compare it fairly?",
+        "answer": "For an eligible stopped baseline, approve the correction before restarting. JT requires the original case order and checks that the saved cases and their starting states still match.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/baseline_recovery.py#L22-L33",
+        "sources": [
+          {
+            "label": "baseline_recovery.py · 22–33",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/baseline_recovery.py#L22-L33"
+          },
+          {
+            "label": "baseline_recovery.py · 48–60",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/baseline_recovery.py#L48-L60"
+          }
+        ],
+        "aliases": [
+          "recover a decision cycle"
+        ]
+      },
+      "ja": {
+        "question": "練習中の処理が同じ段階を繰り返しました。直した後、同じ条件で再検証できますか。",
+        "answer": "対象となる初回の練習が循環やステップ上限で停止した場合、修正内容を承認して再開します。JTは元の案件の順序と、各案件・開始時点の状態が変わっていないことを確認します。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/baseline_recovery.py#L22-L33",
+        "sources": [
+          {
+            "label": "baseline_recovery.py · 22–33",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/baseline_recovery.py#L22-L33"
+          },
+          {
+            "label": "baseline_recovery.py · 48–60",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/baseline_recovery.py#L48-L60"
+          }
+        ],
+        "aliases": [
+          "循環した練習の再開"
+        ]
+      }
+    },
+    {
+      "id": "E07",
+      "en": {
+        "question": "If JT chooses my expected first action but never finishes, is the fresh case counted as a match?",
+        "answer": "No. JT tracks the first action and the eventual stopping point separately. A repeated decision state stops the check; the case is classified as incomplete even if the first action matched.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fresh_check.py#L85-L105",
+        "sources": [
+          {
+            "label": "fresh_check.py · 85–105",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fresh_check.py#L85-L105"
+          },
+          {
+            "label": "fresh_check.py · 119–129",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fresh_check.py#L119-L129"
+          }
+        ],
+        "aliases": [
+          "partial completion"
+        ]
+      },
+      "ja": {
+        "question": "最初の対応だけ合っていて、後続処理が完了しなかった案件も一致に数えますか。",
+        "answer": "新規案件の確認では、最初の対応と終了までの経過を別々に記録します。同じ判断状態を繰り返して停止した場合、初動が期待どおりでも結果は「未完了」です。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fresh_check.py#L85-L105",
+        "sources": [
+          {
+            "label": "fresh_check.py · 85–105",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fresh_check.py#L85-L105"
+          },
+          {
+            "label": "fresh_check.py · 119–129",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fresh_check.py#L119-L129"
+          }
+        ],
+        "aliases": [
+          "初動だけ正解"
+        ]
+      }
+    },
+    {
+      "id": "E08",
+      "en": {
+        "question": "Our manual and the owner's note give opposite instructions. Will JT turn either one into a condition automatically?",
+        "answer": "In a condition discussion, a conflict must cite two distinct passages and include a follow-up question. JT keeps that conflict open. To add a clarification, the reviewer must confirm wording supported by the materials or explicitly supplied by the owner.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/condition_chat.py#L116-L126",
+        "sources": [
+          {
+            "label": "condition_chat.py · 116–126",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/condition_chat.py#L116-L126"
+          },
+          {
+            "label": "condition_chat.py · 146–157",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/condition_chat.py#L146-L157"
+          }
+        ],
+        "aliases": [
+          "conflicting source passages"
+        ]
+      },
+      "ja": {
+        "question": "手順書と担当者メモの指示が正反対です。どちらかがそのまま条件になりますか。",
+        "answer": "判断条件の相談では、矛盾を示す別々の2箇所と確認すべき点を記録します。どちらを採用するかが未解決の間は条件に加えません。根拠のある記載、または担当者が明示した説明を確認して補足します。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/condition_chat.py#L116-L126",
+        "sources": [
+          {
+            "label": "condition_chat.py · 116–126",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/condition_chat.py#L116-L126"
+          },
+          {
+            "label": "condition_chat.py · 146–157",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/condition_chat.py#L146-L157"
+          }
+        ],
+        "aliases": [
+          "資料同士が矛盾"
+        ]
+      }
+    },
+    {
+      "id": "E09",
+      "en": {
+        "question": "What is caught while defining a rule, and what is caught only when two rules meet on a case?",
+        "answer": "JT rejects identical same-priority conditions that name different actions during validation. Different conditions can still overlap on a particular case. If both match at the same priority and require different actions, that case goes to human review.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L89-L94",
+        "sources": [
+          {
+            "label": "models.py · 89–94",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L89-L94"
+          },
+          {
+            "label": "models.py · 170–178",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L170-L178"
+          }
+        ],
+        "aliases": [
+          "rule validation versus execution"
+        ]
+      },
+      "ja": {
+        "question": "条件を作る段階で見つかる矛盾と、案件に当てて初めて見つかる矛盾はどう違いますか。",
+        "answer": "同じ優先順位で条件式が同一なのに対応が異なる案は、条件の検証時に拒否します。別々の条件式が特定案件で同時に成立し、同じ優先順位で対応が割れた場合は、その案件を保留します。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L89-L94",
+        "sources": [
+          {
+            "label": "models.py · 89–94",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L89-L94"
+          },
+          {
+            "label": "models.py · 170–178",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L170-L178"
+          }
+        ],
+        "aliases": [
+          "実行時のルール競合"
+        ]
+      }
+    },
+    {
+      "id": "E10",
+      "en": {
+        "question": "Can an easier rule approve a case when a higher-priority exception is still unknown?",
+        "answer": "JT considers priorities in order. If a rule at the priority being evaluated is unresolved, the engine returns the default hold before consulting a lower-priority permission.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L160-L179",
+        "sources": [
+          {
+            "label": "models.py · 160–179",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L160-L179"
+          }
+        ],
+        "aliases": [
+          "lower priority fallback"
+        ]
+      },
+      "ja": {
+        "question": "優先度の高い例外が未確定でも、緩い一般条件で先へ進めますか。",
+        "answer": "優先順位に沿って評価し、その段階の条件を確定できなければ保留します。下位の許可条件を使ってそのまま進めることはできません。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L160-L179",
+        "sources": [
+          {
+            "label": "models.py · 160–179",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L160-L179"
+          }
+        ],
+        "aliases": [
+          "下位条件へのすり抜け"
+        ]
+      }
+    },
+    {
+      "id": "E11",
+      "en": {
+        "question": "Can an owner introduce a new fact while writing a rule, such as a delivery reference number?",
+        "answer": "Declare and approve the new field before referring to it in a rule. When comparing two fields, both must be declared and have matching types. Ordering comparisons require numeric fields.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L68-L81",
+        "sources": [
+          {
+            "label": "models.py · 68–81",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L68-L81"
+          }
+        ],
+        "aliases": [
+          "undeclared field"
+        ]
+      },
+      "ja": {
+        "question": "例外を登録するときに、新しい項目をそのまま判断式に書けますか。",
+        "answer": "新しい項目は先に定義し、承認してから条件に使います。項目同士を比較する場合は両方の定義と型をそろえ、大小比較には数値項目を使います。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L68-L81",
+        "sources": [
+          {
+            "label": "models.py · 68–81",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L68-L81"
+          }
+        ],
+        "aliases": [
+          "未定義の項目"
+        ]
+      }
+    },
+    {
+      "id": "E12",
+      "en": {
+        "question": "How large can one declared workflow be?",
+        "answer": "A workflow can declare up to 60 input and state fields combined, 100 rules and 20 actions. Field, rule and action identifiers must be unique within their respective sets, and the default action must hold the case for review.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L40-L54",
+        "sources": [
+          {
+            "label": "models.py · 40–54",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L40-L54"
+          }
+        ],
+        "aliases": [
+          "number of rules fields actions"
+        ]
+      },
+      "ja": {
+        "question": "一つの業務に設定できる項目・条件・対応の上限は。",
+        "answer": "入力と状態を合わせて60項目、判断ルール100件、対応20種類までです。項目、ルール、対応はそれぞれ識別子の重複を認めず、既定の対応には人が確認する保留を指定します。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L40-L54",
+        "sources": [
+          {
+            "label": "models.py · 40–54",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L40-L54"
+          }
+        ],
+        "aliases": [
+          "業務定義のサイズ"
+        ]
+      }
+    },
+    {
+      "id": "E13",
+      "en": {
+        "question": "Can the model invent the name of the next responsible person when the source does not say who acts?",
+        "answer": "For a rule that names a follow-up or responsible party, the wording must appear verbatim in a cited passage. The rule validator rejects an unsupported assignment. The owner can supply the missing instruction for review.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L94-L103",
+        "sources": [
+          {
+            "label": "models.py · 94–103",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L94-L103"
+          }
+        ],
+        "aliases": [
+          "invented follow-up owner"
+        ]
+      },
+      "ja": {
+        "question": "次の担当者が資料にないとき、AIが担当者名を補ってルールにできますか。",
+        "answer": "ルールに次の対応や担当者を指定する場合、その記載が引用した原文に含まれる必要があります。裏付けのない担当者指定は検証で拒否されます。担当者が必要な指示を補い、確認に回します。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L94-L103",
+        "sources": [
+          {
+            "label": "models.py · 94–103",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L94-L103"
+          }
+        ],
+        "aliases": [
+          "根拠のない担当者"
+        ]
+      }
+    },
+    {
+      "id": "E14",
+      "en": {
+        "question": "Is an unknown value the same as zero or false?",
+        "answer": "No. An unresolved observation must keep its value null. Zero and false are supplied values of different types; an explicit presence check can distinguish them from missing evidence. Leave an unknown amount blank rather than entering zero.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L27-L38",
+        "sources": [
+          {
+            "label": "models.py · 27–38",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L27-L38"
+          },
+          {
+            "label": "models.py · 121–139",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L121-L139"
+          }
+        ],
+        "aliases": [
+          "null versus zero"
+        ]
+      },
+      "ja": {
+        "question": "不明な金額には0、確認できない項目には「いいえ」を入れてよいですか。",
+        "answer": "未確定の値は未入力として保持します。金額の0や真偽値の「いいえ」は、それぞれ確認できた値です。値の有無を調べる条件では、未入力と区別します。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L27-L38",
+        "sources": [
+          {
+            "label": "models.py · 27–38",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L27-L38"
+          },
+          {
+            "label": "models.py · 121–139",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L121-L139"
+          }
+        ],
+        "aliases": [
+          "不明とゼロ"
+        ]
+      }
+    },
+    {
+      "id": "E15",
+      "en": {
+        "question": "Does a handover file contain private material even if the recipient cannot open my workspace?",
+        "answer": "Yes. It includes the selected case facts, starting state, approved conditions and cited quotations, with their source names and locations. Check those contents before sharing the file with a recipient.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L38-L48",
+        "sources": [
+          {
+            "label": "handoff_packet.py · 38–48",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L38-L48"
+          },
+          {
+            "label": "handoff_packet.py · 59–76",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L59-L76"
+          }
+        ],
+        "aliases": [
+          "contents of exported packet"
+        ]
+      },
+      "ja": {
+        "question": "引継ぎファイルを渡すと、元の業務画面を開けない相手にも何が見えますか。",
+        "answer": "選んだ案件の入力値と開始状態、承認済み条件、引用文、資料名と参照箇所が入ります。受け手に渡す前に、その案件と引用内容を共有してよいか確認してください。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L38-L48",
+        "sources": [
+          {
+            "label": "handoff_packet.py · 38–48",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L38-L48"
+          },
+          {
+            "label": "handoff_packet.py · 59–76",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L59-L76"
+          }
+        ],
+        "aliases": [
+          "引継ぎファイルの中身"
+        ]
+      }
+    },
+    {
+      "id": "E16",
+      "en": {
+        "question": "Does importing a matching handover response prove who answered?",
+        "answer": "JT checks the response against the request issued by the workspace and checks the file digests. The resulting handover record explicitly marks the respondent's identity as unverified. Use a separate identity check when respondent identity matters.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L127-L155",
+        "sources": [
+          {
+            "label": "handoff_packet.py · 127–155",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L127-L155"
+          }
+        ],
+        "aliases": [
+          "handover identity"
+        ]
+      },
+      "ja": {
+        "question": "引継ぎ回答を取り込めたら、回答者本人の認証も済んでいますか。",
+        "answer": "JTは元の依頼と回答の対応、ファイルの整合性を確認します。引継ぎ記録では回答者の本人確認は未実施として扱います。本人確認が必要な運用では別途確認してください。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L127-L155",
+        "sources": [
+          {
+            "label": "handoff_packet.py · 127–155",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L127-L155"
+          }
+        ],
+        "aliases": [
+          "回答者の本人確認"
+        ]
+      }
+    },
+    {
+      "id": "E17",
+      "en": {
+        "question": "I changed the case title. Why can’t I issue the same facts as a fresh handover again?",
+        "answer": "The reservation uses a fingerprint of the facts. JT rejects facts already used in a saved check or existing case. In one version, an identical reserved request can return the existing packet; a conflicting request for those facts is blocked.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L97-L114",
+        "sources": [
+          {
+            "label": "handoff_packet.py · 97–114",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L97-L114"
+          }
+        ],
+        "aliases": [
+          "duplicate handover input"
+        ]
+      },
+      "ja": {
+        "question": "案件名を変えたのに、同じ内容で新しい引継ぎ問題を作れないのはなぜですか。",
+        "answer": "重複の判定には案件名ではなく入力値を使います。確認済みの案件や既存案件と同じ入力は再出題できません。同じ版で予約済みの依頼と完全に同じなら既存ファイルを返し、同じ入力に別の依頼が重なると受付を止めます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L97-L114",
+        "sources": [
+          {
+            "label": "handoff_packet.py · 97–114",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L97-L114"
+          }
+        ],
+        "aliases": [
+          "引継ぎ問題の重複"
+        ]
+      }
+    },
+    {
+      "id": "E18",
+      "en": {
+        "question": "Can I issue unlimited handover packets and collect answers later?",
+        "answer": "A workspace allows up to 20 issued requests. Outstanding requests reserve fresh-case check slots. If all 20 slots are saved or reserved, JT stops accepting additional requests in that workspace.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L103-L116",
+        "sources": [
+          {
+            "label": "handoff_packet.py · 103–116",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L103-L116"
+          }
+        ],
+        "aliases": [
+          "limit on outstanding handovers"
+        ]
+      },
+      "ja": {
+        "question": "引継ぎ問題だけ先に大量発行し、後でまとめて回答を回収できますか。",
+        "answer": "一つのワークスペースで発行できる依頼は20件までです。未回答の依頼も新規案件の確認枠を予約します。保存済みと予約済みの合計で20枠を使うと、追加発行を停止します。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L103-L116",
+        "sources": [
+          {
+            "label": "handoff_packet.py · 103–116",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L103-L116"
+          }
+        ],
+        "aliases": [
+          "未回答を含む発行件数"
+        ]
+      }
+    },
+    {
+      "id": "E19",
+      "en": {
+        "question": "I know the hotel total and the company prepayment. May I subtract them to fill in the missing employee payment?",
+        "answer": "Under the published expense procedure, request evidence that explicitly states who paid and the payment status. Subtracting the company portion could give a plausible amount without showing that the employee actually paid it.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/expense_review_usd139/source_sop.txt#L7-L14",
+        "sources": [
+          {
+            "label": "source_sop.txt · 7–14",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/expense_review_usd139/source_sop.txt#L7-L14"
+          }
+        ],
+        "aliases": [
+          "infer payer from balance"
+        ]
+      },
+      "ja": {
+        "question": "ホテルの総額と会社前払額が分かるなら、差額を本人支払額にしてよいですか。",
+        "answer": "公開した経費手順では、誰がいくら支払い、支払済みかを明記した資料を求めます。差額が計算できても、本人が実際に支払ったことは確認できないためです。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/expense_review_usd139/source_sop.txt#L7-L14",
+        "sources": [
+          {
+            "label": "source_sop.txt · 7–14",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/expense_review_usd139/source_sop.txt#L7-L14"
+          }
+        ],
+        "aliases": [
+          "本人負担の逆算"
+        ]
+      }
+    },
+    {
+      "id": "E20",
+      "en": {
+        "question": "The amount matches, but the hotel guest is a different person. Should it go to the manager or back to the claimant?",
+        "answer": "A known guest-name mismatch goes back for correction. A change in an approved stay date is a different exception that needs a manager's decision. Matching amounts settle neither issue.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/expense_review_usd139/source_sop.txt#L5-L12",
+        "sources": [
+          {
+            "label": "source_sop.txt · 5–12",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/expense_review_usd139/source_sop.txt#L5-L12"
+          }
+        ],
+        "aliases": [
+          "wrong guest name"
+        ]
+      },
+      "ja": {
+        "question": "金額は一致していますが、宿泊者が別人です。上長確認と申請者への訂正依頼のどちらですか。",
+        "answer": "宿泊者名が申請者と異なると判明していれば訂正に戻します。宿泊日程の変更なら上長判断です。請求額と支払額が合っていても、この違いは残ります。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/expense_review_usd139/source_sop.txt#L5-L12",
+        "sources": [
+          {
+            "label": "source_sop.txt · 5–12",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/expense_review_usd139/source_sop.txt#L5-L12"
+          }
+        ],
+        "aliases": [
+          "宿泊者名の不一致"
+        ]
+      }
+    },
+    {
+      "id": "E21",
+      "en": {
+        "question": "Can I compare a yen claim with a US-dollar receipt using today's exchange rate?",
+        "answer": "The published hotel expense workflow uses USD for every amount and performs no currency conversion. A different workflow would need an approved exchange-rate source, applicable date and rounding policy before the amounts could be compared.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/expense_review_usd139/source_sop.txt#L7-L14",
+        "sources": [
+          {
+            "label": "source_sop.txt · 7–14",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/expense_review_usd139/source_sop.txt#L7-L14"
+          }
+        ],
+        "aliases": [
+          "currency conversion"
+        ]
+      },
+      "ja": {
+        "question": "円の申請額と米ドルの領収書を当日のレートで比較できますか。",
+        "answer": "公開中の宿泊費の例はすべて米ドルで、為替換算を行いません。複数通貨の業務なら、比較に先立ち、どのレートと日付を用いるか、端数をどう扱うかを業務側で決める必要があります。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/expense_review_usd139/source_sop.txt#L7-L14",
+        "sources": [
+          {
+            "label": "source_sop.txt · 7–14",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/expense_review_usd139/source_sop.txt#L7-L14"
+          }
+        ],
+        "aliases": [
+          "為替換算"
+        ]
+      }
+    },
+    {
+      "id": "E22",
+      "en": {
+        "question": "Does the $1 discrepancy belong to the four claims that were replayed?",
+        "answer": "It was a separate reading test. Sam's original claim and payment were $348. In the modified document, payment was $349 against the same $348 claim. The four-claim comparison tested the effect of the approved receipt condition.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L5-L13",
+        "sources": [
+          {
+            "label": "finale-recheck.md · 5–13",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L5-L13"
+          },
+          {
+            "label": "finale-recheck.md · 15–26",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L15-L26"
+          }
+        ],
+        "aliases": [
+          "was Sam’s original amount wrong"
+        ]
+      },
+      "ja": {
+        "question": "1ドル差は、承認前後で比較した4件の中で見つかったのですか。",
+        "answer": "1ドル差は別の読解テストです。Samさんの元の申請と本人支払は348ドルでした。領収書の支払額だけ349ドルに変え、348ドルの申請と照合しました。4件の比較で確かめたのは、本人宛領収書の条件を承認した効果です。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L5-L13",
+        "sources": [
+          {
+            "label": "finale-recheck.md · 5–13",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L5-L13"
+          },
+          {
+            "label": "finale-recheck.md · 15–26",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L15-L26"
+          }
+        ],
+        "aliases": [
+          "Samの元データの金額"
+        ]
+      }
+    },
+    {
+      "id": "E23",
+      "en": {
+        "question": "Why is Jordan’s record described as a replay?",
+        "answer": "Jordan’s attachment was revised to contain only a booking confirmation. The public exhibit applies both rule versions to that revised attachment; both require the final hotel receipt. Eight of the ten displayed actions come from the original runs.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L17-L26",
+        "sources": [
+          {
+            "label": "finale-recheck.md · 17–26",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L17-L26"
+          }
+        ],
+        "aliases": [
+          "replacement booking attachment"
+        ]
+      },
+      "ja": {
+        "question": "Jordanさんの結果が「再実行」とされている理由は何ですか。",
+        "answer": "Jordanさんの添付を予約確認書だけの資料に差し替え、条件の補足前と承認後の両方で再評価したためです。どちらもホテルの最終領収書待ちでした。表示される10判断のうち、残る8判断は当初の実行記録です。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L17-L26",
+        "sources": [
+          {
+            "label": "finale-recheck.md · 17–26",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L17-L26"
+          }
+        ],
+        "aliases": [
+          "予約確認だけの差替資料"
+        ]
+      }
+    },
+    {
+      "id": "E24",
+      "en": {
+        "question": "The delivery reference changed but nobody verified the delivery. Can the repeated invoice go forward?",
+        "answer": "Hold it. The duplicate-number exception requires a verified supplier, an active staged-billing agreement, a different delivery reference and verified delivery. A new reference on its own does not satisfy the exception.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/invoice_routing/expert_teaching_reference.txt#L1",
+        "sources": [
+          {
+            "label": "expert_teaching_reference.txt · 1",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/invoice_routing/expert_teaching_reference.txt#L1"
+          }
+        ],
+        "aliases": [
+          "distinct but unverified delivery"
+        ]
+      },
+      "ja": {
+        "question": "納品番号が前回と違えば、未検収でも重複番号の請求書を回せますか。",
+        "answer": "保留します。取引先を確認済みで、分割請求の取り決めが有効、前回と異なる納品を示し、さらに納品自体を確認済みであることが必要です。納品番号の違いだけでは条件を満たしません。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/invoice_routing/expert_teaching_reference.txt#L1",
+        "sources": [
+          {
+            "label": "expert_teaching_reference.txt · 1",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/invoice_routing/expert_teaching_reference.txt#L1"
+          }
+        ],
+        "aliases": [
+          "異なる納品番号だが未確認"
+        ]
+      }
+    },
+    {
+      "id": "E25",
+      "en": {
+        "question": "Did one or two claims complete the document check after clarification?",
+        "answer": "Ask separately how many were complete after clarification and how many newly reached that state. In the four-claim example, Alex was already complete. Sam joined Alex, so the total was two and the increase was one.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/comparison_answer.py#L37-L50",
+        "sources": [
+          {
+            "label": "comparison_answer.py · 37–50",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/comparison_answer.py#L37-L50"
+          },
+          {
+            "label": "comparison_answer.py · 56–63",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/comparison_answer.py#L56-L63"
+          },
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L13-L22",
+            "label": "finale-recheck.md · 13–22"
+          }
+        ],
+        "aliases": [
+          "total versus newly completed"
+        ]
+      },
+      "ja": {
+        "question": "補足後の書類確認完了は1件ですか、2件ですか。",
+        "answer": "「補足後の合計」と「新たに完了した件数」を分けます。4件の例ではAlexさんが元から完了し、Samさんが新たに完了しました。補足後の合計は2件、増加は1件です。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/comparison_answer.py#L37-L50",
+        "sources": [
+          {
+            "label": "comparison_answer.py · 37–50",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/comparison_answer.py#L37-L50"
+          },
+          {
+            "label": "comparison_answer.py · 56–63",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/comparison_answer.py#L56-L63"
+          },
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L13-L22",
+            "label": "finale-recheck.md · 13–22"
+          }
+        ],
+        "aliases": [
+          "補足後の合計と純増"
+        ]
+      }
+    },
+    {
+      "id": "E26",
+      "en": {
+        "question": "Is the person who explained the policy always the person who wrote it or approved it?",
+        "answer": "Those are separate roles. The comparison can use the recorded source text, the recorded approval and any named explanation provider attached to the relevant passage. The explanation provider is self-reported; a rule approval record concerns the guidance, not a particular payment.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/comparison_answer.py#L30-L34",
+        "sources": [
+          {
+            "label": "comparison_answer.py · 30–34",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/comparison_answer.py#L30-L34"
+          },
+          {
+            "label": "comparison_answer.py · 47–55",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/comparison_answer.py#L47-L55"
+          }
+        ],
+        "aliases": [
+          "author explainer approver"
+        ]
+      },
+      "ja": {
+        "question": "説明した人、文章を書いた人、承認した人は同じ人として扱われますか。",
+        "answer": "それぞれ別の立場として扱います。原文、承認記録、該当箇所に記録された説明者を照合できます。説明者の記録は申告に基づきます。条件の承認者名は、個別案件の支払いを承認した人の記録とは別です。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/comparison_answer.py#L30-L34",
+        "sources": [
+          {
+            "label": "comparison_answer.py · 30–34",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/comparison_answer.py#L30-L34"
+          },
+          {
+            "label": "comparison_answer.py · 47–55",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/comparison_answer.py#L47-L55"
+          }
+        ],
+        "aliases": [
+          "説明者と承認者と作成者"
+        ]
+      }
+    },
+    {
+      "id": "E27",
+      "en": {
+        "question": "Why can a small comparison be refused before any cases run?",
+        "answer": "The public live planner counts the selected cases, repeats, permitted model attempts and any preparation for a before-and-after comparison. A plan that exceeds the remaining allowance must be reduced. Running an approved rule uses zero model calls per case; preparing new questions or guidance can still consume calls.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/run_capacity.py#L50-L86",
+        "sources": [
+          {
+            "label": "run_capacity.py · 50–86",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/run_capacity.py#L50-L86"
+          }
+        ],
+        "aliases": [
+          "not enough remaining allowance"
+        ]
+      },
+      "ja": {
+        "question": "少数の案件なのに、比較を開始する前に利用枠不足になるのはなぜですか。",
+        "answer": "公開環境の事前確認では案件数のほか、繰り返し、モデルの再試行、比較前の質問・条件案の作成も見込みます。枠を超える場合は件数を減らします。承認済み条件の適用は案件ごとのモデル呼び出しが0回でも、新たな質問や条件案の準備には呼び出しが発生します。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/run_capacity.py#L50-L86",
+        "sources": [
+          {
+            "label": "run_capacity.py · 50–86",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/run_capacity.py#L50-L86"
+          }
+        ],
+        "aliases": [
+          "残り枠の事前判定"
+        ]
+      }
+    },
+    {
+      "id": "E28",
+      "en": {
+        "question": "If we disable the per-browser call ceiling, does that remove all budget protection?",
+        "answer": "No. Setting the public-session call limit to zero lifts the per-browser ceilings. The cumulative spend limit and daily model-judgment limits still apply, and attempts are recorded.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L29-L41",
+        "sources": [
+          {
+            "label": "architecture.md · 29–41",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L29-L41"
+          }
+        ],
+        "aliases": [
+          "unlimited public session"
+        ]
+      },
+      "ja": {
+        "question": "ブラウザ単位の利用上限を解除すると、全体の予算制限もなくなりますか。",
+        "answer": "公開セッションの上限を0に設定すると、そのブラウザ単位の制限が解除されます。全体の累積費用と1日当たりのモデル判断回数には引き続き上限があり、試行履歴も残ります。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L29-L41",
+        "sources": [
+          {
+            "label": "architecture.md · 29–41",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L29-L41"
+          }
+        ],
+        "aliases": [
+          "セッション上限ゼロ"
+        ]
+      }
+    },
+    {
+      "id": "E29",
+      "en": {
+        "question": "Does private storage mean our customer documents are guaranteed to stay in Japan?",
+        "answer": "The Cloud edition stores originals privately and uses Vertex AI’s global model location. For customer records, the permitted processing locations, retention and access requirements must be agreed with the customer before deployment. Private storage alone does not establish a country-only processing guarantee.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#L124-L138",
+        "sources": [
+          {
+            "label": "jury-qa-en.md · 124–138",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#L124-L138"
+          }
+        ],
+        "aliases": [
+          "country of processing data residency"
+        ]
+      },
+      "ja": {
+        "question": "原資料の保管が非公開なら、日本国内だけで処理される保証もありますか。",
+        "answer": "Cloud版は原資料を非公開で保管し、モデルにはVertex AIのグローバルロケーションを使います。顧客資料の利用前に、許可する処理地域、保存期間、アクセス条件を合意する必要があります。非公開設定だけで国内限定処理を保証するものではありません。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#L136-L138",
+        "sources": [
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#L136-L138",
+            "label": "jury-qa-ja.md · 136–138"
+          }
+        ],
+        "aliases": [
+          "データ所在地と保存国"
+        ]
+      }
+    },
+    {
+      "id": "E30",
+      "en": {
+        "question": "Did the SE100 really read a new document in 91 milliseconds?",
+        "answer": "The 91 ms result retrieved Sam's saved claim amount; 94 ms retrieved the reason for his hold. Both are single local service-response measurements. A separate CPU model test generated an answer in 16.5 seconds after a 2.3-second model load.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L9-L20",
+        "sources": [
+          {
+            "label": "VERIFICATION.md · 9–20",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L9-L20"
+          }
+        ],
+        "aliases": [
+          "offline inference latency"
+        ]
+      },
+      "ja": {
+        "question": "SE100は新しい資料を91ミリ秒で読解できたのですか。",
+        "answer": "91ミリ秒はSamさんの保存済み申請額を取得した時間、94ミリ秒は保留理由の取得時間です。各1回、装置内サービスの応答を測りました。別のCPU推論テストではモデル読込が2.3秒、回答生成が16.5秒でした。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L9-L20",
+        "sources": [
+          {
+            "label": "VERIFICATION.md · 9–20",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L9-L20"
+          }
+        ],
+        "aliases": [
+          "オフライン推論の実測時間"
+        ]
+      }
+    },
+    {
+      "id": "E31",
+      "en": {
+        "question": "What happens on the SE100 when a recorded instruction contradicts the written procedure?",
+        "answer": "In the local recording test, JT cited line 2 of the procedure and 1.00–1.75 seconds of the video. It blocked the automatic draft. After a reviewer selected and approved the recorded exception, the affected case was held for review.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L22-L34",
+        "sources": [
+          {
+            "label": "VERIFICATION.md · 22–34",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L22-L34"
+          }
+        ],
+        "aliases": [
+          "on-device video evidence conflict"
+        ]
+      },
+      "ja": {
+        "question": "SE100版で、録画の指示と文書の手順が食い違った事例はありますか。",
+        "answer": "装置向けの検証では、手順書2行目と動画の1.00～1.75秒を根拠として表示し、条件案の自動作成を止めました。確認者が録画にある例外を選んで承認した後、該当案件は確認のため保留になりました。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L22-L34",
+        "sources": [
+          {
+            "label": "VERIFICATION.md · 22–34",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L22-L34"
+          }
+        ],
+        "aliases": [
+          "動画と手順書の矛盾"
+        ]
+      }
+    },
+    {
+      "id": "E32",
+      "en": {
+        "question": "My PDF opens but JT asks for another file. What can I change?",
+        "answer": "The Cloud reader accepts unencrypted PDFs of one to ten pages with extractable text. For a scan, submit the relevant page as PNG or JPEG. For a long manual, select the relevant pages and keep the procedure and its exceptions together.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/adapters/evidence.py#L31-L46",
+        "sources": [
+          {
+            "label": "evidence.py · 31–46",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/adapters/evidence.py#L31-L46"
+          }
+        ],
+        "aliases": [
+          "password-protected or scanned PDF"
+        ]
+      },
+      "ja": {
+        "question": "手元ではPDFが開けるのにJTに取り込めません。何を確認すればよいですか。",
+        "answer": "Cloud版で受け付けるPDFは、パスワード不要でテキストを抽出できる1～10ページの資料です。スキャン原稿は該当ページをPNGかJPEGにします。長い手順書は例外の記載も含めて必要ページを選んでください。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/adapters/evidence.py#L31-L46",
+        "sources": [
+          {
+            "label": "evidence.py · 31–46",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/adapters/evidence.py#L31-L46"
+          }
+        ],
+        "aliases": [
+          "パスワード付きのPDF"
+        ]
+      }
+    },
+    {
+      "id": "E33",
+      "en": {
+        "question": "Will renaming an audio file to .mp4 let JT read an interview?",
+        "answer": "The upload check inspects the actual recording and requires a video track and a duration of at most 60 seconds. For an audio-only explanation, you can submit the interviewer's checked transcript as UTF-8 text.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/adapters/evidence.py#L21-L37",
+        "sources": [
+          {
+            "label": "evidence.py · 21–37",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/adapters/evidence.py#L21-L37"
+          },
+          {
+            "label": "evidence.py · 54–64",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/adapters/evidence.py#L54-L64"
+          }
+        ],
+        "aliases": [
+          "audio only recording"
+        ]
+      },
+      "ja": {
+        "question": "音声だけの聞き取り録音をMP4に改名すれば読めますか。",
+        "answer": "録画は拡張子に加えて実データも検査し、映像トラックがあり長さ60秒以内であることを確認します。音声だけの場合は、担当者が確認した書き起こしをUTF-8のテキストとして取り込めます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/adapters/evidence.py#L21-L37",
+        "sources": [
+          {
+            "label": "evidence.py · 21–37",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/adapters/evidence.py#L21-L37"
+          },
+          {
+            "label": "evidence.py · 54–64",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/adapters/evidence.py#L54-L64"
+          }
+        ],
+        "aliases": [
+          "音声のみのファイル"
+        ]
+      }
+    },
+    {
+      "id": "E34",
+      "en": {
+        "question": "I have a review request number. Does that prove a usable result was saved?",
+        "answer": "A request number identifies a job. Reading the completed result also requires the owning session, completed status, a matching trace identifier and the same source hashes. A pending job or an inconsistent saved result cannot be presented as a completed review.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/review_jobs.py#L209-L224",
+        "sources": [
+          {
+            "label": "review_jobs.py · 209–224",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/review_jobs.py#L209-L224"
+          }
+        ],
+        "aliases": [
+          "pending job evidence"
+        ]
+      },
+      "ja": {
+        "question": "読解の受付番号があれば、正式な結果が保存された証拠ですか。",
+        "answer": "受付番号は依頼を識別するものです。完了結果を開く際には、作成元のセッション、処理完了状態、実行記録の番号と原資料の版の一致を確認します。処理中の依頼や照合できない結果は完了扱いにしません。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/review_jobs.py#L209-L224",
+        "sources": [
+          {
+            "label": "review_jobs.py · 209–224",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/review_jobs.py#L209-L224"
+          }
+        ],
+        "aliases": [
+          "受付番号と完了の違い"
+        ]
+      }
+    },
+    {
+      "id": "E35",
+      "en": {
+        "question": "Did Gemini see the expected answer while solving the benchmark cases?",
+        "answer": "Expected labels were excluded from solver and teaching prompts. Each arm used the same frozen cases and starting states. The 24 distinct cases were repeated three times per arm, so the repeats measure repeated execution, not 72 independent cases.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/EVALUATION_REPORT.md#L7-L21",
+        "sources": [
+          {
+            "label": "EVALUATION_REPORT.md · 7–21",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/EVALUATION_REPORT.md#L7-L21"
+          },
+          {
+            "label": "EVALUATION_REPORT.md · 25–35",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/EVALUATION_REPORT.md#L25-L35"
+          }
+        ],
+        "aliases": [
+          "answer key leakage"
+        ]
+      },
+      "ja": {
+        "question": "比較試験のGeminiに、正解ラベルが見えていたのですか。",
+        "answer": "旧版の比較試験では、案件を解く指示にも条件を教える指示にも正解ラベルを含めていません。各方式の案件と開始状態を固定しました。24件を各方式で3回試しており、独立した72案件としては数えません。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/EVALUATION_REPORT.md#L7-L21",
+        "sources": [
+          {
+            "label": "EVALUATION_REPORT.md · 7–21",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/EVALUATION_REPORT.md#L7-L21"
+          },
+          {
+            "label": "EVALUATION_REPORT.md · 25–35",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/EVALUATION_REPORT.md#L25-L35"
+          }
+        ],
+        "aliases": [
+          "正解の混入"
+        ]
+      }
+    },
+    {
+      "id": "E36",
+      "en": {
+        "question": "Does approving one worker’s explanation retrain Gemini for everyone?",
+        "answer": "JT does not fine-tune Gemini on an approval. It records an approved set of conditions for the workflow and applies its declared actions to isolated case state. The approved source and rule version can be inspected for each decision.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/EVALUATION_REPORT.md#L23-L35",
+        "sources": [
+          {
+            "label": "EVALUATION_REPORT.md · 23–35",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/EVALUATION_REPORT.md#L23-L35"
+          }
+        ],
+        "aliases": [
+          "fine-tuning after approval"
+        ]
+      },
+      "ja": {
+        "question": "担当者の説明を承認すると、Gemini自体が学習してほかの利用者の応答まで変わりますか。",
+        "answer": "JTは承認のたびにGeminiを再学習させません。その業務の判断条件を承認済みの版として記録し、定義済みの対応を案件の状態に反映します。各判断がどの版と根拠を使ったかを確認できます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/EVALUATION_REPORT.md#L23-L35",
+        "sources": [
+          {
+            "label": "EVALUATION_REPORT.md · 23–35",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/EVALUATION_REPORT.md#L23-L35"
+          }
+        ],
+        "aliases": [
+          "承認によるモデルの再学習"
+        ]
+      }
+    },
+    {
+      "id": "E37",
+      "en": {
+        "question": "I confirmed a suggestion in the conditions discussion. What did that confirmation save?",
+        "answer": "A documented or explicitly supplied clarification can be added as a text source once confirmed. JT verifies that the discussion still belongs to the current materials and rule version. This saves supporting wording for review; activating a rule requires approval of the proposal.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/condition_chat.py#L113-L126",
+        "sources": [
+          {
+            "label": "condition_chat.py · 113–126",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/condition_chat.py#L113-L126"
+          },
+          {
+            "label": "condition_chat.py · 146–164",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/condition_chat.py#L146-L164"
+          },
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/condition_chat.py#L165-L176",
+            "label": "condition_chat.py · 165–176"
+          }
+        ],
+        "aliases": [
+          "add a conversation as source"
+        ]
+      },
+      "ja": {
+        "question": "条件の相談で補足を確認しました。その操作で何が保存されますか。",
+        "answer": "資料に記載された条件、または担当者が明示した説明を、確認後にテキスト資料として追加します。その相談が現在の資料・条件の版に対応しているか照合します。保存した説明をルールとして有効にするには、案の承認が必要です。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/condition_chat.py#L113-L126",
+        "sources": [
+          {
+            "label": "condition_chat.py · 113–126",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/condition_chat.py#L113-L126"
+          },
+          {
+            "label": "condition_chat.py · 146–164",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/condition_chat.py#L146-L164"
+          },
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/condition_chat.py#L165-L176",
+            "label": "condition_chat.py · 165–176"
+          }
+        ],
+        "aliases": [
+          "会話を根拠として追加"
+        ]
+      }
+    },
+    {
+      "id": "E38",
+      "en": {
+        "question": "Can I ask for a count filtered by a fact the comparison never recorded?",
+        "answer": "JT uses the supported groups and recorded fields for the requested count. If it cannot express the filter with those facts, the lookup should report that the answer is unavailable. Counting every case would answer a different question.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/comparison_answer.py#L35-L46",
+        "sources": [
+          {
+            "label": "comparison_answer.py · 35–46",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/comparison_answer.py#L35-L46"
+          },
+          {
+            "label": "comparison_answer.py · 57–66",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/comparison_answer.py#L57-L66"
+          }
+        ],
+        "aliases": [
+          "unsupported filter"
+        ]
+      },
+      "ja": {
+        "question": "比較記録にない条件で絞り込んで件数を聞いたら、どうなりますか。",
+        "answer": "件数の照会には記録された分類と入力項目を使います。指定の条件を記録に結び付けられなければ、その条件の件数は回答できません。絞り込みを外して全件数を代わりに返すことはしません。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/comparison_answer.py#L35-L46",
+        "sources": [
+          {
+            "label": "comparison_answer.py · 35–46",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/comparison_answer.py#L35-L46"
+          },
+          {
+            "label": "comparison_answer.py · 57–66",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/comparison_answer.py#L57-L66"
+          }
+        ],
+        "aliases": [
+          "存在しない項目で集計"
+        ]
+      }
+    },
+    {
+      "id": "E39",
+      "en": {
+        "question": "My importer omitted a field because we do not know its value. How should a new case represent it?",
+        "answer": "A fresh case must supply each declared field for the facts and starting state. Use an explicit null for an unknown value. The endpoint checks the supplied field names and validates field types before running the comparison.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fresh_check.py#L146-L163",
+        "sources": [
+          {
+            "label": "fresh_check.py · 146–163",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fresh_check.py#L146-L163"
+          }
+        ],
+        "aliases": [
+          "missing key versus unknown"
+        ]
+      },
+      "ja": {
+        "question": "新規案件で値が分からない項目は、項目ごと省略してよいですか。",
+        "answer": "新規案件の登録時には、定義済みの入力・開始状態の項目をすべて渡し、不明な値をnullにします。JTは項目名と型を検査してから確認に進みます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fresh_check.py#L146-L163",
+        "sources": [
+          {
+            "label": "fresh_check.py · 146–163",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fresh_check.py#L146-L163"
+          }
+        ],
+        "aliases": [
+          "未入力のフィールドを省略"
+        ]
+      }
+    },
+    {
+      "id": "E40",
+      "en": {
+        "question": "Can we treat the history table as a permanent compliance archive?",
+        "answer": "Finalized snapshots cannot be overwritten. The workspace owner can explicitly confirm deletion of named history snapshots, while active work and test results remain. A permanent retention requirement needs separate controls.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/history.py#L15-L39",
+        "sources": [
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/history.py#L15-L39",
+            "label": "history.py · 15–39"
+          },
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/history.py#L92-L115",
+            "label": "history.py · 92–115"
+          }
+        ],
+        "aliases": [
+          "immutable audit log guarantee"
+        ]
+      },
+      "ja": {
+        "question": "履歴は、削除不能の監査保管庫として使えますか。",
+        "answer": "確定済みの記録は上書きできません。一方で、作業中の内容とテスト結果を残し、所有者が明示的に確認して指定の履歴だけを削除する機能があります。永久保存が必要な業務には別途保管の仕組みが必要です。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/history.py#L15-L39",
+        "sources": [
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/history.py#L15-L39",
+            "label": "history.py · 15–39"
+          },
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/history.py#L92-L115",
+            "label": "history.py · 92–115"
+          }
+        ],
+        "aliases": [
+          "永続保存の保証"
+        ]
+      }
+    },
+    {
+      "id": "E41",
+      "en": {
+        "question": "Who actually writes the question when I compare two decisions by the same expert?",
+        "answer": "In the two-case comparison, Gemini can select the question angle and up to three relevant recorded fields. JT validates that choice and constructs the displayed wording in English or Japanese. The separately recorded Rowan material review includes the question Gemini itself returned.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/contrast_question.py#L207-L239",
+        "sources": [
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/contrast_question.py#L207-L239",
+            "label": "contrast_question.py · 207–239"
+          },
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/rowan-review.json#L17-L35",
+            "label": "rowan-review.json · 17–35"
+          }
+        ],
+        "aliases": [
+          "model writes every word"
+        ]
+      },
+      "ja": {
+        "question": "同じ担当者の2案件を比べる画面で、質問文はすべてGeminiが書くのですか。",
+        "answer": "2案件の比較では、Geminiが質問の着眼点と最大3つの関連項目を選び、JTがその選択を検証して英語または日本語の質問文を組み立てます。別途記録したRowanさんの資料読解では、Geminiが実際に返した質問文を確認できます。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/contrast_question.py#L207-L239",
+        "sources": [
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/contrast_question.py#L207-L239",
+            "label": "contrast_question.py · 207–239"
+          },
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/rowan-review.json#L17-L35",
+            "label": "rowan-review.json · 17–35"
+          }
+        ],
+        "aliases": [
+          "質問文の生成元"
+        ]
+      }
+    },
+    {
+      "id": "E42",
+      "en": {
+        "question": "What if somebody corrects the underlying case while JT is preparing a comparison question?",
+        "answer": "The test changed a case fact during generation; JT rejected the stale question and saved no question. A separate test changed a saved action receipt. The old contrast could no longer support a question, a teaching draft or approval.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/tests/test_contrast_question.py#L124-L146",
+        "sources": [
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/tests/test_contrast_question.py#L124-L146",
+            "label": "test_contrast_question.py · 124–146"
+          }
+        ],
+        "aliases": [
+          "concurrent edit during generation"
+        ]
+      },
+      "ja": {
+        "question": "質問を作っている途中で、元案件の事実が訂正されたらどうなりますか。",
+        "answer": "2件比較の検証では、質問生成中に案件の事実を変更すると、元の状態で作った質問は保存されませんでした。実行結果の記録を変更した別の検証では、古い比較を使った質問・補足案・承認も停止しました。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/tests/test_contrast_question.py#L124-L146",
+        "sources": [
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/tests/test_contrast_question.py#L124-L146",
+            "label": "test_contrast_question.py · 124–146"
+          }
+        ],
+        "aliases": [
+          "生成中の案件変更"
+        ]
+      }
+    },
+    {
+      "id": "E43",
+      "en": {
+        "question": "Can I keep discussing my uploaded materials with Gemini if I start the cloud app in local simulation mode?",
+        "answer": "The Cloud edition's condition discussion requires a live Gemini adapter. With the simulation adapter, this operation reports that a live connection is required. New matter should be discussed in a live workspace with its source material attached.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/condition_chat.py#L69-L83",
+        "sources": [
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/condition_chat.py#L69-L83",
+            "label": "condition_chat.py · 69–83"
+          }
+        ],
+        "aliases": [
+          "offline condition discussion"
+        ]
+      },
+      "ja": {
+        "question": "Cloud版のローカルシミュレーションで、資料をもとにGeminiと条件を相談できますか。",
+        "answer": "Cloud版で資料をもとに条件を相談する機能は、Geminiとの接続を必要とします。シミュレーションでは接続が必要であることを表示します。新しい資料について相談する場合は、AIに接続した作業画面に資料を追加します。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/condition_chat.py#L69-L83",
+        "sources": [
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/condition_chat.py#L69-L83",
+            "label": "condition_chat.py · 69–83"
+          }
+        ],
+        "aliases": [
+          "模擬モードで条件相談"
+        ]
+      }
+    },
+    {
+      "id": "E44",
+      "en": {
+        "question": "Two different staff members disagreed. Can I record that as a same-expert contrast?",
+        "answer": "Use this particular comparison only when the same reviewer was observed to proceed on one case and hold the other. The recorded JT starting state and initial action must also match. Two people's disagreement is a different observation and should be reviewed as such.",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/contrast_question.py#L45-L55",
+        "sources": [
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/contrast_question.py#L45-L55",
+            "label": "contrast_question.py · 45–55"
+          },
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/contrast_question.py#L198-L203",
+            "label": "contrast_question.py · 198–203"
+          }
+        ],
+        "aliases": [
+          "disagreements between reviewers"
+        ]
+      },
+      "ja": {
+        "question": "別々の2人の判断が分かれました。「同じ担当者の判断差」として登録できますか。",
+        "answer": "この比較は同じ担当者が一方を進め、もう一方を保留したことを確認できる場合に使います。JTが記録した開始状態と最初の対応も一致する必要があります。別々の人の意見の違いは、その事情を区別して確認します。",
+        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/contrast_question.py#L45-L55",
+        "sources": [
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/contrast_question.py#L45-L55",
+            "label": "contrast_question.py · 45–55"
+          },
+          {
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/contrast_question.py#L198-L203",
+            "label": "contrast_question.py · 198–203"
+          }
+        ],
+        "aliases": [
+          "担当者間の不一致"
+        ]
+      }
+    }
+  ]
+}

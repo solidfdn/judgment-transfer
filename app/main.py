@@ -68,7 +68,7 @@ def create_app(repo=None, adapter=None, blobs=None, testing=False):
         # The task handler verifies its revision-bound signature before opening a job.
         if request.path == '/internal/review-jobs/dispatch' and request.method == 'POST':
             return
-        if request.endpoint in {'home','evaluation_page','review_archive','help_center','help_kit','help_kit_file','help_kit_download'} or request.path=='/api/v1/health' or request.path.startswith('/assets/'):return
+        if request.endpoint in {'home','evaluation_page','review_archive','help_center','help_answer','help_scenarios','help_kit','help_kit_file','help_kit_download'} or request.path=='/api/v1/health' or request.path.startswith('/assets/'):return
         supplied=request.headers.get('X-JT-Admin','');actual=os.getenv('JT_ADMIN_SECRET','')
         admin=bool(actual and supplied and hmac.compare_digest(supplied,actual))
         if supplied and not admin:raise JTError('UNAUTHORIZED','Administrator token is not valid.',401)

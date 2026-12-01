@@ -1,5 +1,5 @@
 {
-  "app_version": "1.0.99",
+  "app_version": "1.0.100",
   "baseline_spec": {
     "path": "baseline/Judgment_Transfer_Development_Spec_v1.0_20261010.docx",
     "sha256": "8585fe58d7fdf3511771c0214e960ee7c4091209f7cf60ab5826ca984fb82e07"
@@ -36,9 +36,9 @@
     "protocol": "APPROVED_RULE_ENGINE_V1"
   },
   "distribution_revision": {
-    "application_code_sha256": "ce8ff6f5d06b28fa716660dcbea572f2b6b4f706057e90ae116f9ea09d6ac253",
-    "scope": "Configurable public browser call ceiling and matching run preflight.",
-    "source_commit": "eb7847674bf8b818c94054b185f34bd0822b4390"
+    "application_code_sha256": "38c9b5c66dad82fd887f9bd195b37af95682aea127949de5cc10a0a3e8049631",
+    "scope": "Bilingual source-backed public help and case simulations.",
+    "source_commit": "235425cad2a3669573c23bae12e4ce6b784effdc"
   },
   "fixed": {
     "approval": "explicit human approval, immutable versions, CAS",
