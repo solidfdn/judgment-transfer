@@ -10,6 +10,7 @@ from flask import abort, jsonify, render_template, request, send_file, url_for
 
 CONTENT = json.loads((Path(__file__).parent / 'help_content.json').read_text(encoding='utf-8'))
 LANGUAGES = {'ja': 'ja', 'en': 'en'}
+ANSWER_ID = re.compile(r'[QGEK][0-9]{2,3}')
 WORKSPACE = 'https://judgment-transfer-unql76xapq-an.a.run.app/'
 
 
@@ -32,6 +33,14 @@ def register(app):
         data = context(language())
         if topic not in ('home', 'starter-kits') and topic not in data['topics']:
             abort(404)
+        # A shared, published answer is readable on the first page load.
+        identifiers = request.args.getlist('answer')
+        if topic == 'home' and 'case' not in request.args and len(identifiers) == 1 and ANSWER_ID.fullmatch(identifiers[0]):
+            from help_answers import answer
+
+            initial = answer(identifiers[0], data['lang'])
+            if initial['status'] == 'answered' and initial['matches'][0]['id'] == identifiers[0]:
+                data['initial_answer'] = {**initial, 'lang': data['lang']}
         return render_template('jt_help.html', **data, topic=topic)
 
     @app.get('/api/v1/help/answer')
@@ -42,7 +51,7 @@ def register(app):
         identifiers = request.args.getlist('id')
         if len(questions) + len(identifiers) != 1:
             return jsonify(error='Provide one question or one topic ID.'), 400
-        if identifiers and not re.fullmatch(r'[QGEK][0-9]{2,3}', identifiers[0]):
+        if identifiers and not ANSWER_ID.fullmatch(identifiers[0]):
             return jsonify(error='Invalid help topic ID.'), 400
         question = (questions or identifiers)[0].strip()
         if not question or len(question) > 500:

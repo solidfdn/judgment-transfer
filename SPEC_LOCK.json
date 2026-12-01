@@ -1,5 +1,5 @@
 {
-  "app_version": "1.0.103",
+  "app_version": "1.0.104",
   "baseline_spec": {
     "path": "baseline/Judgment_Transfer_Development_Spec_v1.0_20261010.docx",
     "sha256": "8585fe58d7fdf3511771c0214e960ee7c4091209f7cf60ab5826ca984fb82e07"
@@ -36,9 +36,9 @@
     "protocol": "APPROVED_RULE_ENGINE_V1"
   },
   "distribution_revision": {
-    "application_code_sha256": "6d48398140237afa6611dbd91080208dfc762f4431153685ce7eef16b76bc403",
-    "scope": "Bilingual question routing, source-linked product reference, and separate jury guide.",
-    "source_commit": "c28cd7ca6c10e31ce2bd3704858a438fee0ae57d"
+    "application_code_sha256": "c68e7cbf6666b35124278656add8834732a5f383b60d8459a017ffc86ea19399",
+    "scope": "Help presentation handoff: question-first structure, cited answers in initial HTML and entry points retaining the original tab.",
+    "source_commit": "5f36d5fdbeb9539639bd74b88c09462e235c4b2e"
   },
   "fixed": {
     "approval": "explicit human approval, immutable versions, CAS",
@@ -84,7 +84,7 @@
     "report": "evaluation/EVALUATION_REPORT.md"
   },
   "owner": "SOLIFAN",
-  "package_version": "1.0.103",
+  "package_version": "1.0.104-rc.1",
   "product": "Judgment Transfer",
   "spec_version": "1.0"
 }

@@ -1,6 +1,8 @@
 // Interface copy for the workspace. The keys match individual text nodes or attributes.
 window.JTJaStatic = {
   "Help": "ヘルプ",
+  "Ask JT": "JTに質問する",
+  "(opens in a new tab)": "（新しいタブで開きます）",
   "Ask about Judgment Transfer": "JTについて質問する",
   "Try with sample files": "試用資料で始める",
   "Starter kits": "スターターキット",

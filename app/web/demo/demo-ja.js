@@ -1,6 +1,7 @@
 'use strict';
 window.JTDemoJa = (() => {
   const chrome = [
+    ['.demo-ask','JTに質問する <span aria-hidden="true">↗</span><span class="screen-reader">（新しいタブで開きます）</span>'],
     ['.demo-try','引き継ぎを体験する'],
     ['.workspace','業務画面を開く'],
     ['.intro .eyebrow','AIに業務を任せる前に'],

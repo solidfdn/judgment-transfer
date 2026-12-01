@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.104-rc.1 — 2 December 2026 (JST)
+
+- Open Ask JT directly from the workspace or expense walkthrough, with the current work available in its original tab.
+- Start with a question, then try a change to a case or find a step-by-step guide. Shared answer links display the answer and cited sources in the initial HTML.
+
 ## 1.0.103+ops.1 — 2 December 2026 (JST)
 
 - Verify that JT starts under the Cloud Run container’s runtime user before staging its image.

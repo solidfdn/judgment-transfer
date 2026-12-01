@@ -3,15 +3,15 @@
     "ui": {
       "title": "ヘルプ",
       "welcome": "Judgment Transferの使い方",
-      "welcome_body": "手順書を登録し、担当者の説明を加え、同じ案件を前後で比べます。まずは架空の資料で一つの業務を試せます。",
+      "welcome_body": "手順書を登録し、担当者の説明を加え、同じ案件を前後で比べます。用意した練習用の資料で一連の操作を試せます。",
       "kits": "スターターキット",
       "kits_body": "業務を選ぶと、作業手順を画面で読めます。資料は一つずつ取得するか、ZIPでまとめて保存できます。",
       "manual": "操作マニュアル",
       "troubleshooting": "困ったとき",
-      "by_task": "作業から探す",
+      "by_task": "操作ガイド",
       "categories": "ヘルプの分類",
       "browse_kits": "練習用の業務を選ぶ",
-      "open_workspace": "作業スペースへ",
+      "open_workspace": "作業画面へ",
       "open_practice": "試用を始める（別タブ）",
       "open_kit": "手順と資料を開く",
       "download_zip": "試用セットをダウンロード（ZIP）",
@@ -38,7 +38,7 @@
       "related": "関連するガイド",
       "ask": {
         "title": "JTに質問する",
-        "description": "質問を入力すると、JTの公開資料から回答と根拠を確認できます。",
+        "description": "使い方や判断の理由を質問すると、回答と根拠の資料を確認できます。",
         "guides": "GitHubのQ&A",
         "product_guide": "製品Q&A 全260問（GitHub）",
         "jury_guide": "審査用Q&A 32問（GitHub）",
@@ -75,11 +75,12 @@
         "return_choices": "ほかの候補を見る",
         "new_tab": "新しいタブで開きます",
         "lines": "行",
-        "retry": "同じ質問を再送する"
+        "retry": "同じ質問を再送する",
+        "static_hint": "質問例を選ぶと、回答と参照元を開けます。"
       },
       "scenario": {
-        "title": "条件を変えて判断を試す",
-        "description": "経費・請求書・サポート・ファイル登録を選び、架空の条件でJTの判定を試せます。結果は、ここで選んだ条件から計算した試算です。",
+        "title": "条件を変えて試す",
+        "description": "用意したケースの条件を選び、JTの判断と理由を確かめます。結果は、選んだ条件での試算です。",
         "family": "業務を選ぶ",
         "placeholder": "業務を選択してください",
         "facts": "案件の条件",
@@ -103,8 +104,15 @@
         "same": "補足の前後で判定は同じです。",
         "count": "{count}通りの条件を試せます。",
         "handoff": "この条件で試算を開く",
-        "incomplete": "業務の例で条件を指定すると、判定を試算できます。"
-      }
+        "incomplete": "業務の例で条件を指定すると、判定を試算できます。",
+        "static_link": "請求書の練習用ケースと想定判断を見る"
+      },
+      "skip": "本文へ移動",
+      "product_home": "Judgment Transferのトップへ",
+      "home_short": "トップ",
+      "return_workspace": "元の作業画面で続けるには、ヘルプを開いたタブに戻ってください。",
+      "return_demo": "実演の続きを見るには、ヘルプを開いたタブに戻ってください。",
+      "close_help": "ヘルプのタブを閉じる"
     },
     "topics": {
       "materials": {
@@ -116,7 +124,7 @@
             "id": "choose",
             "title": "一つの判断を決める",
             "paragraphs": [
-              "「自分の業務で始める」で、誰が何を決め、どこで次の担当に渡すかを書きます。たとえば「経理受付が請求書を責任者へ回してよいか」。試行には架空の資料、または利用を許可された資料を使います。"
+              "「自分の業務で始める」で、誰が何を決め、どこで次の担当に渡すかを書きます。たとえば「経理受付が請求書を責任者へ回してよいか」。練習用の資料か、利用許可を得た資料を使います。"
             ],
             "action": [
               "#workbench",
@@ -674,12 +682,12 @@
     "ui": {
       "title": "Help",
       "welcome": "Get started with Judgment Transfer",
-      "welcome_body": "Add a procedure, include the task owner’s explanation, and compare the same cases before and after. Start with a fictional workflow.",
+      "welcome_body": "Add a procedure, include the task owner’s explanation, and compare the same cases before and after. Try the workflow with the prepared sample files.",
       "kits": "Starter kits",
       "kits_body": "Choose a workflow to read its guide. Download each file individually or save everything in a ZIP.",
       "manual": "User manual",
       "troubleshooting": "Troubleshooting",
-      "by_task": "Find help by task",
+      "by_task": "Step-by-step guides",
       "categories": "Help categories",
       "browse_kits": "Choose a practice workflow",
       "open_workspace": "Open workspace",
@@ -709,7 +717,7 @@
       "related": "Related guides",
       "ask": {
         "title": "Ask JT",
-        "description": "Ask a question about JT and check the answer against its published sources.",
+        "description": "Ask how JT works or why it made a decision. Open the cited material to check the answer.",
         "guides": "Q&A guides on GitHub",
         "product_guide": "All 260 product questions (GitHub)",
         "jury_guide": "32 jury questions (GitHub)",
@@ -746,11 +754,12 @@
         "return_choices": "Back to the other questions",
         "new_tab": "Opens in a new tab",
         "lines": "lines",
-        "retry": "Retry this question"
+        "retry": "Retry this question",
+        "static_hint": "Select a sample question to open its answer and sources."
       },
       "scenario": {
         "title": "Try a what-if case",
-        "description": "Choose an expense claim, invoice, support ticket or file upload, then change its facts. Each result is a simulation using the published JT rules.",
+        "description": "Choose the facts of a sample case to see how JT would handle it and why. Each result is a simulation.",
         "family": "Choose a workflow",
         "placeholder": "Select a workflow",
         "facts": "Case facts",
@@ -774,8 +783,15 @@
         "same": "The outcome is the same before and after clarification.",
         "count": "{count} possible combinations.",
         "handoff": "Try these facts in a what-if case",
-        "incomplete": "You can test this question by choosing facts for a sample workflow."
-      }
+        "incomplete": "You can test this question by choosing facts for a sample workflow.",
+        "static_link": "Read the sample invoice cases and expected decisions"
+      },
+      "skip": "Skip to content",
+      "product_home": "Judgment Transfer home",
+      "home_short": "Home",
+      "return_workspace": "To continue in your workspace, return to the tab where you opened Help.",
+      "return_demo": "To continue the walkthrough, return to the tab where you opened Help.",
+      "close_help": "Close help tab"
     },
     "topics": {
       "materials": {
