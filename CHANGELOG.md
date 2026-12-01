@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.103+ops.1 — 2 December 2026 (JST)
+
+- Verify that JT starts under the Cloud Run container’s runtime user before staging its image.
+
 ## 1.0.103 — 2 December 2026 (JST)
 
 - Separate published case amounts from product pricing, and distinguish document checks from requests to change the document itself.

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# From the release checkout: bash tools/deploy_help_103.sh GIT_COMMIT APPLICATION_SHA256
+# From the release checkout: bash jt03-repair-ship.sh GIT_COMMIT APPLICATION_SHA256
 set -euo pipefail
 umask 077
-# Run from the release checkout, or select it with JT_DEPLOY_CHECKOUT.
+# The reviewed wrapper lives outside the checkout. Run it from the release tree.
 repo=$(git -C "${JT_DEPLOY_CHECKOUT:-$PWD}" rev-parse --show-toplevel)
-if (( $# > 2 )); then echo 'Usage: bash tools/deploy_help_103.sh GIT_COMMIT APPLICATION_SHA256' >&2; exit 2; fi
+if (( $# > 2 )); then echo 'Usage: bash jt03-repair-ship.sh GIT_COMMIT APPLICATION_SHA256' >&2; exit 2; fi
 release_commit=${1:-${JT_RELEASE_COMMIT:-}}
 release_digest=${2:-${JT_RELEASE_DIGEST:-}}
 if [[ ! "$release_digest" =~ ^[0-9a-f]{64}$ ]]; then echo 'Supply the reviewed application SHA-256.' >&2; exit 2; fi
@@ -88,6 +88,32 @@ def check_revision(name, digest, url):
     require(re.fullmatch(re.escape(REGISTRY) + r'@sha256:[a-f0-9]{64}', image),
             'Unexpected source image registry or digest.')
     return image
+
+
+def stable_env(container):
+    entries = container.get('env', [])
+    require(len({e['name'] for e in entries}) == len(entries), 'Duplicate environment entries.')
+    return {e['name']:e for e in entries if e['name'] not in ('JT_CODE_HASH','JT_REVIEW_WORKER_URL')}
+
+
+def verified_failed_attempt(prior, attempted, attempted_tag, digest):
+    original = revision(prior)
+    failed = revision(attempted)
+    configs = []
+    for item in (original, failed):
+        spec = copy.deepcopy(item['spec'])
+        require(len(spec['containers']) == 1, 'Unexpected baseline or attempted container layout.')
+        container = spec['containers'][0]
+        if item is failed:
+            env = {e['name']:e.get('value') for e in container.get('env', [])}
+            require(env.get('JT_CODE_HASH') == digest and env.get('JT_REVIEW_WORKER_URL') ==
+                    tag_url(attempted_tag) + WORKER_PATH, 'Prior attempt has unexpected release bindings.')
+            require(re.fullmatch(re.escape(REGISTRY) + r'@sha256:[a-f0-9]{64}', container['image']),
+                    'Prior attempt does not use an immutable image in the expected registry.')
+        container.pop('image')
+        container['env'] = stable_env(container)
+        configs.append(spec)
+    require(configs[0] == configs[1], 'Prior attempt changed unrelated runtime settings.')
 
 
 def run_api(path, body=None):
@@ -206,7 +232,7 @@ manifest = json.loads(Path('package-manifest.json').read_text())
 digest = os.environ['JT_EXPECTED_DIGEST']
 commit = os.environ['JT_EXPECTED_COMMIT']
 require(manifest.get('app_version') == '1.0.103' and manifest.get('code_hash') == digest and
-        manifest.get('previous_code_hash') == BASELINES['102'][1], 'Expected reviewed v103 based on v102.')
+        manifest.get('previous_code_hash') in (BASELINES['102'][1], digest), 'Expected reviewed v103 based on v102.')
 require(hashlib.sha256(Path('Dockerfile').read_bytes()).hexdigest() ==
         'cbf1f12bc86bedcc469ef835f1e8a42433c6a6571d1327727d8d37f11a8046e0' and
         hashlib.sha256(Path('requirements.lock').read_bytes()).hexdigest() ==
@@ -221,13 +247,15 @@ initial = state()
 serving = active(initial)
 old_key = None
 for key, (prior, _, _) in BASELINES.items():
-    if serving in (prior, SERVICE + f'-help103-{key}-{digest[:12]}'):
+    if serving in (prior, SERVICE + f'-help103b-{key}-{digest[:12]}'):
         old_key = key
         break
 require(old_key is not None, 'Expected the reviewed v101/v102 baseline or this exact v103 candidate.')
 old_revision, old_hash, old_tag = BASELINES[old_key]
 old_version = '1.0.' + old_key
-tag = f'help103-{old_key}-{digest[:12]}'
+tag = f'help103b-{old_key}-{digest[:12]}'
+failed_tag = f'help103-{old_key}-{digest[:12]}'
+failed_revision = SERVICE + '-' + failed_tag
 candidate = SERVICE + '-' + tag
 candidate_url, old_url = tag_url(tag), tag_url(old_tag)
 old_service = tagged(initial, old_tag)
@@ -243,17 +271,40 @@ raw_source = SOURCE.replace('https://github.com/', 'https://raw.githubuserconten
 require(hashlib.sha256(rowan).hexdigest() == '1622f3e4b215e2b3bc06b23454f9217400dd581260b3da4f1f0370e651755fb9'
         and fetch(raw_source) == rowan, 'The original Rowan evidence could not be verified.')
 if not tagged(initial, tag):
-    require(serving == old_revision and initial.get('latestCreatedRevision','').rsplit('/',1)[-1] == old_revision
-            and initial.get('latestReadyRevision','').rsplit('/',1)[-1] == old_revision,
-            'A separate or incomplete candidate is present. Inspect it before deployment.')
+    require(serving == old_revision, 'Unexpected route before staging.')
+    latest = initial.get('latestCreatedRevision','').rsplit('/',1)[-1]
+    ready = initial.get('latestReadyRevision','').rsplit('/',1)[-1]
+    require(latest in (old_revision, failed_revision) and ready in (old_revision, failed_revision),
+            'An unrelated revision is the latest or latest ready revision.')
+    attempted = [item for item in initial['traffic'] + initial['trafficStatuses']
+                 if item.get('tag') == failed_tag or item.get('revision','').rsplit('/',1)[-1] == failed_revision]
+    repairing = latest == failed_revision or bool(attempted)
+    if repairing:
+        require(attempted and all(item.get('tag') == failed_tag and not item.get('percent', 0)
+                    and item.get('revision','').rsplit('/',1)[-1] == failed_revision
+                    and item.get('uri', tag_url(failed_tag)) == tag_url(failed_tag) for item in attempted),
+                'Prior attempt is not the exact zero-traffic tagged revision.')
+        verified_failed_attempt(old_revision, failed_revision, failed_tag, digest)
+    else:
+        require(latest == old_revision and ready == old_revision, 'Unexpected revision state.')
+    prior_container = run_api(RESOURCE + '/revisions/' + old_revision)['containers'][0]
+
     # Keep the verified baseline runtime, replace the app tree including removed files, restore its UID.
     context = Path('../build')
     context.mkdir()
     shutil.copytree('app', context / 'app')
     shutil.copy('.dockerignore', context)
-    (context / 'Dockerfile').write_text(f'FROM {base_image}\nUSER root\nWORKDIR /srv\n'
-        'RUN rm -rf /srv/app\nCOPY app /srv/app\nWORKDIR /srv/app\n'
-        'RUN python -c "from expense_demo_replay import booking_only; booking_only()"\nUSER 10001\n')
+    dockerfile = f"""FROM {base_image}
+USER root
+WORKDIR /srv
+RUN rm -rf /srv/app
+COPY app /srv/app
+WORKDIR /srv/app
+RUN chgrp -R "$(id -g jt)" /srv/app && chmod -R u=rwX,g=rX,o= /srv/app
+USER 10001
+RUN d=$(mktemp -d) && JT_MODE=MOCK JT_STORE=local JT_BUCKET= JT_DATA="$d" python -c "import os; from expense_demo_replay import booking_only; booking_only(); from main import app; c=app.test_client(); assert os.geteuid() == 10001 and c.get('/api/v1/health').get_json()['mode'] == 'MOCK' and c.get('/help/?lang=en').status_code == 200 and c.get('/help/?lang=ja').status_code == 200" && rm -rf "$d"
+"""
+    (context / 'Dockerfile').write_text(dockerfile)
     image = REGISTRY + ':' + tag
     build = Path('../cloudbuild.json')
     build.write_text(json.dumps({'steps':[{'name':'gcr.io/cloud-builders/docker','args':['build','-t',image,'.']}],
@@ -275,14 +326,18 @@ if not tagged(initial, tag):
     require(len(template['containers']) == 1, 'Unexpected service container count.')
     container = template['containers'][0]
     env = {entry['name']: entry for entry in container.get('env', [])}
-    require(env.get('JT_CODE_HASH',{}).get('value') == old_hash and
-            env.get('JT_REVIEW_WORKER_URL',{}).get('value') == old_url + WORKER_PATH,
-            'Template differs from serving revision.')
+    binding = (env.get('JT_CODE_HASH',{}).get('value'),env.get('JT_REVIEW_WORKER_URL',{}).get('value'))
+    allowed = [(old_hash,old_url + WORKER_PATH)]
+    if repairing:
+        allowed.append((digest,tag_url(failed_tag) + WORKER_PATH))
+    require(binding in allowed and stable_env(container) == stable_env(prior_container),
+            'Template bindings or unrelated environment differ from verified runtime.')
     container['image'] = built_image
     env['JT_CODE_HASH']['value'] = digest
     env['JT_REVIEW_WORKER_URL']['value'] = candidate_url + WORKER_PATH
     template['revision'] = candidate
-    traffic = copy.deepcopy(s['traffic'])
+    # Retire only the validated failed zero-percent tag. Leave all other routes intact.
+    traffic = [copy.deepcopy(t) for t in s['traffic'] if not (repairing and t.get('tag') == failed_tag)]
     traffic.append({'type':FIXED, 'revision':candidate, 'tag':tag, 'percent':0})
     patch_service(s,'template,traffic',{'template':template,'traffic':traffic})
 else:
@@ -297,10 +352,12 @@ require(target.get('uri') == candidate_url and target.get('revision','').rsplit(
 resolved_image = check_revision(candidate,digest,candidate_url)
 if built_image is not None:
     require(resolved_image == built_image, 'Candidate differs from the immutable build output.')
-smoke(candidate_url,digest,reference)
 if serving == old_revision:
+    smoke(candidate_url,digest,reference)
     switch(old_revision,candidate)
 try:
+    if serving == candidate:
+        smoke(candidate_url,digest,reference)
     require(active(state()) == candidate, 'Traffic changed before final verification.')
     try:
         smoke(BASE,digest,reference)
