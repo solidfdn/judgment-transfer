@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ item.title if item is defined else (topics[topic].title if topic in topics else ui.title) }} · Judgment Transfer</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='help/help.css', v='qa1') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='help/help.css', v='qa2') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='brand/japanese-type.css', v='ui87') }}">
   {% if topic == 'home' %}
-  <script defer src="{{ url_for('static', filename='help/ask.js', v='qa1') }}"></script>
-  <script defer src="{{ url_for('static', filename='help/scenarios.js', v='1') }}"></script>
+  <script defer src="{{ url_for('static', filename='help/ask.js', v='qa2') }}"></script>
+  <script defer src="{{ url_for('static', filename='help/scenarios.js', v='2') }}"></script>
   {% endif %}
 </head>
 <body class="jt-help">

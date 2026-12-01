@@ -56,8 +56,8 @@
         ],
         "loading": "公開資料を確認しています…",
         "sources": "回答の根拠",
-        "choices": "知りたい内容に近い質問を選んでください。",
-        "unavailable": "この質問に答えられる根拠が見つかりませんでした。言い換えるか、Q&A一覧を開いてください。",
+        "choices": "どの点を確認したいですか？",
+        "unavailable": "この質問に答えられる記載は見つかりませんでした。",
         "error": "回答を読み込めませんでした。もう一度試すか、Q&A一覧を開いてください。",
         "explain": "JTの判定根拠",
         "outcomes": {
@@ -66,7 +66,14 @@
           "unavailable": "回答の根拠になる資料を特定できず、判定を保留しました。"
         },
         "rules": "適用したルール",
-        "policy": "判定ルールの版"
+        "policy": "判定ルールの版",
+        "single_choice": "この質問について知りたいですか？",
+        "refine_hint": "案件については人名や金額、仕組みについては確認したい操作を加えてみてください。",
+        "edit": "質問を書き直す",
+        "return_choices": "ほかの候補を見る",
+        "new_tab": "新しいタブで開きます",
+        "lines": "行",
+        "retry": "同じ質問を再送する"
       },
       "scenario": {
         "title": "条件を変えて判断を試す",
@@ -718,8 +725,8 @@
         ],
         "loading": "Checking the published sources…",
         "sources": "Sources",
-        "choices": "Which question is closest to yours?",
-        "unavailable": "We couldn’t find a documented answer to this question. Try different wording or browse the full Q&A.",
+        "choices": "Which part would you like to check?",
+        "unavailable": "We couldn’t find a documented answer to this question.",
         "error": "The answer could not be loaded. Try again or browse the full Q&A.",
         "explain": "How JT chose this response",
         "outcomes": {
@@ -728,7 +735,14 @@
           "unavailable": "JT held the answer because it could not identify a supporting source."
         },
         "rules": "Applied rules",
-        "policy": "Policy version"
+        "policy": "Policy version",
+        "single_choice": "Is this the question you meant?",
+        "refine_hint": "For a case, include the person or amount. For a workflow, name the step you want to check.",
+        "edit": "Edit my question",
+        "return_choices": "Back to the other questions",
+        "new_tab": "Opens in a new tab",
+        "lines": "lines",
+        "retry": "Retry this question"
       },
       "scenario": {
         "title": "Try a what-if case",

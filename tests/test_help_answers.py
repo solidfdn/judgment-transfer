@@ -156,6 +156,28 @@ class PublicHelp(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertEqual(answer(question)["status"], "unavailable")
 
+    def test_specific_case_fields_and_documented_rule_roles(self):
+        for query, key in (
+            ("How much of Alex's stay was prepaid by the company?", "K004"),
+            ("ジェイミーの自腹はいくら？", "K049"),
+            ("Why would I need Gemini if the rules make the decision?", "K186"),
+            ("What happens when two experienced reviewers disagree on the rule?", "K188"),
+        ):
+            with self.subTest(query=query):
+                result = answer(query)
+                self.assertEqual(result["status"], "answered")
+                self.assertEqual([item["id"] for item in result["matches"]], [key])
+
+    def test_unsupported_case_fields_and_measurements_do_not_assert_a_fact(self):
+        for query in ("How much did Rowan spend on airfare?",
+                      "How much did the Claude reading cost per document?",
+                      "How long would 800 simultaneous reading requests take?",
+                      "Which approval did you mean?"):
+            with self.subTest(query=query):
+                result = answer(query)
+                self.assertIn(result["status"], ("choices", "unavailable"))
+                self.assertTrue(all("answer" not in item for item in result["matches"]))
+
     def test_related_passages_and_bare_amounts_require_reader_selection(self):
         facts = {"candidate_count": 1, "coverage": 1.0, "pinned": True,
                  "related": True, "topic_signature": False}

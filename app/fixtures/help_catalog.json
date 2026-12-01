@@ -5,7 +5,7 @@
       "id": "Q01",
       "en": {
         "question": "Can Gemini find a decision rule that the procedure never states?",
-        "answer": "Yes. In a live test, Gemini spotted a case the written rule did not cover. The policy covered receipts billed to the company. Rowan Ellis’s $286 hotel receipt was billed to Rowan. Gemini cited policy line 3 and receipt page 2 and asked how the travel desk should handle an employee’s receipt. When we added the missing condition, it cited the new line and asked no questions.",
+        "answer": "In a live test, Gemini spotted a case the written rule did not cover. The policy covered receipts billed to the company. Rowan Ellis’s $286 hotel receipt was billed to Rowan. Gemini cited policy line 3 and receipt page 2 and asked how the travel desk should handle an employee’s receipt. When we added the missing condition, it cited the new line and asked no questions.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q01",
         "sources": [
           {
@@ -21,7 +21,7 @@
       },
       "ja": {
         "question": "Geminiは、手順書に書かれていない判断条件を本当に見つけられますか。",
-        "answer": "はい。実機では、領収書を規程と照合し、扱いが書かれていないケースを特定しました。規程3行目は会社宛の領収書だけを扱い、領収書2ページ目の宛名は、286ドルを支払ったローワンさん本人でした。Geminiはこの2か所を示して本人宛ならどう扱うかを尋ねました。規程に条件を一文加えると、その行を引用し、質問は0件になりました。",
+        "answer": "実機では、領収書を規程と照合し、扱いが書かれていないケースを特定しました。規程3行目は会社宛の領収書だけを扱い、領収書2ページ目の宛名は、286ドルを支払ったローワンさん本人でした。Geminiはこの2か所を示して本人宛ならどう扱うかを尋ねました。規程に条件を一文加えると、その行を引用し、質問は0件になりました。",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q01",
         "sources": [
           {
@@ -215,7 +215,7 @@
       "id": "Q07",
       "en": {
         "question": "Did you tell Gemini to look at the name on the receipt?",
-        "answer": "No. Our request was simply to check the claim before it went to the expense manager. We used the same claim and request in two fresh workspaces. Gemini’s question on the original policy was “How should the Travel Desk handle a receipt made out to the individual employee rather than 'Alder Quay Operations'?” The second policy added one sentence covering employee receipts.\nCompany receipts only: Questions: 1, What Gemini cited: Policy line 3 and page 2 of Rowan Ellis’s claim PDF\nEmployee receipts covered: Questions: 0, What Gemini cited: Policy line 3 and the new employee-receipt clause on line 6",
+        "answer": "Our request was simply to check the claim before it went to the expense manager. We used the same claim and request in two fresh workspaces. Gemini’s question on the original policy was “How should the Travel Desk handle a receipt made out to the individual employee rather than 'Alder Quay Operations'?” The second policy added one sentence covering employee receipts.\nCompany receipts only: Questions: 1, What Gemini cited: Policy line 3 and page 2 of Rowan Ellis’s claim PDF\nEmployee receipts covered: Questions: 0, What Gemini cited: Policy line 3 and the new employee-receipt clause on line 6",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q07",
         "sources": [
           {
@@ -250,7 +250,7 @@
       "id": "Q08",
       "en": {
         "question": "Can a correct citation still support a wrong interpretation?",
-        "answer": "Yes. A valid reference tells the reviewer where to look. JT checks the source version and location, such as the quoted text on a PDF page or the time range in a video. The reviewer checks the meaning against the original, including who paid, and confirms the facts before applying the rule.",
+        "answer": "The meaning can still be misread. A valid reference tells the reviewer where to look. JT checks the source version and location, such as the quoted text on a PDF page or the time range in a video. The reviewer checks the meaning against the original, including who paid, and confirms the facts before applying the rule.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q08",
         "sources": [
           {
@@ -266,7 +266,7 @@
       },
       "ja": {
         "question": "引用先が正しくても、読み取りを誤ることはありますか。",
-        "answer": "あります。引用は、担当者が読み取りの正しさを原本で確かめる手掛かりです。JTは資料の版と引用箇所を照合します。担当者はPDFの該当ページや動画の該当場面で「誰が支払ったか」などを確かめ、案件情報を確定します。",
+        "answer": "正しい箇所を引用していても、意味を取り違えることがあります。引用は、担当者が読み取りの正しさを原本で確かめる手掛かりです。JTは資料の版と引用箇所を照合します。担当者はPDFの該当ページや動画の該当場面で「誰が支払ったか」などを確かめ、案件情報を確定します。",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q08",
         "sources": [
           {
@@ -829,7 +829,7 @@
       },
       "ja": {
         "question": "似た2件を、ある担当者が「進める」「保留」に分けた理由を聞けますか。",
-        "answer": "はい。JTが当初同じ判断をした2件を選び、同じ担当者が実際には対応を分けたことを記録します。Geminiが案件情報から確認すべき違いを選び、JTがその点について質問を表示します。たとえば同じ請求書番号でも、前回と別の納品を確認できたかが違えば、その違いが判断に影響したかを担当者に聞けます。",
+        "answer": "JTが当初同じ判断をした2件を選び、同じ担当者が実際には対応を分けたことを記録します。Geminiが案件情報から確認すべき違いを選び、JTがその点について質問を表示します。たとえば同じ請求書番号でも、前回と別の納品を確認できたかが違えば、その違いが判断に影響したかを担当者に聞けます。",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q25",
         "sources": [
           {
@@ -988,7 +988,7 @@
       "id": "Q30",
       "en": {
         "question": "Can the claim amount match while the receipt still needs checking?",
-        "answer": "Yes. An employee pays $184.75 and the company prepays $75.25. Together they paid $260. If the final receipt says $220, a $40 difference remains even though the claim matches the employee’s payment. The published expense rule completed document checks in this test. A local improvement held the case once the source confirmed two payers and no adjustments.",
+        "answer": "An employee pays $184.75 and the company prepays $75.25. Together they paid $260. If the final receipt says $220, a $40 difference remains even though the claim matches the employee’s payment. The published expense rule completed document checks in this test. A local improvement held the case once the source confirmed two payers and no adjustments.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q30",
         "sources": [
           {
@@ -1000,7 +1000,7 @@
       },
       "ja": {
         "question": "申請額が本人支払額と一致しても、保留すべき例はありますか。",
-        "answer": "あります。本人支払184.75ドルと会社前払75.25ドルの合計は260ドルです。最終領収書の総額が220ドルなら、申請額と本人支払額が一致していても40ドルの差が残ります。この入力では公開版の経費ルールは書類確認を完了しました。ローカルの改善候補では、原資料で支払者が2者だけで調整額もないと確認できた場合に保留できました。",
+        "answer": "本人支払184.75ドルと会社前払75.25ドルの合計は260ドルです。最終領収書の総額が220ドルなら、申請額と本人支払額が一致していても40ドルの差が残ります。この入力では公開版の経費ルールは書類確認を完了しました。ローカルの改善候補では、原資料で支払者が2者だけで調整額もないと確認できた場合に保留できました。",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q30",
         "sources": [
           {

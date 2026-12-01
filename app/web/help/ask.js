@@ -6,7 +6,37 @@
   const result = document.getElementById('ask-result');
   const copy = JSON.parse(document.getElementById('ask-messages').textContent);
   const scenarioCopy = JSON.parse(document.getElementById('scenario-messages').textContent);
+  const languageLinks = Array.from(document.querySelectorAll('.help-language a'), link => [link, link.href]);
   let pending;
+
+  function selectAnswer(id) {
+    for (const [link, base] of languageLinks) {
+      const url = new URL(base);
+      if (id) url.searchParams.set('answer', id);
+      url.hash = 'ask-jt';
+      link.href = url;
+    }
+    // A copied or reloaded answer URL contains only the published record ID.
+    const here = new URL(location.href);
+    here.searchParams.delete('case');
+    if (id) here.searchParams.set('answer', id);
+    else here.searchParams.delete('answer');
+    here.hash = 'ask-jt';
+    history.replaceState(history.state, '', here);
+  }
+
+  function editQuestion() {
+    query.focus();
+    query.setSelectionRange(query.value.length, query.value.length);
+  }
+
+  function action(label, activate, className = 'help-ask-action') {
+    const button = node('button', label);
+    button.type = 'button';
+    button.className = className;
+    button.addEventListener('click', activate);
+    return button;
+  }
 
   function node(tag, text) {
     const element = document.createElement(tag);
@@ -20,32 +50,44 @@
     body.className = 'help-ask-answer';
     result.append(heading, body);
     const sources = document.createElement('ul');
+    sources.className = 'help-ask-sources';
     for (const source of match.sources) {
       const url = new URL(source.url, location.href);
       if (url.protocol !== 'https:' && url.origin !== location.origin) continue;
       const item = document.createElement('li');
       const link = node('a', source.label);
       link.href = url.href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.append(node('span', ' (' + copy.new_tab + ')'));
+      link.lastElementChild.className = 'help-sr';
       item.append(link);
+      const lines = /^#L(\d+)(?:-L(\d+))?$/.exec(url.hash);
+      if (lines && !(source.label.includes(url.pathname.split('/').pop()) && source.label.includes(lines[1]))) {
+        const filename = url.pathname.split('/').pop();
+        const range = lines[2] ? lines[1] + '–' + lines[2] : lines[1];
+        const locator = document.documentElement.lang === 'ja' ? range + copy.lines : copy.lines + ' ' + range;
+        item.append(node('small', filename + ' · ' + locator));
+      }
       sources.append(item);
     }
     if (sources.childElementCount) result.append(node('h4', copy.sources), sources);
     return heading;
   }
 
-  function renderChoices(matches) {
-    const heading = node('h3', copy.choices);
+  function renderChoices(data) {
+    const heading = node('h3', data.matches.length === 1 ? copy.single_choice : copy.choices);
     const list = document.createElement('ul');
     list.className = 'help-ask-choices';
-    for (const match of matches) {
+    for (const match of data.matches) {
       const item = document.createElement('li');
-      const button = node('button', match.question);
-      button.type = 'button';
-      button.addEventListener('click', () => ask({id: match.id}));
+      const button = action(match.question, () => ask({id: match.id}, data), 'help-ask-option');
+      button.dataset.topic = match.id;
       item.append(button);
       list.append(item);
     }
     result.append(heading, list);
+    result.append(action(copy.edit, editQuestion));
     return heading;
   }
 
@@ -62,7 +104,35 @@
     result.append(details);
   }
 
-  async function ask(params) {
+  function render(data) {
+    const canSimulate = Boolean(data.scenario_family || data.scenario_id);
+    let heading;
+    if (data.status === 'answered' && data.matches.length) {
+      heading = renderAnswer(data.matches[0]);
+    } else if (data.status === 'choices' && data.matches.length) {
+      heading = renderChoices(data);
+    } else if (data.status === 'unavailable') {
+      heading = node('h3', canSimulate ? scenarioCopy.incomplete : copy.unavailable);
+      result.append(heading);
+      if (!canSimulate) {
+        result.append(node('p', copy.refine_hint), action(copy.edit, editQuestion));
+      }
+    } else throw new Error('Unknown help response');
+    if (canSimulate) {
+      const open = node('button', scenarioCopy.handoff);
+      open.className = 'help-ask-scenario';
+      open.type = 'button';
+      open.addEventListener('click', () => {
+        document.dispatchEvent(new CustomEvent('jt:help-scenario', {detail: data}));
+      });
+      result.append(open);
+    }
+    renderDecision(data.decision, data.status);
+    selectAnswer(data.status === 'answered' ? data.matches[0].id : null);
+    return heading;
+  }
+
+  async function ask(params, previousChoices) {
     if (pending) pending.abort();
     const controller = new AbortController();
     pending = controller;
@@ -79,26 +149,16 @@
       if (!response.ok) throw new Error('Help request failed');
       const data = await response.json();
       if (controller.signal.aborted) return;
-      const canSimulate = Boolean(data.scenario_family || data.scenario_id);
-      let heading;
-      if (data.status === 'answered' && data.matches.length) {
-        heading = renderAnswer(data.matches[0]);
-      } else if (data.status === 'choices' && data.matches.length) {
-        heading = renderChoices(data.matches);
-      } else if (data.status === 'unavailable') {
-        heading = node('h3', canSimulate ? scenarioCopy.incomplete : copy.unavailable);
-        result.append(heading);
-      } else throw new Error('Unknown help response');
-      renderDecision(data.decision, data.status);
-      if (canSimulate) {
-        const open = node('button', scenarioCopy.handoff);
-        open.className = 'help-ask-scenario';
-        open.type = 'button';
-        open.addEventListener('click', () => {
-          document.dispatchEvent(new CustomEvent('jt:help-scenario', {detail: data}));
+      const heading = render(data);
+      if (previousChoices && data.status === 'answered' && previousChoices.matches.length > 1) {
+        const back = action(copy.return_choices, () => {
+          result.replaceChildren();
+          render(previousChoices);
+          result.querySelector('[data-topic="' + data.matches[0].id + '"]')?.focus();
         });
-        result.append(open);
+        result.append(back);
       }
+      if (params.id && !query.value && data.status === 'answered') query.value = data.matches[0].question;
       result.hidden = false;
       const active = document.activeElement;
       if (focusStartedInside && (active === document.body || controls.contains(active))) {
@@ -110,7 +170,12 @@
         status.classList.add('help-sr');
       }
     } catch (error) {
-      if (!controller.signal.aborted) status.textContent = copy.error;
+      if (controller.signal.aborted) return;
+      selectAnswer(null);
+      status.textContent = copy.error;
+      const retry = action(copy.retry, () => ask(params, previousChoices));
+      result.replaceChildren(retry);
+      result.hidden = false;
     }
   }
 
@@ -126,4 +191,9 @@
     });
   }
   controls.hidden = false;
+  const current = new URL(location.href);
+  const initialAnswer = current.searchParams.get('answer');
+  if (!current.searchParams.has('case') && /^[QGEK]\d{2,3}$/.test(initialAnswer || '')) {
+    ask({id: initialAnswer});
+  }
 })();

@@ -25,6 +25,7 @@
 
   function caseURL(base, id) {
     const url = new URL(base);
+    url.searchParams.delete('answer');
     url.searchParams.set('case', id);
     url.hash = 'what-if';
     return url;

@@ -98,6 +98,18 @@ def qa_answers(language):
                     answer_lines.append(f"{cells[0]}{colon}{detail}")
             else:
                 answer_lines.append(line.replace("**", ""))
+        # A visitor can ask the published question with reversed polarity.
+        # Standalone wording keeps the cited facts true in either phrasing.
+        first = answer_lines[0]
+        if language == "en":
+            first = re.sub(r"^(?:Yes|No)\. ", "", first)
+            if identifier == "Q08":
+                first = "The meaning can still be misread. " + first
+        else:
+            first = re.sub(r"^(?:はい|いいえ|あります)。", "", first)
+            if identifier == "Q08":
+                first = "正しい箇所を引用していても、意味を取り違えることがあります。" + first
+        answer_lines[0] = first
         primary = source_url(f"{path}#{anchor}")
         primary_label = f"Jury Q&A · {identifier}" if language == "en" else f"審査Q&A · {identifier}"
         sources = [{"label": primary_label, "url": primary}]

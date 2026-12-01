@@ -1,5 +1,5 @@
 {
-  "app_version": "1.0.101",
+  "app_version": "1.0.102",
   "baseline_spec": {
     "path": "baseline/Judgment_Transfer_Development_Spec_v1.0_20261010.docx",
     "sha256": "8585fe58d7fdf3511771c0214e960ee7c4091209f7cf60ab5826ca984fb82e07"
@@ -36,9 +36,9 @@
     "protocol": "APPROVED_RULE_ENGINE_V1"
   },
   "distribution_revision": {
-    "application_code_sha256": "a58ea0bbd474e0b93995120a3d80822c609e3cd4298e301c6e864baef5fc7b53",
-    "scope": "Source-backed public help and bilingual case simulations.",
-    "source_commit": "88edbafaa5b8ba2634924c55a518589a8e80589e"
+    "application_code_sha256": "fb155bec07333c6df5196b292d54765293248493400d1e45be2f905a710365da",
+    "scope": "Natural-language retrieval and navigation for bilingual public help.",
+    "source_commit": "b4fb9e47d1c8f05cd76437f992a447d8ae659227"
   },
   "fixed": {
     "approval": "explicit human approval, immutable versions, CAS",
@@ -84,7 +84,7 @@
     "report": "evaluation/EVALUATION_REPORT.md"
   },
   "owner": "SOLIFAN",
-  "package_version": "1.0.101",
+  "package_version": "1.0.102",
   "product": "Judgment Transfer",
   "spec_version": "1.0"
 }

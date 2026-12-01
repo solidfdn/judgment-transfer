@@ -1,5 +1,6 @@
 """Retrieve published bilingual help passages without workspace data or model calls."""
 import json
+from decimal import Decimal
 import math
 import re
 import unicodedata
@@ -116,6 +117,252 @@ JURY_SIGNATURES = list(JURY_CONCEPTS.items()) + [
 ]
 
 
+# Identify a documented relation, e.g. a changed source + an earlier approval,
+# rather than treating topical overlap (the word "approval") as evidence.
+# An intent can match only when all its concept groups are present.
+CONCEPT_EXPRESSIONS = {
+    "ai": r"gemini|\bai\b|\bmodel\b|software|モデル|生成ai",
+    "rule": r"rules?|conditions?|guidance|policy|written instructions|規則|ルール|規程|規定|条件|手順書",
+    "gap": r"\bgaps?\b|omitt|unstated|unwritten|undocumented|never states?|(?:couldn.t|cannot|can.t|could not|doesn.t).{0,10}(?:resolve|settle|specify)|silent|omit|not (?:written|cover|mention|spell)|hole|missing|書かれていな|明記され|書いていな|漏れ|欠け|抜け|未記載|記載がな|不足条件",
+    "find": r"detect|spot|discover|notice|identify|know|expos(?:e|ed)|reveal|find|見つけ|発見|気づ|気付|検知|見抜|見落とし",
+    "cite": r"\bcit(?:e|es|ed|ation|ations)\b|referenc(?:e|ed)|right page|correct page|引用|出典|参照箇所",
+    "meaning": r"interpre|underst|misread|mistak|meaning|mislead|誤読|意味|解釈|読み違|正しく読|読み取りの正し",
+    "evidence": r"document|receipt|file|sourc|evidence|input|paperwork|根拠|資料|文書|原本|ファイル|書類|原文|領収",
+    "open": r"\b(?:see|open|inspect|locate|view|read)\b|where.{0,15}(?:find|look)|開[くきけ]|閲覧|原本.{0,5}(?:見|確認)|どこ.{0,6}見",
+    "original": r"original|unalter|raw|元ファイル|原本|原文|元資料|元の文書|元の資料",
+    "where": r"\bwhere\b|storage|stored|keeps?|holds?|保存|保管|格納|置く|どこ|どちらに",
+    "pdf": r"pdf",
+    "scan": r"scan|photo|image.only|no (?:selectable )?text|写真|画像のみ|画像だけ|画像しか|スキャン|文字を選択できな",
+    "password": r"password|encrypt|protected|locked|パスワード|暗号|ロック",
+    "video": r"\bvideo|mp4|\bmovie|動画|映像",
+    "duration": r"seconds?|minutes?|timing|how long|length|duration|\bp95\b|秒|分間|長さ|所要時間|何分|上限時間|最長時間",
+    "excel": r"\bworkbook|spreadsheet|\.xlsx?\b|excel|スプレッドシート|表計算|エクセル",
+    "upload": r"upload|import|input|attach|ingest|support|accept|submit|register|read|export|アップロード|取[り]?込|登録|添付|受け付け|形式|提出",
+    "conflict": r"conflict|contradict|disagree|oppos|different (?:actions|results|directions)|diverg|矛盾|競合|異なる(?:処理|対応|行動)|別々|食い違|衝突|正反対",
+    "same_priority": r"equally.rank|same.{0,10}priority|equal.{0,10}priority|tie.{0,12}priority|priority.{0,5}tie|同(?:じ|一).{0,4}優先|優先.{0,5}(?:同じ|同一|等し)|同順位|(?:both|two).{0,28}(?:top|highest).{0,5}(?:priority|rank)|(?:top|highest).{0,5}(?:priority|rank).{0,16}(?:both|two)|(?:二つ|2つ|複数).{0,12}最優先|最優先.{0,10}(?:二つ|2つ|複数)",
+    "agree": r"\bagree\b|same (?:action|outcome)|identical (?:action|outcome)|同じ(?:処理|対応|行動)|結論.{0,4}一致",
+    "confidence": r"confidence|confident|確信|自信|信頼度",
+    "go": r"proceed|action|advance|pass|allow|enough|permit|authority|判定|進め|回[すしり]|通[過るしす]|実行|適用|任せ",
+    "ten": r"\b10\b|\bten\b|10件|10回|十[件回]",
+    "measure": r"score|success|perfect|measure|accur|count|inferenc|what does|match|何を|何回|正答|精度|一致|回数|成功|何件|意味",
+    "successor": r"successor|next (?:reviewer|worker|person)|trainee|new (?:hire|worker|staff|reviewer)|後任|次の担当|後継|引き継ぐ人|引き継いだ人",
+    "learn": r"learn|train|prove|underst|reason|check|assess|test|apply|recall|理解|習得|身につ|確かめ|覚え|暗記|身に付|判断でき",
+    "holdout": r"held.back|holdouts?|new cases|extra (?:two|cases)|additional|unseen|未見|未使用|追加.{0,8}(?:二|2)件|新規.{0,5}2件",
+    "outcome": r"hold|reject|correct|return|proceed|which|who|result|outcome|誰|どち|どう|保留|戻|訂正|修正|認め|通過",
+    "manager": r"\bmanager|supervisor|上長|上司|責任者",
+    "changes": r"clarif|guidance|revise|before|after|change|teach|expla|補足|説明|追記|改訂|変化|変更|条件追加",
+    "count": r"how many|how much|count|何件|いくつ|何人|増え",
+    "terms": r"\breceipt|hotel bill|領収書|レシート",
+    "person_billed": r"addressee|bill(?:ed)? to|made out|addressed|travell?er.s name|employee.s name|in.{0,12}name|名義|個人宛|本人宛|宛名",
+    "owner": r"expert|owner|veteran|experienced|業務担当|担当者|ベテラン|熟練|経験者",
+    "instruction": r"prompt|instruct|explicitly (?:tell|ask)|hint|cue|told|teach|ヒント|指示|誘導|プロンプト|依頼文",
+    "payer": r"who.{0,26}(?:settled|paid|footed|covered)|who.{0,24}(?:payer|paying)|誰.{0,8}(?:払|負担)|支払者|支払ったのは",
+    "claim_doc": r"claim|申請|請求フォーム",
+    "unchanged": r"unchanged|(?:keep|kept|stay(?:ed)?|remain(?:ed)?).{0,10}(?:same|fixed|constant)|did not change|変えず|いじらず|そのまま|固定",
+    "sam": r"\bsam\b|サム",
+    "rowan": r"\browan\b|ローワン",
+    "one_dollar": r"\$\s*1(?![\d.])|\b(?:one|1) dollar|1(?:米)?ドル|一ドル|348.{0,35}349|349.{0,35}348",
+    "differ": r"differ|chang|alter|modify|correct|discrep|mismatch|変[わえ更]|差[額分異]|ずれ|ずら|書き換|修正|動か",
+    "money": r"cost|price|bill\b|dollars?|toke[n]|spen[dt]|fee|pricing|料金|コスト|費用|課金|ドル|トークン",
+    "read": r"read|review|gemini|model|読解|読取|読む|読み取|読ませ|整理|モデル",
+    "total_runs": r"\b(?:both|two)\b|combined|total|altogether|add up|2回|二回|2件|両方|合計",
+    "per_run": r"\b(?:each|apiece|average|individual|per (?:read|call|run))\b|1回あたり|1回当たり|平均|個別|それぞれ",
+    "concurrent": r"concurr|simultaneous|at once|at the same time|in parallel|many users|\bload\b|同時|負荷|並列|集中",
+    "tail": r"percentile|\bp95\b|slowest|slow.{0,8}5\s*%|遅.{0,9}(?:5\s*%|5パーセント)|95.{0,4}(?:%|パーセンタイル)",
+    "edge": r"se100|thinkedge|openvino|オンプレ|on.prem|on.device|\bedge\b|エッジ",
+    "local": r"cloud|offline|local|office|on.site|model|documents?|cpu|社内|ローカル|クラウド|機器内|データ|オフライン",
+    "millis": r"milliseconds?|\b\d+\s*m(?:s|sec)\b|ミリ秒",
+    "queue": r"queue|queu(?:ed|ing)|dispatch|enqueue|キュー|順番待ち|非同期",
+    "replace": r"chang|revis|replac|amend|edit|差し替|変更|更新|改訂|入れ替|変え|新しく(?:な|し)",
+    "active_job": r"midway|while.{0,15}(?:running|read|process)|before.{0,14}finish|in.progress|still (?:running|processing)|進行中|処理中|読解中|途中",
+    "approval": r"approv|sign.off|signoff|confirm|承認|稟議|決裁",
+    "previous": r"prior|before|previous|earlier|old|earli|already|古い|先の|既存|先ほど|承認済|送った後|以前",
+    "private": r"private|non.public|非公開|プライベート",
+    "residency": r"japan|country|region|境外|国内|海外|日本|リージョン|域内",
+    "samebrowser": r"device|computer|pc|laptop|browser|端末|パソコン|ブラウザ",
+    "other": r"another|other|different|second|別|違う|他の",
+    "restore": r"resume|continue|reopen|retrieve|再開|開き直|引き継|復元",
+    "identity": r"identity|employee|prove who|sso|authentication|本人確認|本人認証|本人保証|社員|身元|所属|本人性",
+    "link": r"\blink\b|url|リンク",
+    "comparison": r"compar|benchmark|before.and.after|replay|照合|比較|再実行",
+    "build": r"software build|release|revision|app version|アプリ.{0,5}版|リビジョン|ビルド",
+    "line": r"line number|line reference|行番号|引用行|行位置",
+    "wrong": r"wrong|invalid|incorrect|false|mismatch|error|誤|違[いうっ]|ずれ|違反",
+    "note": r"explanation|draft|clarification|advice|exception|理由|説明|下書き|案|補足|例外",
+    "save": r"save|typ(?:e|ed|ing)|enter|record|submit|write|input|入力|保存|記入|記録|登録",
+    "immediate": r"already|immedia|as soon as|automati|before approval|by itself|時点|すぐ|自動|そのまま|承認前",
+    "subtract": r"subtract|infer|derive|calculat|差し引|引き算|逆算|推定|算出",
+    "personal_share": r"employee.{0,18}(?:amount|pay|paid)|personal (?:pay|share)|本人(?:負担|.{0,3}支払)|自己負担",
+    "missing": r"missing|absent|not (?:shown|stated|given)|without|不明|記載.{0,3}な|明記.{0,3}な|欠け",
+    "universal": r"every|always|complet(?:e|eness)|guarantee|all (?:missing|omissions|exceptions)|no questions|100\s*%|すべて|全て|必ず|網羅|漏れなく|全条件|質問.{0,4}(?:ゼロ|0件)",
+    "charge_approval": r"spending|expenditure|authoriz.{0,8}(?:expense|payment)|支出|支払承認|経費.{0,4}承認",
+    "infer_role": r"why.{0,25}(?:use|need)|what.{0,18}(?:role|purpose)|why bother|何のため|なぜ.{0,12}(?:必要|使用|使)|役割|どこに.{0,5}(?:使|必要)",
+    "execution": r"execut|deterministic|final decision|apply|applie|最終判定|適用|実行|決定論",
+    "staff": r"experts?|reviewers?|staff|assessors?|employees?|担当者|ベテラン|経験者|熟練者",
+    "benchmark": r"66[.]7|66[.]67|benchmark|earlier experiment|ベンチマーク|過去の比較試験",
+    "source_of_rule": r"where.{0,20}(?:rule|answer).{0,14}(?:come|originate)|who.{0,12}(?:decide|supply|provide)|何を根拠に.{0,12}決め|誰.{0,8}(?:決め|決定)|条件をどこから",
+    "chatbot": r"chatbot|chat bot|chatgpt|document assistant|document chat|チャット(?:ボット|ai)|文書対話",
+    "alternative": r"compar|instead|rather than|better than|just use|different|why.{0,24}(?:use|need|choose)|違い|代わり|比較|で十分|でよい|でいい",
+    "onsite": r"on.premis|stay.{0,18}(?:office|company|site)|(?:cannot|can't|never|mustn.t|not).{0,16}(?:leave|outside)|社外.{0,8}(?:出せ|出さ|出な|持ち出)|社内.{0,8}(?:限定|完結|とどめ|留め)",
+    "data": r"documents?|data|originals?|files?|資料|原本|ファイル|データ|文書",
+    "pixel": r"pixels?|megapixels?|画素|ピクセル",
+    "image": r"image|png|jpeg|jpg|photo|画像|写真",
+    "rollback": r"roll.{0,8}back|revert|restore.{0,12}(?:rule|version)|ロールバック|巻き戻|戻[しすせ]",
+    "rule_version": r"rule|condition|version|history|承認条件|版|バージョン|履歴",
+    "zero": r"\b(?:zero|0|false)\b|ゼロ|未確認.{0,6}いいえ|0円|0と",
+    "state": r"case state|claim state|case status|案件.{0,4}状態|状態更新|ステータス|状態",
+    "record": r"decision history|action record|execution receipt|audit (?:record|trail)|履歴|実行記録|証跡",
+    "atomic": r"together|atomic|transaction|one (?:without|but not)|separately|同時|同じ.{0,4}処理|片方|一緒|別々|だけ|一括",
+    "resume": r"later|resume|return|come back|pick.{0,4}up|再開|後から|あとで|後で|開き直",
+    "processing": r"queued|pending|in.progress|processing|unfinished|処理中|読解中|待機中|キュー",
+    "contractor": r"contractor|freelance|委託|請負",
+    "rate": r"prorat|calendar.day|日割",
+    "dispute": r"34,?000|3万4千|３万４千|33,?333|667",
+    "duplicate": r"duplicat|repeat|twice|重複|二重|同じ番号",
+    "invoice": r"\binvoic|請求書|請求番号",
+    "delivery": r"deliver|shipment|納品|配送",
+}
+SEMANTIC_INTENTS = (
+    ("K187", "rule gap universal"), ("K184", "rule gap source_of_rule"),
+    ("K182", "approval rule charge_approval"), ("K186", "ai rule execution infer_role"),
+    ("K188", "staff conflict"), ("K183", "benchmark ten measure"),
+    ("K181", "tail duration rowan"), ("Q23", "concurrent tail"),
+    ("Q04", "chatbot alternative"), ("Q32", "onsite data"), ("K125", "image pixel"),
+    ("K152", "rollback rule_version"), ("E14", "missing zero"), ("K148", "state record atomic"),
+    ("G02", "processing resume"), ("Q21", "contractor dispute"), ("Q01", "rule gap find"), ("Q07", "instruction terms person_billed"),
+    ("Q08", "cite meaning"), ("Q06", "sam one_dollar"), ("Q06", "claim_doc terms unchanged differ"), ("K178", "rowan payer terms"),
+    ("Q06", "terms one_dollar differ"), ("Q09", "owner person_billed terms"),
+    ("Q10", "manager count changes"), ("Q11", "holdout outcome"),
+    ("Q19", "successor learn"), ("Q17", "ten measure"), ("Q29", "confidence go"),
+    ("Q27", "note save immediate"), ("Q14", "evidence replace approval previous"),
+    ("Q20", "rowan read money total_runs"), ("Q20", "rule changes read money total_runs"), ("K180", "read money per_run rowan"),
+    ("Q23", "concurrent read"), ("Q23", "tail duration"),
+    ("Q32", "edge local"), ("E30", "edge millis"), ("K143", "same_priority conflict"),
+    ("K144", "same_priority agree"), ("K100", "original open cite"),
+    ("E32", "pdf scan"), ("K123", "pdf password"), ("K126", "video duration"),
+    ("K179", "excel upload"), ("Q13", "original where upload"), ("G05", "queue read"),
+    ("E29", "private residency"), ("K139", "active_job evidence replace"),
+    ("K150", "approval link identity"), ("K158", "comparison build other"),
+    ("K108", "other samebrowser restore"), ("K130", "cite line wrong"),
+    ("E19", "subtract personal_share missing"), ("K121", "rate dispute"), ("Q28", "duplicate delivery invoice"),
+)
+SEMANTIC_INTENTS = tuple((key, frozenset(required.split())) for key, required in SEMANTIC_INTENTS)
+CONCEPT_EXPRESSIONS = {key: re.compile(expr) for key, expr in CONCEPT_EXPRESSIONS.items()}
+
+
+def _documented_relation(query, entries, known):
+    features = {name for name, expr in CONCEPT_EXPRESSIONS.items() if expr.search(query)}
+    found = [(key, required) for key, required in SEMANTIC_INTENTS
+             if key in entries and required <= features]
+    if not found:
+        return known
+    # Prefer the narrower of two otherwise equivalent interpretations. Other
+    # independent relations remain separate choices for a compound question.
+    selected = {key for key, required in found
+                if not any(required < other for _, other in found)}
+    if "K187" in selected or "K184" in selected:
+        selected.discard("Q01")
+    if "K181" in selected:
+        selected.discard("Q23")
+        selected.discard("Q20")
+    if "K183" in selected:
+        selected.discard("Q17")
+    if "E30" in selected:
+        selected.discard("Q32")
+    if "K121" in selected:
+        selected.discard("Q21")
+    if "K180" in selected:
+        selected.discard("Q20")
+    if "K139" in selected:
+        selected.discard("G05")
+    if "Q07" in selected:
+        selected.discard("Q09")
+    if "K143" in selected:
+        selected.discard("Q12")
+    return sorted(selected) if selected else known
+
+
+# Nine parallel questions about each published expense claim: claim, authorized
+# dates, employee payment, company payment, hotel total, addressee, actual dates,
+# decision and original evidence. Casey and Jamie have a tenth holdout question.
+_EXPENSE_CASES = (
+    (1, r"(?<![a-z])alex(?![a-z])|アレックス"), (10, r"(?<![a-z])sam(?![a-z])|サム"),
+    (19, r"(?<![a-z])jordan(?![a-z])|ジョーダン"), (28, r"(?<![a-z])taylor(?![a-z])|テイラー"),
+    (37, r"(?<![a-z])casey(?![a-z])|ケ[イー]シー"), (47, r"(?<![a-z])jamie(?![a-z])|ジェ[イー]ミー"),
+)
+
+# Require the actual field in the question. A name and a bare "how much" can
+# refer to three different amounts. Likewise a date without an approved/actual
+# qualifier does not distinguish the form from the receipt.
+_EXPENSE_FIELDS = (
+    (0, r"claim(?:ed)? (?:amount|sum)|amount (?:claimed|requested)|how (?:much|many dollars).{0,32}(?:claim\b|request\b|ask for)|(?:request|ask).{0,14}(?:reimburse|repay)|reimbursement request|申請額|申請金額|請求した(?:額|金額)|(?:いくら|何ドル).{0,9}申請|申請.{0,8}(?:いくら|何ドル)|精算に出した(?:額|金額)"),
+    (1, r"(?:\bapproved|\bauthori[sz]ed|\bpermitted).{0,18}(?:dates?|stay|nights?)|(?:dates?|stay).{0,16}(?:approved|authori[sz]ed)|承認.{0,8}(?:日程|期間|宿泊日)|(?:認められた|許可された).{0,7}(?:日程|期間)"),
+    (2, r"out.of.pocket|personal(?:ly| card)|employee(?:.s)? (?:card|payment|portion|share|paid)|own (?:card|money|funds|pocket)|paid (?:him|her|them)self|self.funded|本人(?:の)?(?:負担|支払|支出|カード)|自己負担|自腹|立[替て].{0,5}(?:額|金額|いくら)|自分で.{0,6}(?:払|負担|支出)|ポケットマネー"),
+    (3, r"(?:company|corporat(?:e|ion)|employer|firm).{0,18}(?:portion|share|paid|prepaid|prepay|contribut|cover|subsid|deposit)|(?:paid|pre.?paid|covered) by (?:the |their |his |her )?(?:company|employer|firm)|会社.{0,10}(?:負担|前払|前に払|払った|立.?替|支払|持ち)|法人.{0,6}(?:負担|支払|カード)"),
+    (4, r"hotel.{0,22}(?:total|charged)|(?:total|entire|whole|gross|full).{0,16}(?:hotel|bill|receipt|charge)|(?:receipt|hotel|bill).{0,10}(?:grand total|total)|宿泊(?:費|代)?(?:の)?(?:総額|合計)|(?:ホテル|領収書).{0,9}(?:総額|合計)|領収総額"),
+    (5, r"addressee|billed to|made out to|addressed to|whose name.{0,20}(?:on|appear)|name.{0,8}on.{0,9}(?:bill|receipt)|(?:領収書|レシート).{0,6}(?:宛|名義)|(?:誰|どこ)宛|宛名|宛先"),
+    (6, r"(?:actual(?:ly)?|receipt).{0,15}(?:stay|dates|arrival|departure|nights?)|(?:stay|nights?|dates?).{0,16}(?:match|differ|deviat)|(?:実際|実泊|領収書).{0,7}(?:日程|期間|宿泊日)|(?:日程|泊数|日付).{0,9}(?:一致|ずれ|合って)"),
+    (7, r"(?:why|what).{0,35}(?:held|on hold|advanced|forwarded|returned|outcome|decision|status|result|next step|happened)|(?:did|does|could|can|was|is).{0,30}(?:go forward|advance|pass|escalated|sent back|put on hold)|(?:spending|expenditure).{0,18}approv|(?:approv|authoriz|sign off).{0,20}(?:spend|expenditure)|保留.{0,6}(?:訳|わけ|理由)|(?:なぜ|どうして).{0,18}(?:保留|進め|差し戻|通|上長|訂正)|(?:which way|what happened).{0,35}(?:file|claim).{0,14}go|(?:案件|申請|精算).{0,8}(?:結果|判定|結論|どうな|通った)|(?:最終的に|結局).{0,8}(?:どう|保留|通った)|(?:支出|精算).{0,5}(?:承認者|誰が承認)"),
+    (8, r"(?:which|what|where).{0,22}(?:original (?:source|document|file)|source file|evidence file|case pdf)|原本.{0,7}(?:どこ|ファイル)|原資料.{0,8}(?:どこ|ファイル|pdf)|対象ファイル|出典ファイル"),
+)
+
+_CASE_OUTSIDE = re.compile(
+    r"\b(?:if|hypothetical|suppose|instead|tomorrow|yesterday|private|my|our|salary|tax|shares?|stock|assets?|refund date|wire transfer|tips?|discount|passport|bank|phone|flight|breakfast|lunch|dinner|meal|currency|bitcoin|euros?|miles|points)\b"
+    r"|(?:仮に|もし|だったら|としたら|ならば|私の|自社の|税額|税込|朝食|昼食|夕食|チップ|為替|ユーロ|ビットコイン|ポイント|旅券|口座|携帯|航空券)"
+)
+
+_INVOICE_DOCUMENT = re.compile(r"(?:\binv(?:oice)?\.?|請求書)\s*(?:no[.]?\s*)?[-#第]?\s*0?(14|16)(?!\d)")
+_INVOICE_FIELDS = (
+    (0, r"monthly|per month|月額|月単価"),
+    (1, r"how many (?:service |billing |calendar )?days|(?:billing|service) period|何日|日数|対象期間"),
+    (2, r"prorat|discrepanc|difference|expected (?:amount|fee)|before.tax|pre.tax|decision|outcome|held|on hold|calculated|日割|税抜額|差額|いくらずれ|どう判断|判定|結論|保留"),
+    (3, r"which (?:agreement|contract)|contract (?:id|number)|matched (?:agreement|contract)|契約(?:番号|id)|どの契約|契約はどれ"),
+)
+
+
+def case_topic(query, entries):
+    """Select one published case field, only for an unambiguous case and purpose."""
+    if _CASE_OUTSIDE.search(query) or re.search(r"\bor\b|あるいは|または|それとも", query):
+        return None
+    people = [first for first, pattern in _EXPENSE_CASES if re.search(pattern, query)]
+    invoices = set(_INVOICE_DOCUMENT.findall(query))
+    if len(people) + len(invoices) != 1 or re.search(r"(?<![a-z])rowan(?![a-z])|ローワン", query):
+        return None
+    if invoices:
+        first = 115 if invoices.pop() == "14" else 119
+        fields = {offset for offset, pattern in _INVOICE_FIELDS if re.search(pattern, query)}
+        # Day count and the computed figure are distinct. The word "proration"
+        # can describe the context of both, so use the explicit day-count field.
+        if fields == {1, 2} and not re.search(r"amount|how much|差額|金額|いくら", query):
+            fields = {1}
+    else:
+        first = people[0]
+        if re.search(r"\$\s*1(?!\d)|1(?:米)?ドル.{0,6}(?:差|ずれ|変更)|\b(?:currency|convert|compared? with|versus|what.?if)\b|何円|換算|比べ|比較", query):
+            return None
+        fields = {offset for offset, pattern in _EXPENSE_FIELDS if re.search(pattern, query)}
+        if not fields and not re.search(r"company|employer|firm\b|corporate|会社|法人", query) and re.search(r"how (?:much|many dollars).{0,30}(?:pay|spend)\b|what (?:did|had).{0,28}(?:actually |personally )?(?:pay|spend)\b|(?:いくら|何ドル).{0,6}(?:支払|払った|払いました)|(?:払った|支払った).{0,5}(?:額|金額|いくら|何ドル)", query):
+            fields.add(2)
+        if fields == {1, 6} and re.search(r"match|differ|一致|ずれ|合って", query):
+            fields = {6}
+        if first in (37, 47) and re.search(r"hold.?out|held (?:back|out)|unseen|未見|未使用|条件作成.{0,9}(?:使|含)", query):
+            fields.add(9)
+    if len(fields) == 1:
+        field = next(iter(fields))
+        if people:
+            # A date of payment or the person who authorized it is not the
+            # amount shown on the receipt. Reject that mismatch in answer type.
+            if (re.search(r"^when\b|what date|何日に|いつ(?:支払|払)", query) and field not in (1, 6)
+                    or re.search(r"\bwho (?:paid|authorized|approved)|誰が(?:払|承認)", query)
+                    and field not in (5, 7)):
+                return None
+            if re.search(r"(?<![a-z])(?:alex|sam|jordan|taylor|casey|jamie) (?:and|&|with) [a-z]", query):
+                return None
+        key = f"K{first + fields.pop():03d}"
+        if key in entries:
+            return key
+    return None
+
+
 def jury_topics(query):
     return list(dict.fromkeys(key for key, required in JURY_SIGNATURES
                               if all(term.search(query) for term in required)))
@@ -158,6 +405,8 @@ ID = re.compile(r"[qgek][0-9]{1,3}", re.I)
 # Offer distinct published examples, keeping the choice with the reader.
 VAGUE_AMOUNTS = (
     (re.compile(r"(?:and |so )?(?:how much(?: (?:was|is) (?:it|that))?|(?:the |what )?amount|いくら(?:ですか|だった|でしたか)?|(?:その|あの)?金額(?:は|って)?)"),
+     ("Q06", "Q20", "Q30")),
+    (re.compile(r"(?:(?:and|so|then) )?(?:(?:what (?:is|was)|what about) )?(?:(?:the|that|this) )?(?:(?:dollar|yen|money) )?(?:figure|amount|sum|total)(?: in (?:dollars|yen))?"),
      ("Q06", "Q20", "Q30")),
     (re.compile(r"(?:what (?:was|is) )?(?:the |that )?(?:difference|discrepancy)|(?:その|あの|この)?(?:差額|金額差)(?:は|って|はいくら|は何)?"),
      ("Q06", "Q30", "E22")),
@@ -312,7 +561,7 @@ def _policy():
         }
 
     return models.validate_domain({
-        "schema_version": "1.0", "domain_id": "public_help", "version": 2,
+        "schema_version": "1.0", "domain_id": "public_help", "version": 3,
         "title": "JT public help", "goal": "Answer product questions from published sources.",
         "input_fields": [field("pinned", "boolean", "Every candidate links to the catalogue revision."),
                          field("candidate_count", "number", "Number of relevant candidate passages."),
@@ -420,6 +669,70 @@ def _scenario(query):
     return {}
 
 
+# Outside the released materials, these questions have no documented answer.
+UNPUBLISHED_REQUEST = re.compile(
+    r"\b(?:certified connector|certified for|oracle|netsuite|salesforce|workday|sap|penalty fee|minimum purchase|licen[sc]es?|subscription|service.level agreement|guaranteed uptime)\b"
+    r"|(?:座席|旅券|携帯電話|自宅の住所|違約金|最優秀賞|来年度の料金|当社の規程|増設するリージョン)"
+)
+UNRECORDED_CASE_FIELD = re.compile(
+    r"\b(?:airfare|plane|flight|taxi|cab|airline|salary|wages|tips?|earnings|loyalty|points|bank|passport|breakfast|dinner|meal|exchange rate)\b"
+    r"|which (?:credit |payment )?card|card (?:brand|number|issuer)|earn per (?:month|week|hour)"
+    r"|航空|飛行機|タクシー|朝食|食費|年収|月給|給料|ポイント|マイル|カード.{0,10}(?:番号|銘柄|種類|会社)|チップ|口座|旅券"
+)
+CASE_PERSON = re.compile(r"\b(?:alex|sam|jordan|taylor|casey|jamie|rowan)\b|アレックス|サム|ジョーダン|テイラー|ケ[イー]シー|ジェ[イー]ミー|ローワン")
+NUMERIC_CLAIM = re.compile(r"[$¥€£%]|\b(?:users?|requests?|reviewers?|cases?|dollars?|percent|seconds?|minutes?|documents?)\b|同時|[人件名円秒分回割]|ドル")
+ESTIMATE = re.compile(r"\b(?:millions?|billions?|\d+\s*[mk])\b.{0,22}(?:files?|docs?|documents?|users?|receipts?)|(?:万|億).{0,4}(?:件|人|文書|ファイル)")
+
+
+UNPUBLISHED_MEASUREMENT = re.compile(
+    r"(?:claude|sonnet|gpt[- ]?\d|gpt-?[a-z0-9.]+).{0,65}(?:cost|spend|dollars?|latency|time|費用|いくら|何秒)|"
+    r"(?:cost|spend|dollars?|latency|time).{0,65}(?:claude|sonnet|gpt[- ]?\d)|"
+    r"(?:storage|firestore|bucket).{0,35}(?:bill|fees?|cost|price|料金|費用)|"
+    r"(?:electricity|energy consumption|消費電力|電気代)|"
+    r"(?:page views|video views|\bviews per|\bviews did|audience size|再生(?:数|回数|され)|アクセス数)|"
+    r"(?:promot(?:ed|ion)|salar(?:y|ies)|passport|airfare|私たちの予算)|"
+    r"(?:reviewers?|people|employees?).{0,25}(?:confidence|independently agreed)|"
+    r"翻訳.{0,20}(?:精度|何パーセント)|何人.{0,15}(?:泊まり|宿泊した)"
+)
+
+
+def _quantities(value):
+    # Split thousands separators only inside numbers. A comma after a number
+    # is ordinary punctuation. Convert compact English/Japanese magnitudes.
+    value = re.sub(r"(?<=\d),(?=\d)", "", _normalize(value))
+    def japanese(match):
+        return str(int(match[1]) * 10000 + int(match[2] or 0) * 1000)
+    value = re.sub(r"(\d+)万(?:(\d+)千)?", japanese, value)
+    value = re.sub(r"(\d+)千", lambda m: str(int(m[1])*1000), value)
+    values = set()
+    for match in re.finditer(r"(?<![a-z0-9])(\d+(?:[.]\d+)?)(?:\s*(million|billion|thousand|[mk])\b)?", value):
+        scale = {"billion": 1000000000, "million": 1000000, "m": 1000000, "thousand": 1000, "k": 1000}
+        values.add(Decimal(match[1]) * scale.get(match[2],1))
+    return values
+
+
+def _unsupported_quantity(query, answer):
+    if not NUMERIC_CLAIM.search(query):
+        return False
+    # Example IDs and product version suffixes are not amounts.
+    requested = _quantities(query)
+    supported = _quantities(answer)
+    missing = requested - supported
+    if (len(missing) == 1 and re.search(r"about|approx|roughly|約|およそ", query)
+            and any(abs(n - next(iter(missing))) <= abs(n)*Decimal("0.05") for n in supported)):
+        return False
+    if not missing:
+        return False
+    # Upper-tail "slowest 5%" and the documented 95th percentile describe the same tail.
+    if missing == {5} and 95 in supported and re.search(r"slow|tail|遅", query):
+        return False
+    # Japanese notation 3万4千円 etc. and dates are handled by their dedicated
+    # documented question, as are checks against an explicit file-duration limit.
+    if re.search(r"(?:動画|mp4|video)", query) and re.search(r"max|limit|上限|まで|長さ", answer, re.I):
+        return False
+    return True
+
+
 def answer(question, language="en"):
     """Return the public help disposition, its policy trace, and any cited passage."""
     revision, entries, weights = _index()
@@ -427,9 +740,13 @@ def answer(question, language="en"):
     lang = language if language in LANGUAGES else "en"
 
     hint = {}
+    check_quantity = False
 
     def result(keys=(), coverage=0.0, related=False, concept=False):
         matches = [entries[key][0][lang] for key in keys]
+        if (check_quantity and len(matches) == 1
+                and _unsupported_quantity(query, matches[0]["answer"] + " " + matches[0]["question"])):
+            related, coverage, concept = True, 0.0, False
         facts = {"pinned": bool(matches) and all(item["source_url"] for item in matches),
                  "candidate_count": len(matches), "coverage": coverage, "related": related, "topic_signature": concept}
         action, rule_ids, _ = models.permitted(policy, facts)
@@ -457,10 +774,16 @@ def answer(question, language="en"):
             key = f"{key[0]}{int(key[1:]):02d}"
         return result([key], 1.0) if key in entries else result()
 
-    exact = _exact(query, entries, _terms(query))
-    if exact:
-        return result(exact, 1.0)
+    literal = _exact(query, entries, set())
+    if literal:
+        return result(literal, 1.0)
+    check_quantity = True
+    if (UNPUBLISHED_REQUEST.search(query) or UNPUBLISHED_MEASUREMENT.search(query) or ESTIMATE.search(query)
+            or (CASE_PERSON.search(query) and UNRECORDED_CASE_FIELD.search(query))):
+        return result()
 
+    if re.fullmatch(r"(?:which|what) (?:approval|version|comparison|file|one)(?: did you mean| was that)?[?!.]*|(?:どの|どっちの)(?:承認|版|ファイル)(?:のどっちの話|の話|のこと)?(?:ですか)?[?。！]*", query):
+        return result()
     if (PRIVATE_LOOKUP.search(query) or
             re.search(r"private (?:file|upload).{0,45}(?:another|other) workspace|(?:今夜|今日|明日).{0,18}(?:宿泊費|ホテル代|ホテル).{0,15}(?:最安|安い)|(?:最安|安い).{0,15}(?:宿泊費|ホテル代)", query)):
         return result()
@@ -472,6 +795,9 @@ def answer(question, language="en"):
     # Operational prices and unrelated live data must never acquire a demo answer.
     if COMMERCIAL_PRICE.search(query) or re.search(r"\b(?:gold|crude oil|bitcoin) (?:cost|price)|price of (?:gold|crude oil|bitcoin)|金相場|原油価格", query):
         return result()
+    exact = _exact(query, entries, _terms(query))
+    if exact:
+        return result(exact, 1.0)
     # Two independently recognized topics need an explicit choice.
     pieces = re.split(r"\band\b|[?？;；。]|および|それと|と", query)
     topics = []
@@ -491,7 +817,10 @@ def answer(question, language="en"):
     sam = re.search(r"(?<![a-z])sam(?![a-z])|サム", query)
     rowan = re.search(r"(?<![a-z])rowan(?![a-z])|ローワン", query)
     contrast = re.search(r"compar|differ|versus|instead|separate|confus|contrast|違い|違う|別の|混同|比較", query)
-    cues = jury_topics(query)
+    cues = _documented_relation(query, entries, jury_topics(query))
+    selected_case = case_topic(query, entries)
+    if selected_case and not cues:
+        return result([selected_case], concept=True)
     if sam and contrast and (rowan or "Q07" in cues):
         if "K177" in entries:
             return result(["K177"], concept=True)
@@ -504,7 +833,7 @@ def answer(question, language="en"):
     if len(concepts) > 1:
         return result(concepts, related=True)
     # A compound question can mention one jury topic and ask about something else.
-    if concepts and not re.search(r"\b(?:also|and (?:who|where|why|how|what))\b|それと|さらに|それから", query):
+    if concepts and not re.search(r"\band (?:also |who|where|why|how|what)\b|それと|さらに|それから", query):
         return result(concepts, concept=True)
 
     ranked = _rank(query, entries, weights)
@@ -516,5 +845,8 @@ def answer(question, language="en"):
     if passage["verified"] and (not nearby or passage["ids"][0] in nearby):
         return result(passage["ids"], passage["coverage"])
     if nearby:
-        return result(nearby, best)
+        # Both searches can contribute an option. The title-only route must not
+        # erase a better answer identified by the actual passage and its aliases.
+        choices = list(dict.fromkeys([nearby[0], *passage["ids"], *nearby[1:]]))[:4]
+        return result(choices, best)
     return result(passage["ids"], related=True)

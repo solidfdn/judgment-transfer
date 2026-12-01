@@ -207,7 +207,7 @@
       "id": "E07",
       "en": {
         "question": "If JT chooses my expected first action but never finishes, is the fresh case counted as a match?",
-        "answer": "No. JT tracks the first action and the eventual stopping point separately. A repeated decision state stops the check; the case is classified as incomplete even if the first action matched.",
+        "answer": "JT tracks the first action and the eventual stopping point separately. A repeated decision state stops the check; the case is classified as incomplete even if the first action matched.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fresh_check.py#L85-L105",
         "sources": [
           {
@@ -448,7 +448,7 @@
       "id": "E14",
       "en": {
         "question": "Is an unknown value the same as zero or false?",
-        "answer": "No. An unresolved observation must keep its value null. Zero and false are supplied values of different types; an explicit presence check can distinguish them from missing evidence. Leave an unknown amount blank rather than entering zero.",
+        "answer": "An unresolved observation must keep its value null. Zero and false are supplied values of different types; an explicit presence check can distinguish them from missing evidence. Leave an unknown amount blank rather than entering zero.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/core/models.py#L27-L38",
         "sources": [
           {
@@ -487,7 +487,7 @@
       "id": "E15",
       "en": {
         "question": "Does a handover file contain private material even if the recipient cannot open my workspace?",
-        "answer": "Yes. It includes the selected case facts, starting state, approved conditions and cited quotations, with their source names and locations. Check those contents before sharing the file with a recipient.",
+        "answer": "The handover file includes the selected case facts, starting state, approved conditions and cited quotations, with their source names and locations. Check those contents before sharing the file with a recipient.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/handoff_packet.py#L38-L48",
         "sources": [
           {
@@ -938,7 +938,7 @@
       "id": "E28",
       "en": {
         "question": "If we disable the per-browser call ceiling, does that remove all budget protection?",
-        "answer": "No. Setting the public-session call limit to zero lifts the per-browser ceilings. The cumulative spend limit and daily model-judgment limits still apply, and attempts are recorded.",
+        "answer": "Setting the public-session call limit to zero lifts the per-browser ceilings. The cumulative spend limit and daily model-judgment limits still apply, and attempts are recorded.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L29-L41",
         "sources": [
           {
