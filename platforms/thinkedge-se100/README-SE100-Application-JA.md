@@ -1,68 +1,113 @@
-# Judgment Transfer SE100版 1.0.98-se100.20 のアプリ一式
+# SE100への導入と更新
 
-OpenVINOを準備済みのSE100に、現行版のアプリを新しいディレクトリへ一度で配置できます。GitHubにはアプリ、起動用スクリプト、検証用の合成資料があります。依存パッケージのホイールは準備環境で取得します。
+[English](README-SE100-Application-EN.md) · [日本語トップ](README_ja.md) · [操作・バックアップ](README-SE100-Workspace-JA.md)
 
-## 事前に確認する
+対象は `1.0.98-se100.20` です。新規導入では、下記の依存物を一度準備します。稼働中の `.18`・`.19` は「既存環境の更新」から進めます。Linuxの例は、SE100のサービスを所有する一般ユーザーのBashで、ソースの `platforms/thinkedge-se100` ディレクトリから実行します。
 
-Ubuntu 24.04の x86_64 版、Python 3.12、OpenVINO GenAI 対応のPython環境、Qwen2.5-7Bの機内モデルを用意します。起動スクリプトは既定で `~/jt-se100-venv` と `~/jt-se100-models/qwen25-7b` を参照します。画像・録画には日本語・英語のTesseract、FFmpeg、録画音声用のWhisperモデルを使います。画像内容を補助する視覚モデルは任意です。
+## 新規導入の準備
 
-既にこれらを配置したSE100では、アプリの配置・起動・機内推論は外部通信なしで行えます。初回に画像・録画の依存関係を準備する場合は、管理された接続環境で同梱の `prepare-se100-media.sh` を明示的に実行します。このスクリプトは必要に応じてUbuntuのパッケージ取得とモデルのダウンロードを行います。OpenVINO本体、モデル、OSパッケージの配布物は別途用意します。
+SE100はUbuntu Server 24.04 LTS（x86-64）、Python 3.12と `python3.12-venv`、systemd、curl、OpenSSH Serverを使用します。検証スクリプトには `libseccomp.so.2` も必要です。外部回線のないSE100には、これらと下表のOSパッケージを事前に導入してください。
 
-## 新しい場所へアプリを配置する
+| 用途 | 準備するもの |
+| --- | --- |
+| テキスト推論 | OpenVINO GenAI `2026.4.1.0`、Qwen2.5-7B-Instruct INT4のOpenVINOモデル。CPUで実行 |
+| 画像 | Tesseractと日本語・英語の言語データ（`tesseract-ocr`、`tesseract-ocr-jpn`、`tesseract-ocr-eng`） |
+| MP4 | 画像用の一式、FFmpegとffprobe（`ffmpeg`）、OpenVINO版Whisper Small INT8 |
+| 画像・映像の補助説明 | 任意のQwen2.5-VL-7B-Instruct INT4。機内で画像の内容を説明する機能に使用 |
 
-インターネットに接続できるUbuntu 24.04 x86-64の準備環境で、Python 3.12を使ってホイールを用意します。ソースとホイールをSE100に転送します。
+**外部回線を使える準備機**で、同じOS・CPUアーキテクチャ・Python版を使って次を実行します。ホイール（Pythonパッケージの配布ファイル）とモデルはGitHubのソースとは別に用意します。
 
 ```bash
-python3.12 -m pip download --only-binary=:all: -r requirements-se100-workspace.lock -d wheels
+prep="$(mktemp -d)"
+python3.12 -m venv "$prep/venv"
+"$prep/venv/bin/python" -m pip install huggingface_hub
+"$prep/venv/bin/python" -m pip download --only-binary=:all: -d wheels \
+  -r requirements-se100-workspace.lock 'openvino-genai==2026.4.1.0'
+"$prep/venv/bin/hf" download OpenVINO/Qwen2.5-7B-Instruct-int4-ov \
+  --revision 51f38f02586876c08ca2a604224da20ea61685b8 --local-dir models/qwen25-7b
+"$prep/venv/bin/hf" download OpenVINO/whisper-small-int8-ov \
+  --revision 5b831719e093f86e1970be663e524fe001489f9b --local-dir models/whisper-small-int8-ov
 ```
 
-SE100で、このソースディレクトリから次を実行します。
+補助説明も使う場合は、同じ準備機で次を実行します。
 
 ```bash
-sha256sum --check --strict PACKAGE.sha256
-bash install-se100-application.sh
-installed="$HOME/jt-se100-workspace-$(<VERSION)"
-install -d -m 700 "$installed/wheels"
-cp -- wheels/*.whl "$installed/wheels/"
+"$prep/venv/bin/hf" download OpenVINO/Qwen2.5-VL-7B-Instruct-int4-ov \
+  --revision 48494b1aceaf169fc276b912baa876aa0e43e535 --local-dir models/qwen25-vl-media
 ```
 
-配置先は `~/jt-se100-workspace-1.0.98-se100.20` です。同じ場所が既に存在する場合は処理を中止します。起動サービスと業務データは配置操作の対象外です。稼働中の `.18`・`.19` を更新するときは、このソースディレクトリで `JT_SE100_INSTALL_DIR=/実際の配置先 bash apply-se100-update.sh` を実行します。更新の前に作業を終え、バックアップを取ってください。
+ソースディレクトリを `wheels/`・`models/` ごとSE100に転送します。オンラインでSE100自体を準備する場合は、OpenVINO環境と `hf` の導入後、[メディア準備スクリプト](prepare-se100-media.sh)でOSのメディアツールとWhisper・視覚モデルを取得する方法もあります。
 
-## 交換機で起動する
+## 新規配置と初回起動
 
-以下は、標準の業務サービスが存在しない交換機で、導入時のLinuxユーザーで実行する場合の手順です。既存サービスが稼働中のSE100では、次節の別ソケットで試験します。
+**SE100側**で、準備したソースディレクトリから実行します。下記は標準配置の新規環境用です。既設のモデルと仮想環境がある場合は、それらを利用できます。
 
 ```bash
-app="$HOME/jt-se100-workspace-1.0.98-se100.20"
-sudo systemd-run --unit=jt-se100-workspace --collect \
-  --property=PrivateNetwork=yes --property=RuntimeDirectory=jt-se100-workspace \
-  --property=RuntimeDirectoryMode=0700 --uid="$(id -un)" \
-  /usr/bin/bash "$app/launch-workspace.sh"
-curl -fsS --unix-socket /run/jt-se100-workspace/jt.sock http://localhost/api/v1/health
+(
+  set -eu
+  sha256sum --check --strict --status PACKAGE.sha256
+  python3.12 -m venv "$HOME/jt-se100-venv"
+  "$HOME/jt-se100-venv/bin/python" -m pip install --no-index --find-links wheels 'openvino-genai==2026.4.1.0'
+  install -d -m 700 "$HOME/jt-se100-models"
+  cp -a -- models/. "$HOME/jt-se100-models/"
+  bash install-se100-application.sh
+  app="$HOME/jt-se100-workspace-$(<VERSION)"
+  install -d -m 700 "$app/wheels"
+  cp -- wheels/*.whl "$app/wheels/"
+  bash "$app/install-se100-service.sh"
+)
+```
+
+`SE100_JT_AUTOSTART=PASS` は、サービスがOS起動時に有効で、稼働中の版とコード識別値が一致したことを示します。アプリの新規配置は同名ディレクトリが存在すると停止します。業務データは別の `~/.local/share/jt-se100-workspace` に保存します。
+
+標準外の場所を使う場合は、systemdのサービス用ドロップインに `[Service]` と `Environment="JT_OV_MODEL_DIR=/絶対パス"` などを設定します。Pythonは `JT_EDGE_PYTHON`、業務データは `JT_DATA`、音声・視覚モデルは `JT_OV_WHISPER_DIR`・`JT_OV_VISION_DIR` です。初回起動前に用意し、設定変更後は `sudo systemctl daemon-reload` とサービスの再起動を行います。ログインシェルでの `export` はシステムサービスに引き継がれません。検証スクリプトを実行するシェルにも、対応するパスを設定します。
+
+## 稼働と機能を確かめる
+
+インストール先で実行します。最初のテストは起動中のサービスに、経費の保存済み比較について2つの質問を送ります。全体検証はメディアも準備してから実行します。稼働中のサービスの確認後、個別の検証には一時データを使います。
+
+```bash
 curl -fsS --unix-socket /run/jt-se100-workspace/jt.sock http://localhost/api/v1/readiness
-bash "$app/verify-se100.sh"
+python3 verify-serving-comparison.py
+bash verify-se100.sh
 ```
 
-起動直後は依存関係の確認が終わってから検証を実行します。Windowsでは [接続設定](README_ja.md#導入する)を済ませて `Open-SE100-JT.cmd` を実行し、PowerShellを開いたまま [JT](http://localhost:8090/?lang=ja) を開きます。IPとユーザー名は実機に合わせます。SE100を再起動したら同じ起動コマンドを実行します。
+それぞれの成功表示は `SE100_LIVE_COMPARISON=PASS` と `SE100_JT_VERIFY=PASS` です。起動に失敗した場合は `journalctl -u jt-se100-workspace -n 50 --no-pager` で、モデル、ホイール、保存先のどこで停止したかを確認できます。
 
-## 既存環境と別に動作確認する
+## 既存環境の更新
+
+稼働中の `.18`・`.19` から直接更新できます。作業を保存し、[バックアップ](README-SE100-Workspace-JA.md#backup)を取ってサービスを再開します。SE100で `systemctl show jt-se100-workspace -p ExecStart --no-pager` を実行し、表示された `launch-workspace.sh` の親ディレクトリを控えます。
+
+**新しく取得したソースディレクトリ**に移動し、下記の `existing` を上で調べた実際の配置先に置き換えます。更新前のディレクトリ名は、現在の版番号と異なることがあります。
+
+```bash
+(
+  set -eu
+  existing="/absolute/path/to/existing-installation"
+  test -f "$existing/launch-workspace.sh"
+  JT_SE100_INSTALL_DIR="$existing" bash apply-se100-update.sh
+  JT_SE100_INSTALL_DIR="$existing" bash verify-se100.sh
+)
+```
+
+更新処理は元のコード識別値を確認し、対象ファイルを差し替え、標準サービスを再起動します。新しい版の起動確認に失敗した場合は、更新前のファイルとサービスの復旧を試みます。更新していないファイルの全体検証と、更新元のディレクトリ名変更は行いません。更新時のパッケージ整合性の確認には、新しく取得したソースの `PACKAGE.sha256` を使います。
+
+## 既存サービスと並べて試験する
+
+下記は、自動起動を設定せず**新しい場所へ配置した**アプリを、別のソケットと一時データで検証する例です。新規配置の手順で `install-se100-service.sh` を実行する直前まで準備します。
 
 ```bash
 app="$HOME/jt-se100-workspace-1.0.98-se100.20"
 data="$(mktemp -d "$HOME/.jt-se100-acceptance.XXXXXX")"
-sudo systemd-run --unit=jt-se100-acceptance --collect \
+sock=/run/jt-se100-acceptance/jt.sock
+sudo systemd-run --unit=jt-se100-acceptance --collect --uid="$(id -un)" \
   --property=PrivateNetwork=yes --property=RuntimeDirectory=jt-se100-acceptance \
-  --property=RuntimeDirectoryMode=0700 --uid="$(id -un)" --setenv=JT_DATA="$data" \
-  /usr/bin/bash "$app/launch-workspace.sh" /run/jt-se100-acceptance/jt.sock
-JT_SE100_VERIFY_SOCKET=/run/jt-se100-acceptance/jt.sock bash "$app/verify-se100.sh"
+  --property=RuntimeDirectoryMode=0700 --setenv=JT_DATA="$data" \
+  /usr/bin/bash "$app/launch-workspace.sh" "$sock"
+curl --retry 30 --retry-all-errors --retry-delay 1 --max-time 2 -fsS \
+  --unix-socket "$sock" http://localhost/api/v1/readiness &&
+  JT_SE100_VERIFY_SOCKET="$sock" bash "$app/verify-se100.sh"
+sudo systemctl stop jt-se100-acceptance
 ```
 
-検証中に入力したデータは `$data` に保存されます。終了時は `sudo systemctl stop jt-se100-acceptance` を実行します。標準のサービスと業務データは引き続き利用できます。
-
-本番データを交換機に移す場合は、現機の `~/.local/share/jt-se100-workspace` 全体を、サービス停止中にバックアップしてください。同梱の `README-SE100-Workspace-JA.md` にバックアップとハッシュ確認の手順があります。交換機では停止中に別ディレクトリへ復元し、既存データを退避してから保存先を切り替えます。復元後は同じブラウザで業務一覧、承認履歴、新規案件の判定、原本を照合します。
-
-## 自動起動とWindowsの接続
-
-SE100の再起動に合わせてJTを起動する場合は、現在利用しているJTの配置先で `bash install-se100-service.sh` を実行します。処理中にサービスが一度再起動します。画面を開くときは、Windowsで `Open-SE100-JT.cmd` を実行し、接続ウィンドウを開いたままにします。
-
-SE100のIPが変わった場合は、WindowsのPowerShellで `$env:JT_SE100_HOST = "新しいIPアドレス"` を設定し、同じPowerShellから `.\Open-SE100-JT.cmd` を実行します。Windows側のURLは常に `http://localhost:8090` です。
+一時サービスと標準サービスは標準配置のPython環境とモデルを共用します。推論を並行するとCPUとメモリも共用します。Windows接続、バックアップ、交換機への復元は[操作ガイド](README-SE100-Workspace-JA.md)にあります。

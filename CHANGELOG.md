@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.98+docs.4 — 1 December 2026 (JST)
+
+- Document the SE100 offline installation, local media processing, human approval and recovery in Japanese and English. Each guide includes screenshots from the matching workspace language and links to the device results and release tests.
+
 ## 1.0.98+docs.3 — 1 December 2026 (JST)
 
 - Publish the [Lenovo ThinkEdge SE100 edition](platforms/thinkedge-se100/) with its `1.0.98-se100.20` source, offline deployment guide and verification record.

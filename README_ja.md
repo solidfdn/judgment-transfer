@@ -4,6 +4,8 @@
 
 **次の担当者も、同じ根拠で判断できるでしょうか。** たとえば、領収書の確認手順は書かれていても、社員本人宛ての領収書を受け付ける条件までは書かれていないことがあります。Judgment Transfer（JT）では、Geminiが資料を読み、判断に足りない条件と、その根拠となる箇所を担当者に示します。担当者が説明を加えて条件案を承認すると、同じ案件をもう一度試し、その説明によってどの判断が変わったかを確かめられます。
 
+**オンプレミスで使う場合**　Lenovo ThinkEdge SE100版では、OpenVINOを使ってCPUで新しい資料を読み取り、原本・承認・判定を機器内に保存します。[日本語ガイドと画面例](platforms/thinkedge-se100/README_ja.md) · [構成図](platforms/thinkedge-se100/ARCHITECTURE_ja.md) · [実機の検証結果](platforms/thinkedge-se100/VERIFICATION_ja.md)
+
 ## 決勝で実演した業務
 
 ### 領収書を読み、担当者に何を確かめたか

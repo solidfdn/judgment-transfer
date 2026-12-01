@@ -3,7 +3,7 @@
 | What you are checking | Version or location |
 |---|---|
 | Application source in this checkout | **1.0.98** |
-| Repository documentation and tools | **1.0.98+docs.3** |
+| Repository documentation and tools | **1.0.98+docs.4** |
 | Application SHA-256 | `61ef0f1ab993bfec4e59483aebe7506a87323e26b9cf469e8449cd6b258e0b01` |
 | Running public service | [Cloud Run health and version](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/health) |
 
@@ -32,7 +32,7 @@ A fresh local database starts without the published expense record. The public w
 
 ## Lenovo ThinkEdge SE100
 
-The on-device edition has its own version, source manifest and verification record. Open [ThinkEdge SE100](../platforms/thinkedge-se100/) for OpenVINO setup, Windows access and verification on the device.
+The on-device edition has its own version, source manifest and verification record. See the [Japanese guide](../platforms/thinkedge-se100/README_ja.md) or [English guide](../platforms/thinkedge-se100/README_en.md) for local processing, offline provisioning, and the measurements taken on the device.
 
 ## Earlier installations
 
