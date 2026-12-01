@@ -189,10 +189,9 @@ def confirmed_unbilled_generation(error, model):
 
 
 class Budget:
-    # Every retry consumes the unchanged 24-call session budget. Align the
-    # decision sublimit so a three-case comparison can budget both attempts.
-    PUBLIC_DECISIONS = 24
-    PUBLIC_CALLS = 24
+    # Zero disables the public browser ceiling. Every attempt is still accounted for.
+    PUBLIC_DECISIONS = config.PUBLIC_SESSION_CALL_LIMIT
+    PUBLIC_CALLS = config.PUBLIC_SESSION_CALL_LIMIT
     DAILY_DECISIONS = 600
 
     def __init__(self, repo): self.repo = repo
@@ -203,9 +202,11 @@ class Budget:
         global_ = self.repo.get('budget', 'global') or {}
         today = dt.datetime.now(dt.timezone.utc).date().isoformat()
         daily_used = global_.get('decisions', 0) if global_.get('day') == today else 0
-        return {'judgment_calls': max(0, min(self.PUBLIC_DECISIONS - session.get('decisions', 0),
-                                             self.DAILY_DECISIONS - daily_used)),
-                'model_calls': max(0, self.PUBLIC_CALLS - session.get('calls', 0))}
+        remaining_decisions = self.DAILY_DECISIONS - daily_used
+        if self.PUBLIC_DECISIONS:
+            remaining_decisions = min(remaining_decisions, self.PUBLIC_DECISIONS - session.get('decisions', 0))
+        remaining_calls = max(0, self.PUBLIC_CALLS - session.get('calls', 0)) if self.PUBLIC_CALLS else None
+        return {'judgment_calls': max(0, remaining_decisions), 'model_calls': remaining_calls}
 
     def reserve(self, owner, admin, purpose, input_tokens, output_tokens, retry=False, decision_key=None, review_model=None):
         today = dt.datetime.now(dt.timezone.utc).date().isoformat()
@@ -252,9 +253,9 @@ class Budget:
                     raise JTError('RETRY_LIMIT', 'The bounded validation retry reserve is exhausted. No extra request was sent.', 429)
             if global_['spent_usd'] + amount > config.MAX_COST:
                 raise JTError('COST_LIMIT', 'The model budget is exhausted. No model call was made.', 429)
-            if purpose == 'decide' and (session['decisions'] >= limit or global_['decisions'] >= self.DAILY_DECISIONS):
+            if purpose == 'decide' and ((limit and session['decisions'] >= limit) or global_['decisions'] >= self.DAILY_DECISIONS):
                 raise JTError('CALL_LIMIT', 'The judgment-call limit is reached. Saved results are still available.', 429)
-            if session['calls'] >= session_limit:
+            if session_limit and session['calls'] >= session_limit:
                 review = (validation or {}).get('comparison153', {})
                 permitted = (new_validation and purpose == 'explain_comparison' and
                              review.get('build') == config.CODE_HASH and not review.get('closed_at') and

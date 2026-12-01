@@ -68,9 +68,15 @@ def plan(service, body, ctx, inputs):
     required = {'judgment_calls': decisions, 'model_calls': decisions + preparation_attempts}
     limited = service.adapter.mode == 'LIVE' and not ctx['admin']
     remaining = service.adapter.budget.public_allowance(ctx['owner']) if limited else None
-    can_start = not limited or all(required[key] <= remaining[key] for key in required)
-    max_cases = (40 if can_start else 0) if engine else (max(0, min(40, remaining['judgment_calls'] // calls_per_case,
-                          (remaining['model_calls'] - preparation_attempts) // calls_per_case)) if limited else None)
+    can_start = not limited or all(remaining[key] is None or required[key] <= remaining[key] for key in required)
+    max_cases = None
+    if engine:
+        max_cases = 40 if can_start else 0
+    elif limited:
+        available = remaining['judgment_calls']
+        if remaining['model_calls'] is not None:
+            available = min(available, remaining['model_calls'] - preparation_attempts)
+        max_cases = max(0, min(40, available // calls_per_case))
     scope = 'this comparison' if pair else 'this test'
     message = ('Select up to '+str(max_cases)+' cases for '+scope+'.' if max_cases else
                'The remaining allowance is too small for '+scope+'. Ask the application owner to review the test allowance.') if not can_start else ''

@@ -1,5 +1,5 @@
 {
-  "app_version": "1.0.98",
+  "app_version": "1.0.99",
   "baseline_spec": {
     "path": "baseline/Judgment_Transfer_Development_Spec_v1.0_20261010.docx",
     "sha256": "8585fe58d7fdf3511771c0214e960ee7c4091209f7cf60ab5826ca984fb82e07"
@@ -36,9 +36,9 @@
     "protocol": "APPROVED_RULE_ENGINE_V1"
   },
   "distribution_revision": {
-    "application_code_sha256": "61ef0f1ab993bfec4e59483aebe7506a87323e26b9cf469e8449cd6b258e0b01",
-    "scope": "bilingual walkthrough and evidence, version-matched operations, Japanese-first ThinkEdge SE100 guides, architecture and verification",
-    "source_commit": "8c61ff5237b449bf5a7f9ec45213c2098678b21e"
+    "application_code_sha256": "ce8ff6f5d06b28fa716660dcbea572f2b6b4f706057e90ae116f9ea09d6ac253",
+    "scope": "Configurable public browser call ceiling and matching run preflight.",
+    "source_commit": "eb7847674bf8b818c94054b185f34bd0822b4390"
   },
   "fixed": {
     "approval": "explicit human approval, immutable versions, CAS",
@@ -71,6 +71,8 @@
     "domain_actions_max": 20,
     "domain_fields_max": 60,
     "domain_rules_max": 100,
+    "public_session_calls_default": 24,
+    "public_session_limit_setting": "JT_PUBLIC_SESSION_CALL_LIMIT; 0 disables the per-browser call and judgment count limits.",
     "public_session_minutes": 60,
     "public_session_minutes_scope": "CSRF renewal; preserve the owner in a valid signed browser cookie.",
     "source_max_files": 5,
@@ -82,7 +84,7 @@
     "report": "evaluation/EVALUATION_REPORT.md"
   },
   "owner": "SOLIFAN",
-  "package_version": "1.0.98+docs.4",
+  "package_version": "1.0.99",
   "product": "Judgment Transfer",
   "spec_version": "1.0"
 }

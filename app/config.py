@@ -2,7 +2,7 @@ import os
 import math
 from pathlib import Path
 
-VERSION = '1.0.98'
+VERSION = '1.0.99'
 MODEL = 'gemini-3.5-flash'
 COMPARISON_RECOVERY_MODEL = 'gemini-3.5-flash-lite'
 LOCATION = 'global'
@@ -12,6 +12,9 @@ BUCKET = os.getenv('JT_BUCKET', '')
 DATA = Path(os.getenv('JT_DATA', '/tmp/jt-data'))
 STORE = os.getenv('JT_STORE', 'local')
 MAX_COST = float(os.getenv('JT_MODEL_BUDGET_USD', '20'))
+PUBLIC_SESSION_CALL_LIMIT = int(os.getenv('JT_PUBLIC_SESSION_CALL_LIMIT', '24'))
+if PUBLIC_SESSION_CALL_LIMIT < 0:
+    raise RuntimeError('JT_PUBLIC_SESSION_CALL_LIMIT must be zero or a positive integer.')
 INPUT_PRICE = float(os.getenv('JT_INPUT_USD_PER_MILLION', '1.50'))
 OUTPUT_PRICE = float(os.getenv('JT_OUTPUT_USD_PER_MILLION', '9.00'))
 REQUEST_TIER = os.getenv('JT_REQUEST_TIER', 'standard')

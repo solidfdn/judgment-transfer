@@ -36,7 +36,7 @@ The [container](../Dockerfile) serves the browser interface, API and signed revi
 | Firestore Native and private Cloud Storage | `JT_STORE=firestore` for workflow records and `JT_BUCKET` for source files. The service identity needs access to the configured database and bucket. |
 | Cloud Tasks | `JT_REVIEW_QUEUE`, `JT_REVIEW_QUEUE_LOCATION` and `JT_REVIEW_WORKER_URL`. The worker URL is an HTTPS Cloud Run address ending in `/internal/review-jobs/dispatch`. The service identity enqueues material reviews on this queue. |
 | Secret Manager and revision identity | Supply `JT_SESSION_SECRET` to the application and worker, `JT_ADMIN_SECRET` for administrative operations, and the application digest in `JT_CODE_HASH`. |
-| Request tier and budget | `JT_REQUEST_TIER`, the matching input and output rate settings, and the cumulative `JT_MODEL_BUDGET_USD` are validated on startup. |
+| Request tier and budget | `JT_REQUEST_TIER`, the matching input and output rate settings, and the cumulative `JT_MODEL_BUDGET_USD` are validated on startup. `JT_PUBLIC_SESSION_CALL_LIMIT` defaults to 24. A value of 0 lifts the per-browser model and judgment-call ceilings. The cumulative spend and daily model-judgment limits still apply, and all attempts are recorded. |
 
 [Runtime settings](../app/config.py) · [HTTP endpoints](../app/main.py) · [Storage transactions](../app/storage/repository.py) · [Finalized history](../app/history.py)
 

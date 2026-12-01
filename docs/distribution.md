@@ -2,9 +2,9 @@
 
 | What you are checking | Version or location |
 |---|---|
-| Application source in this checkout | **1.0.98** |
-| Repository documentation and tools | **1.0.98+docs.4** |
-| Application SHA-256 | `61ef0f1ab993bfec4e59483aebe7506a87323e26b9cf469e8449cd6b258e0b01` |
+| Application source in this checkout | **1.0.99** |
+| Repository documentation and tools | **1.0.99** |
+| Application SHA-256 | `ce8ff6f5d06b28fa716660dcbea572f2b6b4f706057e90ae116f9ea09d6ac253` |
 | Running public service | [Cloud Run health and version](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/health) |
 
 ## Verify a checkout
@@ -15,7 +15,7 @@ From the repository root, run the following command with Bash and Python 3. It c
 bash jt verify
 ```
 
-Compare the printed digest with `code_hash` in the public health response. On 29 November 2026, the public service reported the version and digest above. The running service reports the hash supplied at deployment. A local simulation started without that setting reports `local-unpackaged`.
+Compare the printed digest with `code_hash` in the public health response. On 1 December 2026, the public service reported the version and digest above. The running service reports the hash supplied at deployment. A local simulation started without that setting reports `local-unpackaged`.
 
 To reproduce the digest independently, take the SHA-256 of each file under `app/` (excluding Python bytecode caches), encode the mapping of repository-relative paths to lowercase hexadecimal hashes as UTF-8 JSON with sorted keys and comma/colon separators without spaces, then take its SHA-256. The [distribution manifest](../package-manifest.json) lists the file hashes. It excludes itself and the self-contained installers in `releases/`.
 
