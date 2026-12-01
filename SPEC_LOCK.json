@@ -36,7 +36,7 @@
     "protocol": "APPROVED_RULE_ENGINE_V1"
   },
   "distribution_revision": {
-    "application_code_sha256": "24141533e58f30636f682fe801dca27fb2e07a22e9afe1ce749f4dca3eb875e2",
+    "application_code_sha256": "a58ea0bbd474e0b93995120a3d80822c609e3cd4298e301c6e864baef5fc7b53",
     "scope": "Source-backed public help and bilingual case simulations.",
     "source_commit": "88edbafaa5b8ba2634924c55a518589a8e80589e"
   },

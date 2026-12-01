@@ -85,8 +85,40 @@ JURY_CONCEPTS = {key: tuple(re.compile(pattern) for pattern in group)
                  for key, group in JURY_CONCEPTS.items()}
 
 
+# Alternative ways to identify a cited subject plus the comparison or action being asked about.
+# Keep each tuple conjunctive; neither a bare number nor a product noun is an intent.
+JURY_ALTERNATES = [
+    ("Q17", (r"\b(?:ten|10)\b|10件|10回", r"ocr|extract|read.{0,12}receipt|文字認識|読解精度|読み取|読取",
+             r"accura|correct|right|perfect|score|proof|measur|match|精度|正解|正し|一致|意味")),
+    ("Q06", (r"\$\s*1(?![0-9])|\bone dollar\b|\b1 dollar\b|1(?:米)?ドル|348.{0,55}349|349.{0,55}348",
+             r"receipt|paid field|hotel bill|claim|領収|受領|申請|支払", r"chang|differ|mismatch|alter|349|ずれ|差|変更|書き換|変え")),
+    ("Q11", (r"jamie|ジェイミー|held.?out|unseen|additional.{0,12}(?:two|cases)|追加.{0,10}(?:2件|二件)|未見",
+             r"employ(?:ee|er)|company|personal|prepa(?:id|y)|portion|share|reimburs|ホテル.{0,3}総額|本人負担|会社|精算")),
+    ("Q11", (r"hotel|accommodation|宿泊|ホテル", r"employer|company|会社", r"reimburs|refund|pay back|本人に戻|本人に返|本人.?.?精算")),
+    ("Q14", (r"\bai\b|gemini|モデル|生成ai|aiは|aiが", r"rule|condition|判断条件|ルール",
+             r"activat|publish|self.approv|without.{0,10}approv|on its own|自(?:分|動).{0,8}(?:適用|本番|承認)|承認を経ず")),
+    ("Q14", (r"replac|revis|changed|入れ替|差し替|改訂|置き換", r"source|document|procedure|資料|手順書|原本",
+             r"prior approval|old approval|same approval|reapprov|承認.{0,6}流用|古い承認|再承認")),
+    ("Q20", (r"(?:rule|deterministic).{0,15}(?:run|execut|apply|evaluat)|appl(?:y|ying|ication).{0,15}(?:approved |the )?rule|ルール.{0,10}(?:実行|適用)|承認.{0,8}条件.{0,8}適用",
+             r"cost|bill|charg|inference|model call|token|課金|料金|費用|モデル呼|推論|トークン")),
+    ("Q19", (r"next reviewer|second reviewer|incoming reviewer|new reviewer|successor|recipient|後任|引き継ぐ人|引継ぎ先",
+             r"learn|underst|comprehend|grasp|prove|reason|判断の理由|理解|習得|身につ|身に付|学ん")),
+    ("Q03", (r"contractor|invoice|prorat|請求書|日割", r"demo|stage|event|live|record(?:ed|ing)|公開|会場|その場|実演|収録",
+             r"document review|live reading|recalculat|precomput|replay|saved result|receipt demo|expense demo|再計算|宿泊費|経費デモ|資料読解")),
+    ("Q29", (r"rerun|repeat|replay|reproduc|再現|再実行|リプレイ",
+             r"constant|frozen|same inputs|fixed|同じ入力|何を固定|変えない",
+             r"rule|policy|decision|start.{0,5}state|judgment|事実|判定|判断|ルール|条件")),
+    ("K179", (r"\bexcel\b|\.xlsx?\b|エクセル|スプレッドシート",
+              r"upload|accept|import|read|format|direct|submit|register|取込|取り込|対応|読め|アップロード|登録")),
+]
+JURY_SIGNATURES = list(JURY_CONCEPTS.items()) + [
+    (key, tuple(re.compile(pattern) for pattern in required)) for key, required in JURY_ALTERNATES
+]
+
+
 def jury_topics(query):
-    return [key for key, required in JURY_CONCEPTS.items() if all(term.search(query) for term in required)]
+    return list(dict.fromkeys(key for key, required in JURY_SIGNATURES
+                              if all(term.search(query) for term in required)))
 
 
 # Ignore framing such as "can you tell me" so it cannot match unrelated questions.
@@ -429,7 +461,8 @@ def answer(question, language="en"):
     if exact:
         return result(exact, 1.0)
 
-    if PRIVATE_LOOKUP.search(query):
+    if (PRIVATE_LOOKUP.search(query) or
+            re.search(r"private (?:file|upload).{0,45}(?:another|other) workspace|(?:今夜|今日|明日).{0,18}(?:宿泊費|ホテル代|ホテル).{0,15}(?:最安|安い)|(?:最安|安い).{0,15}(?:宿泊費|ホテル代)", query)):
         return result()
     bare = query.strip(" ?？。.!！")
     for pattern, keys in VAGUE_AMOUNTS:

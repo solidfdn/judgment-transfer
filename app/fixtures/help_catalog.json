@@ -1223,7 +1223,7 @@
       "id": "G05",
       "en": {
         "question": "How is the Cloud Tasks review queue connected to its worker?",
-        "answer": "Configure JT_REVIEW_QUEUE, JT_REVIEW_QUEUE_LOCATION and JT_REVIEW_WORKER_URL. The worker URL uses HTTPS on Cloud Run and ends in /internal/review-jobs/dispatch. The service identity enqueues material reviews and the queue calls the worker with a signed request bound to the job and code version.",
+        "answer": "Cloud Tasks queues each new material review and dispatches it to a worker on Cloud Run. Configure JT_REVIEW_QUEUE, JT_REVIEW_QUEUE_LOCATION and JT_REVIEW_WORKER_URL. The worker URL uses HTTPS on Cloud Run and ends in /internal/review-jobs/dispatch. The service identity enqueues material reviews and the queue calls the worker with a signed request bound to the job and code version.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L33-L38",
         "sources": [
           {
@@ -1244,7 +1244,7 @@
       },
       "ja": {
         "question": "Cloud Tasksの資料整理キューをワーカーに接続する設定は？",
-        "answer": "JT_REVIEW_QUEUE、JT_REVIEW_QUEUE_LOCATION、JT_REVIEW_WORKER_URLを設定します。ワーカーURLはCloud RunのHTTPSアドレスで、末尾は /internal/review-jobs/dispatch です。サービスアカウントが資料整理をキューに登録し、キューがジョブとコードの版に結び付いた署名付きリクエストでワーカーを呼び出します。",
+        "answer": "Cloud Tasksが資料の読解依頼をキューに登録し、Cloud Runのワーカーに渡します。JT_REVIEW_QUEUE、JT_REVIEW_QUEUE_LOCATION、JT_REVIEW_WORKER_URLを設定します。ワーカーURLはCloud RunのHTTPSアドレスで、末尾は /internal/review-jobs/dispatch です。サービスアカウントが資料整理をキューに登録し、キューがジョブとコードの版に結び付いた署名付きリクエストでワーカーを呼び出します。",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L33-L38",
         "sources": [
           {

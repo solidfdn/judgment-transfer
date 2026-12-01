@@ -164,11 +164,11 @@ GUIDE_ENTRIES = [
     }),
     ("G05", {
         "en": ("How is the Cloud Tasks review queue connected to its worker?",
-               "Configure JT_REVIEW_QUEUE, JT_REVIEW_QUEUE_LOCATION and JT_REVIEW_WORKER_URL. The worker URL uses HTTPS on Cloud Run and ends in /internal/review-jobs/dispatch. The service identity enqueues material reviews and the queue calls the worker with a signed request bound to the job and code version.",
+               "Cloud Tasks queues each new material review and dispatches it to a worker on Cloud Run. Configure JT_REVIEW_QUEUE, JT_REVIEW_QUEUE_LOCATION and JT_REVIEW_WORKER_URL. The worker URL uses HTTPS on Cloud Run and ends in /internal/review-jobs/dispatch. The service identity enqueues material reviews and the queue calls the worker with a signed request bound to the job and code version.",
                ["Cloud Tasks worker URL", "queue location", "dispatch endpoint", "review worker configuration"],
                "docs/architecture.md#L33-L38", "Queue and worker settings"),
         "ja": ("Cloud Tasksの資料整理キューをワーカーに接続する設定は？",
-               "JT_REVIEW_QUEUE、JT_REVIEW_QUEUE_LOCATION、JT_REVIEW_WORKER_URLを設定します。ワーカーURLはCloud RunのHTTPSアドレスで、末尾は /internal/review-jobs/dispatch です。サービスアカウントが資料整理をキューに登録し、キューがジョブとコードの版に結び付いた署名付きリクエストでワーカーを呼び出します。",
+               "Cloud Tasksが資料の読解依頼をキューに登録し、Cloud Runのワーカーに渡します。JT_REVIEW_QUEUE、JT_REVIEW_QUEUE_LOCATION、JT_REVIEW_WORKER_URLを設定します。ワーカーURLはCloud RunのHTTPSアドレスで、末尾は /internal/review-jobs/dispatch です。サービスアカウントが資料整理をキューに登録し、キューがジョブとコードの版に結び付いた署名付きリクエストでワーカーを呼び出します。",
                ["キューのリージョン", "ワーカーURL", "非同期実行の設定", "資料整理キュー"],
                "docs/architecture.md#L33-L38", "キューとワーカーの設定"),
     }),

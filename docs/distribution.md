@@ -4,7 +4,7 @@
 |---|---|
 | Application source in this checkout | **1.0.101** |
 | Repository documentation and tools | **1.0.101** |
-| Application SHA-256 | `24141533e58f30636f682fe801dca27fb2e07a22e9afe1ce749f4dca3eb875e2` |
+| Application SHA-256 | `a58ea0bbd474e0b93995120a3d80822c609e3cd4298e301c6e864baef5fc7b53` |
 | Running public service | [Cloud Run health and version](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/health) |
 
 ## Verify a checkout

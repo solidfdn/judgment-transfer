@@ -782,12 +782,16 @@
       "id": "E24",
       "en": {
         "question": "The delivery reference changed but nobody verified the delivery. Can the repeated invoice go forward?",
-        "answer": "Hold it. The duplicate-number exception requires a verified supplier, an active staged-billing agreement, a different delivery reference and verified delivery. A new reference on its own does not satisfy the exception.",
+        "answer": "If only the delivery reference changed and the delivery is still unverified, hold the invoice. A repeated invoice number can enter the approval queue when the supplier and delivery have been verified, a staged-billing agreement is active and the invoice covers a different delivery from the previous one. In the recorded comparison, the different verified delivery advanced and the same delivery stayed on hold. Finance decides whether to pay.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/invoice_routing/expert_teaching_reference.txt#L1",
         "sources": [
           {
             "label": "expert_teaching_reference.txt · 1",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/invoice_routing/expert_teaching_reference.txt#L1"
+          },
+          {
+            "label": "Two repeated invoices, one different delivery",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q28"
           }
         ],
         "aliases": [
@@ -796,12 +800,16 @@
       },
       "ja": {
         "question": "納品番号が前回と違えば、未検収でも重複番号の請求書を回せますか。",
-        "answer": "保留します。取引先を確認済みで、分割請求の取り決めが有効、前回と異なる納品を示し、さらに納品自体を確認済みであることが必要です。納品番号の違いだけでは条件を満たしません。",
+        "answer": "納品番号だけが変わり、納品自体を確認できていない場合は保留します。請求番号が重複していても、取引先と納品を確認済みで、分割請求の取り決めが有効であり、前回とは別の納品に対する請求と分かれば、支払いの承認待ちに回せます。比較では、別納品の請求だけが進み、同じ納品への請求は保留のままでした。支払うかどうかは経理の承認者が決めます。",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/invoice_routing/expert_teaching_reference.txt#L1",
         "sources": [
           {
             "label": "expert_teaching_reference.txt · 1",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/fixtures/invoice_routing/expert_teaching_reference.txt#L1"
+          },
+          {
+            "label": "請求番号が重複した2件の比較",
+            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q28"
           }
         ],
         "aliases": [
