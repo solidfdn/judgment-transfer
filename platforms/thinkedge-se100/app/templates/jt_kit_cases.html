@@ -1,0 +1,9 @@
+{% if item.new_case_scope %}<p>{{ item.new_case_scope }}</p>{% endif %}
+<div class="help-table" role="region" aria-label="{{ ui.new_cases }}" tabindex="0">
+  <table>
+    <thead><tr>{% for column in item.case_columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in item.new_cases %}
+      <tr><th scope="row">{{ row[0] }}</th>{% for fact in row[1:] %}<td>{{ fact }}</td>{% endfor %}</tr>
+    {% endfor %}</tbody>
+  </table>
+</div>

@@ -1,0 +1,94 @@
+/* Shared visual treatment for the public examples and the two signed-off workflows. */
+html[data-jt-surface] {
+  color-scheme: light;
+  --jt-ink: #1a2a3b;
+  --jt-muted: #55677a;
+  --jt-line: #d8e1ea;
+  --jt-blue-wash: #eaf1fb;
+  --jt-amber: #805b20;
+  --jt-sans: "JT Inter", Inter, "Segoe UI", Meiryo, "Noto Sans JP", sans-serif;
+  --jt-serif: var(--jt-sans);
+}
+html[data-jt-surface] body {
+  background: var(--jt-pearl, #f8f9fb);
+  color: var(--jt-ink);
+  font-family: var(--jt-sans);
+}
+html[data-jt-surface] main h1,
+html[data-jt-surface="experience"] .masthead ~ .page h1 {
+  color: var(--jt-ink);
+  font-family: var(--jt-sans);
+  font-size: clamp(1.8rem, 3.1vw, 2.65rem);
+  font-weight: 650;
+  letter-spacing: -.018em;
+  line-height: 1.3;
+}
+html[data-jt-surface] main h2,
+html[data-jt-surface] .jt-demo .stage-heading h2 {
+  font-family: var(--jt-sans);
+  font-weight: 650;
+  letter-spacing: -.012em;
+  line-height: 1.38;
+}
+html[data-jt-surface="review"] main h2,
+html[data-jt-surface="approval"] .summary h2,
+html[data-jt-surface="demo"] .stage-heading h2,
+html[data-jt-surface="experience"] .page h2 {
+  font-size: clamp(1.3rem, 2.15vw, 1.9rem);
+}
+html[data-jt-surface] .jt-masthead :is(button, a)[aria-pressed="true"] {
+  color: #244e95;
+  background: #eaf1fb;
+  box-shadow: inset 0 0 0 1px #b5c8e3;
+}
+html[data-jt-surface] :is(a, button, summary, input, select, textarea):focus-visible {
+  /* Supersede the shared brand reset. A dark outer keyline also works on white. */
+  outline: 3px solid #8b621b !important;
+  outline-offset: 3px !important;
+}
+html[data-jt-surface="approval"] :is(.summary, .rule, .fallback, form, #approval-receipt),
+html[data-jt-surface="handoff"] :is(.file-block, article, form) {
+  border-radius: 9px;
+}
+html[data-jt-surface="approval"] #approval-receipt {
+  background-color: #f8fbf9;
+  border-top-color: #246b4e;
+}
+html[data-jt-surface="approval"] :is(input[type="text"], textarea),
+html[data-jt-surface="handoff"] :is(select, textarea) {
+  border-color: #899aaa;
+  border-radius: 6px;
+}
+html[data-jt-surface="approval"] #approval-confirm,
+html[data-jt-surface="handoff"] #handoff-save {
+  border-radius: 6px;
+  min-height: 44px;
+  font-weight: 650;
+}
+html[data-jt-surface="handoff"] #handoff-status[data-error="true"] {
+  border-inline-start: 3px solid #984b45;
+  background: #fbf8f8;
+  color: #803b35;
+  padding: 6px 10px;
+}
+html[data-jt-surface="review"] .metric,
+html[data-jt-surface="demo"] .metric {
+  background: #f8f9fb;
+  border: 1px solid var(--jt-line);
+  border-block-start: 3px solid #244e95;
+  font-variant-numeric: tabular-nums;
+}
+html[data-jt-surface="review"] .approved,
+html[data-jt-surface="experience"] .page .result .match {
+  color: #246b4e;
+}
+html[data-jt-surface="experience"] .page .result .different { color: #805b20; }
+
+@media (forced-colors: active) {
+  html[data-jt-surface] :is(a, button, summary, input, select, textarea):focus-visible {
+    outline-color: Highlight !important;
+  }
+  html[data-jt-surface] .jt-masthead button[aria-pressed="true"] {
+    border: 2px solid Highlight;
+  }
+}

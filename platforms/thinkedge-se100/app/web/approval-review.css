@@ -1,0 +1,14 @@
+dialog.approval-review{box-sizing:border-box;width:min(43rem,calc(100% - 2rem));max-height:85vh;overflow:auto;border:1px solid #cdd4de;border-radius:.65rem;background:#fff;color:#223044;padding:clamp(1rem,3vw,1.75rem);box-shadow:0 1rem 4rem #14213633}
+dialog.approval-review::backdrop{background:#14213680}
+.approval-review h2,.approval-review h3{margin:0 0 .7rem}
+.approval-review form,.approval-review form>label{display:grid;gap:.4rem}
+.approval-review form{gap:1rem}
+.approval-review .approval-review-attest{display:flex;align-items:flex-start;gap:.55rem}
+.approval-review .approval-review-attest input{width:auto;margin:.24rem 0 0}
+.approval-review input:not([type=checkbox]),.approval-review textarea{box-sizing:border-box;width:100%}
+.approval-review :is(p,summary,blockquote,a,code){overflow-wrap:anywhere}
+.approval-review .approval-review-material{border:1px solid #d8dee7;background:#f8f9fb;padding:1rem;max-height:14rem;overflow:auto}
+.approval-review .approval-review-material details+details{margin-top:.5rem}
+.approval-review blockquote{margin:.65rem 0;padding-inline-start:.8rem;border-inline-start:2px solid #244e95}
+.approval-review button{width:fit-content}
+.approval-review .row{margin-top:.75rem}

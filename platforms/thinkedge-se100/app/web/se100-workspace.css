@@ -1,0 +1,51 @@
+.se100-workspaces {
+  background: #F8F9FB;
+  border: 1px solid #dbe3ee;
+  border-radius: 0.6rem;
+  margin-bottom: 1.1rem;
+  padding: 0.85rem 1rem;
+}
+
+.se100-workspaces .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.se100-workspaces select {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+#se100-editor {
+  margin-bottom: 1.2rem;
+}
+
+#se100-editor-body section,
+#se100-editor-body fieldset {
+  margin: 1rem 0;
+}
+
+#se100-editor-body fieldset {
+  border: 1px solid #dbe3ee;
+  border-radius: 0.5rem;
+  padding: 0.85rem;
+}
+
+.se100-editor-row {
+  align-items: end;
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  margin: 0.65rem 0;
+}
+
+.se100-editor-row label {
+  min-width: 0;
+}
+
+.se100-editor-row input,
+.se100-editor-row select {
+  display: block;
+  width: 100%;
+}

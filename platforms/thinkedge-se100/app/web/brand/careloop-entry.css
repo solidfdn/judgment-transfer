@@ -1,0 +1,73 @@
+/* The entrance and workspace use CareLoop's reading order and semantic colors. */
+:root{
+  --jt-ink:#243b60;--jt-muted:#51647a;--jt-line:#dce2ea;--jt-pearl:#f8f9fb;
+  --jt-sans:"JT Inter",Inter,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+}
+body .site-masthead{
+  min-height:58px;padding:6px max(24px,calc((100% - 1152px)/2));
+  background:#fff;border-bottom:1px solid #dce2ea;gap:16px
+}
+.site-masthead .jt-wordmark{width:clamp(148px,14vw,194px)}
+.site-masthead .jt-publisher img{width:66px}
+.site-masthead .badge{border:0;background:#f1f5fa;color:#405775;font-size:12px}
+.site-masthead .workspace-language button{min-height:35px}
+main>.entry-hero{color:var(--jt-ink);background:#f8f9fb;border-bottom:1px solid #dce2ea}
+.entry-hero>.entry-layout{
+  width:min(1200px,100%);margin:auto;display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);
+  align-items:center;gap:clamp(32px,6vw,92px);padding:clamp(34px,4.2vw,62px) 24px
+}
+.entry-layout .entry-intro{max-width:640px}
+.entry-layout #entry-title,html:lang(ja) .entry-layout #entry-title{
+  font-family:var(--jt-sans);font-size:clamp(2rem,3.5vw,3.22rem);font-weight:650;line-height:1.16;
+  color:#243b60;letter-spacing:-.035em;max-width:21ch;white-space:normal;text-wrap:balance;margin:0
+}
+.entry-layout #entry-title em{font-family:inherit;font-size:inherit;font-weight:inherit;font-style:normal;color:#244e95}
+html:lang(ja) .entry-layout #entry-title{font-size:clamp(1.55rem,2.75vw,2.65rem);max-width:none;line-height:1.48;letter-spacing:-.035em}
+html:lang(ja) .entry-layout #entry-title em{display:block;white-space:normal}
+.entry-hero .entry-intro p{margin-top:18px;line-height:1.8;font-size:1rem;color:#455a70;max-width:55ch}
+.entry-hero .entry-actions{margin-top:20px;gap:16px 22px}
+.entry-hero .entry-primary{background:#244e95;color:white;border-radius:6px;padding:11px 19px;box-shadow:none}
+.entry-hero .entry-primary:hover{background:#193e78}
+.entry-hero .entry-secondary{color:#244e95;text-decoration:underline;text-underline-offset:4px}
+.entry-hero .handoff-home{display:inline-flex;align-items:center;min-height:32px;margin:7px 0 0;color:#4c6075;font-size:.82rem}
+.entry-record{background:#fff;border:1px solid #d9e2ec;border-radius:12px;padding:clamp(18px,2.4vw,30px);box-shadow:0 5px 20px #28426308;min-width:0}
+.entry-record p,.entry-record h2,.entry-record dl,.entry-record dt,.entry-record dd{margin:0}
+.entry-record .record-context{font-size:.77rem;font-weight:600;line-height:1.5;color:#536b87}
+.entry-record h2{font:650 clamp(1.12rem,1.65vw,1.46rem)/1.45 var(--jt-sans);color:#243b60;margin:6px 0 3px;overflow-wrap:anywhere}
+.entry-record .record-identity{font-size:.84rem;line-height:1.55;color:#51647a}
+.entry-record .record-pair{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #dce2ea;border-bottom:1px solid #dce2ea;margin:15px 0 10px;padding:12px 0}
+.record-pair>div{min-width:0;padding:1px 12px}.record-pair>div:first-child{padding-left:0;border-right:1px solid #dce2ea}
+.record-pair dt{font-size:.76rem;color:#4a5e74;line-height:1.5}
+.record-pair dd{font-weight:650;font-size:.94rem;line-height:1.55;margin-top:5px}
+.record-hold{color:#805a1c}.record-cleared{color:#246b4e}
+.entry-record .record-owner{font-size:.82rem;line-height:1.65;color:#465b70}
+.entry-record .record-link{display:inline-flex;align-items:center;gap:8px;min-height:38px;color:#244e95;font-size:.85rem;font-weight:600;text-underline-offset:4px}
+.entry-record .record-source{display:flex;justify-content:space-between;margin-block-start:12px;padding:8px 12px;min-height:44px;border:1px solid #d9e2ec;border-radius:6px;background:#f8f9fb}
+.entry-record .record-source:hover{border-color:#244e95}
+.work-area .workspace-title,.work-area .example-collection h2{font:650 clamp(1.38rem,2.05vw,1.9rem)/1.42 var(--jt-sans);letter-spacing:-.025em}
+.work-area .workspace-title{margin-bottom:14px}
+main>.work-area{max-width:1200px;margin:auto;padding:26px 24px}
+:where(#workbench,#goal,#examples,#expense-comparison,#workspace-progress){scroll-margin-block-start:16px}
+@media(max-width:760px){
+  .entry-hero>.entry-layout{grid-template-columns:1fr;gap:21px;padding:25px 18px}
+  .entry-layout .entry-intro{max-width:100%}
+  html:lang(ja) .entry-layout #entry-title{font-size:clamp(1.42rem,5.65vw,2.25rem)}
+  .entry-hero .entry-intro p{font-size:.94rem;margin-top:11px}
+  .entry-hero .entry-actions{margin-top:14px;gap:16px}
+  .entry-record{padding:15px 18px}
+  .entry-record .record-pair{padding:8px 0;margin:10px 0 7px}
+  main>.work-area{padding:21px 16px}
+  body .site-masthead{min-height:54px;padding:5px 16px;gap:7px;flex-wrap:wrap}
+  .site-masthead .jt-wordmark{width:clamp(103px,29vw,146px)}
+  .site-masthead .jt-publisher{padding-left:7px;gap:3px}.site-masthead .jt-publisher img{width:45px}
+  .site-masthead .workspace-language button{min-height:35px;padding:4px 7px}
+  .site-masthead .badge{font-size:.68rem;padding:4px 7px;max-width:none}
+}
+@media(max-width:360px){
+  body .site-masthead{gap:5px;padding-inline:10px}
+  .site-masthead .jt-publisher{display:none}
+  .site-masthead .workspace-language{margin-left:auto}
+}
+
+.entry-hero .entry-utilities { display:flex; flex-wrap:wrap; align-items:center; gap:0 1.2rem; }
+.entry-hero .entry-utilities a { text-underline-offset:.2em; }

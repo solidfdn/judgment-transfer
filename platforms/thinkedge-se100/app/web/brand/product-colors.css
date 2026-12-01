@@ -1,0 +1,91 @@
+/* CareLoop RC26. Applied only to JT interface pages, never uploaded materials. */
+:root {
+  --cl-navy: #18365f;
+  --cl-blue: #244e95;
+  --cl-light-blue: #dbe5f4;
+  --cl-blue-edge: #84aee1;
+  --cl-paper: #fbfcfe;
+  /* Older components reference these names directly for labels, actions and surfaces. */
+  --green: var(--cl-blue);
+  --jt-green: var(--cl-blue);
+  --tint: var(--cl-paper);
+  --ink: var(--jt-ink, var(--cl-navy));
+  --muted: var(--jt-muted, #51647a);
+  --line: var(--jt-line, #d8e1ea);
+  background-color: var(--cl-paper);
+}
+
+/* Workspace and the initial example. */
+.entry-record .record-cleared { color: var(--cl-blue); }
+.work-area .rule,
+.work-area blockquote,
+.jt-claims .jt-record blockquote,
+.jt-compare-question .jt-compare-answer blockquote,
+.handoff-page .rule,
+.handoff-page blockquote {
+  background-color: var(--cl-paper);
+  border-left-color: var(--cl-blue-edge);
+}
+.work-area pre,
+.handoff-page pre,
+.work-area .metric { background-color: var(--cl-paper); }
+.work-area .result-pill.pending {
+  color: #51647a;
+  background-color: #f3f5f8;
+}
+.work-area .result-pill.done,
+.work-area .fresh-match,
+.work-area .fresh-verdict:not(.different) {
+  color: var(--cl-navy);
+  background-color: var(--cl-light-blue);
+  border-color: var(--cl-blue-edge);
+}
+.work-area #results .result-filter[data-result-filter="done"] {
+  border-top-color: var(--cl-blue-edge);
+  background-color: var(--cl-paper);
+}
+.work-area #results .result-filter[data-result-filter="done"][aria-pressed="true"] {
+  background-color: var(--cl-light-blue);
+  border-color: var(--cl-blue);
+}
+body[aria-busy="true"] .work-area #notice::before {
+  border-color: var(--cl-light-blue);
+  border-top-color: var(--cl-blue);
+}
+
+/* Current receipt, cited passages and the archived examples' interaction states. */
+html[data-jt-surface="handoff"] .handoff-page select,
+html[data-jt-surface="handoff"] .handoff-page textarea { border-color: #899aaa; }
+html[data-jt-surface="approval"] #approval-receipt {
+  background-color: var(--cl-paper);
+  border-top-color: var(--cl-blue-edge);
+}
+html[data-jt-surface="review"] .approved,
+html[data-jt-surface="experience"] .page .result .match {
+  color: var(--cl-blue);
+}
+.jt-demo .jt-citation.owner-explanation,
+html[data-jt-surface="experience"] .new-route {
+  color: var(--cl-navy);
+  background-color: var(--cl-paper);
+  border-color: var(--cl-blue-edge);
+}
+.jt-demo .quote,
+.jt-review .note,
+.jt-review blockquote { border-left-color: var(--cl-blue-edge); }
+.jt-review button:hover,
+.jt-review .button:hover {
+  background-color: var(--cl-navy);
+  color: #fff;
+}
+.jt-review select,
+.jt-review .secondary { border-color: #bdcbd9; }
+.jt-review .secondary:hover,
+.jt-review nav button:hover,
+.jt-review .review-language button:hover {
+  background-color: var(--cl-light-blue);
+  color: var(--cl-navy);
+}
+html[data-jt-surface="experience"] .fact.amount { border-top-color: #bdcbd9; }
+html[data-jt-surface="experience"] .outcomes { border-block-color: #d8e1ea; }
+html[data-jt-surface="experience"] .progress li::before { border-color: #8798ad; }

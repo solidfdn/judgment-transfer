@@ -37,7 +37,7 @@
   },
   "distribution_revision": {
     "application_code_sha256": "61ef0f1ab993bfec4e59483aebe7506a87323e26b9cf469e8449cd6b258e0b01",
-    "scope": "bilingual walkthrough, public evidence and version-matched operations",
+    "scope": "bilingual walkthrough, public evidence, version-matched operations, and a separate ThinkEdge SE100 source snapshot",
     "source_commit": "8c61ff5237b449bf5a7f9ec45213c2098678b21e"
   },
   "fixed": {
@@ -82,7 +82,7 @@
     "report": "evaluation/EVALUATION_REPORT.md"
   },
   "owner": "SOLIFAN",
-  "package_version": "1.0.98+docs.2",
+  "package_version": "1.0.98+docs.3",
   "product": "Judgment Transfer",
   "spec_version": "1.0"
 }

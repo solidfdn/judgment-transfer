@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.98+docs.3 — 1 December 2026 (JST)
+
+- Publish the [Lenovo ThinkEdge SE100 edition](platforms/thinkedge-se100/) with its `1.0.98-se100.20` source, offline deployment guide and verification record.
+- OpenVINO processes evidence on the device. Reviewers can compare original files, reopen saved case entries and retrieve originals for cases outside a started test.
+
 ## 1.0.98+docs.2 — 29 November 2026 (JST)
 
 - Add the original source documents and case-by-case evidence to the English and Japanese walkthroughs, including the revised booking confirmation.

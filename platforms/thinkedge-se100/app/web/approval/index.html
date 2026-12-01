@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-jt-surface="approval">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Approve decision conditions · Judgment Transfer</title>
+  <link rel="stylesheet" href="/assets/brand/identity.css?v=1.0.49">
+  <link rel="stylesheet" href="/assets/approval/approval.css?v=1.0.49">
+  <script src="/assets/review/evidence-ja.js?v=1.0.49" defer></script><script src="/assets/evidence-text.js?v=ui90" defer></script><script src="/assets/language-navigation.js?v=ui86" defer></script>
+  <script defer src="/assets/action-dispositions.js?v=ui81"></script><script defer src="/assets/default-handoff.js?v=ui90"></script><script defer src="/assets/followup-edit.js?v=ui73"></script><script defer src="/assets/guided-edit.js?v=ui90"></script>
+  <script defer src="/assets/teaching-handoff.js?v=ui80"></script><script defer src="/assets/approval/approval.js?v=ui90"></script>
+<link rel="stylesheet" href="/assets/brand/companion-surfaces.css">
+<link rel="stylesheet" href="/assets/brand/product-colors.css?v=ui68">
+<link rel="stylesheet" href="/assets/brand/language-controls.css?v=ui68">
+<link rel="stylesheet" href="/assets/brand/japanese-type.css?v=ui87">
+</head>
+<body>
+<header class="jt-masthead">
+  <a class="jt-lockup" href="/" aria-label="Judgment Transfer by SOLIFAN"><img class="jt-wordmark" src="/assets/brand/jt-logo.png" alt="Judgment Transfer"><span class="jt-publisher"><span>by</span><img src="/assets/brand/solifan-logo.png" alt="SOLIFAN"></span></a>
+  <div class="languages" role="group" aria-label="Language / 言語"><button type="button" data-lang="en" lang="en" aria-label="EN · English">EN</button><button type="button" data-lang="ja" lang="ja" aria-label="JP · 日本語">JP</button></div>
+</header>
+<main>
+  <h1 id="approval-heading">Review the proposed conditions</h1>
+  <p id="approval-status" role="status" aria-live="polite">Opening the proposal…</p>
+  <button id="approval-retry" type="button" hidden></button>
+  <div id="approval-proposal" hidden>
+    <section class="summary" aria-labelledby="approval-title">
+      <p id="approval-version" class="version"></p><h2 id="approval-title"></h2><p id="approval-goal"></p>
+      <dl id="approval-review"></dl>
+    </section>
+    <section aria-labelledby="rule-heading"><h2 id="rule-heading"></h2><p id="order-help"></p><div id="approval-rules"></div></section>
+    <section class="fallback" aria-labelledby="fallback-heading"><h2 id="fallback-heading"></h2><p id="fallback-help"></p><div id="approval-fallback"></div></section>
+    <form id="approval-form">
+      <h2 id="sign-heading"></h2><p id="sign-help"></p>
+      <label for="approval-name" id="name-label"></label><input id="approval-name" type="text" required autocomplete="name" maxlength="120">
+      <label for="approval-memo" id="memo-label"></label><textarea id="approval-memo" rows="2" maxlength="2000"></textarea>
+      <label class="attest"><input id="approval-attest" type="checkbox" required><span id="attest-label"></span></label>
+      <button id="approval-confirm" type="submit"></button><p id="approval-feedback" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+  <section id="approval-receipt" hidden tabindex="-1" aria-live="polite"></section>
+</main>
+</body></html>

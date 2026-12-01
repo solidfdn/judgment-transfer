@@ -3,7 +3,7 @@
 | What you are checking | Version or location |
 |---|---|
 | Application source in this checkout | **1.0.98** |
-| Repository documentation and tools | **1.0.98+docs.2** |
+| Repository documentation and tools | **1.0.98+docs.3** |
 | Application SHA-256 | `61ef0f1ab993bfec4e59483aebe7506a87323e26b9cf469e8449cd6b258e0b01` |
 | Running public service | [Cloud Run health and version](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/health) |
 
@@ -29,6 +29,10 @@ To reproduce the digest independently, take the SHA-256 of each file under `app/
 | Inspect contractor invoice matching from the Grand Finale | [Local recording frames and captions](screenshots/README.md) |
 
 A fresh local database starts without the published expense record. The public walkthrough reads the saved comparison from the running service. For implementation details, including the live material-review queue, see the [architecture guide](architecture.md).
+
+## Lenovo ThinkEdge SE100
+
+The on-device edition has its own version, source manifest and verification record. Open [ThinkEdge SE100](../platforms/thinkedge-se100/) for OpenVINO setup, Windows access and verification on the device.
 
 ## Earlier installations
 

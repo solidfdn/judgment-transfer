@@ -1,0 +1,9 @@
+<p>{{ ui.expected_note }}</p>
+<div class="help-table" role="region" aria-label="{{ ui.expected_label }}" tabindex="0">
+  <table>
+    <thead><tr>{% for label in ui.answer_columns %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in item.answers %}
+      <tr><th scope="row">{{ row[0] }}</th>{% for value in row[1:] %}<td>{{ value }}</td>{% endfor %}</tr>
+    {% endfor %}</tbody>
+  </table>
+</div>

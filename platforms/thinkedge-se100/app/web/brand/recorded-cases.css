@@ -1,0 +1,209 @@
+/* A saved comparison has its own summary and list; workspaces and source files do not inherit these styles. */
+[data-jt-recorded-cases] {
+  --roster-ink: #18365f;
+  --roster-muted: #52657c;
+  --roster-line: #d9e2ed;
+  font-family: var(--jt-sans,system-ui,sans-serif);
+  color: var(--roster-ink);
+  min-width: 0;
+  margin: 12px 0 20px;
+}
+[data-jt-recorded-cases][hidden] { display: none; }
+[data-jt-recorded-cases] .jt-roster-summary {
+  display: grid;
+  grid-template-columns: minmax(125px,.32fr) minmax(0,1fr);
+  align-items: center;
+  gap: 16px 30px;
+  padding: 18px 24px;
+  background: #18365f;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+}
+[data-jt-recorded-cases] .jt-roster-total {
+  border-inline-end: 1px solid #587293;
+  align-self: stretch;
+  align-content: center;
+}
+[data-jt-recorded-cases] .jt-roster-label {
+  display: block;
+  margin: 0;
+  color: #fff;
+  font-size: .9rem;
+  line-height: 1.5;
+  font-weight: 650;
+}
+[data-jt-recorded-cases] .jt-roster-number {
+  display: inline-block;
+  margin-block: 2px 0;
+  font: 600 clamp(2.1rem,3.8vw,3.2rem)/1.03 var(--jt-sans,system-ui,sans-serif);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+[data-jt-recorded-cases] .jt-roster-unit { margin-inline-start: .35em; color: #dbe5f4; font-size: .88rem; }
+[data-jt-recorded-cases] .jt-roster-bar {
+  display: flex;
+  block-size: 8px;
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 7px 0 2px;
+  background: #fff;
+}
+[data-jt-recorded-cases] .jt-roster-bar > span { flex: 1 1 0; min-width: 0; }
+[data-jt-recorded-cases] .jt-roster-bar > span[data-group="changed"],
+[data-jt-recorded-cases] .jt-roster-filter i[data-group="changed"] { background: #84aee1; }
+[data-jt-recorded-cases] .jt-roster-bar > span[data-group="held"],
+[data-jt-recorded-cases] .jt-roster-filter i[data-group="held"] { background: #e2c180; }
+[data-jt-recorded-cases] .jt-roster-bar > span[data-group="complete"],
+[data-jt-recorded-cases] .jt-roster-filter i[data-group="complete"] { background: #c4a0c9; }
+[data-jt-recorded-cases] .jt-roster-bar > span[data-group="other"],
+[data-jt-recorded-cases] .jt-roster-filter i[data-group="other"] { background: #c9d1dd; }
+[data-jt-recorded-cases] .jt-roster-legend { display: flex; flex-wrap: wrap; gap: 1px 10px; }
+[data-jt-recorded-cases] .jt-roster-legend button.jt-roster-filter {
+  display: inline-flex; align-items: center; justify-content: flex-start; gap: 0;
+  min-height: 44px; padding: 5px 5px; border: 1px solid transparent;
+  background: transparent; color: #fff; border-radius: 4px;
+  font: 500 .83rem/1.35 var(--jt-sans,system-ui,sans-serif); text-align: start;
+}
+[data-jt-recorded-cases] .jt-roster-legend button.jt-roster-filter[aria-pressed="true"] {
+  background: #354f70; border-color: #a6bcda; color: #fff;
+}
+[data-jt-recorded-cases] .jt-roster-legend button.jt-roster-filter:hover { background: #2a4668; color: #fff; }
+[data-jt-recorded-cases] .jt-roster-filter i {
+  display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 2px; margin-inline-end: .4rem;
+}
+[data-jt-recorded-cases] .jt-roster-filter b { margin-inline-start: .42rem; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+[data-jt-recorded-cases] .jt-roster-panel {
+  margin-block-start: 14px;
+  background: #fff;
+  border: 1px solid var(--roster-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+[data-jt-recorded-cases] .jt-roster-heading {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px;
+  margin: 0; padding: 10px 12px;
+}
+[data-jt-recorded-cases] .jt-roster-heading h2 { margin: 0; color: var(--roster-ink); font: 650 1.15rem/1.5 var(--jt-sans,system-ui,sans-serif); }
+[data-jt-recorded-cases] .jt-roster-result-count { color: var(--roster-muted); font-size: .86rem; }
+[data-jt-recorded-cases] .jt-roster-show-all { margin-inline-start: auto; }
+[data-jt-recorded-cases] .jt-roster-table { width: 100%; max-width: 100%; table-layout: fixed; margin: 0; border-collapse: collapse; border-spacing: 0; }
+[data-jt-recorded-cases] .jt-roster-table thead th {
+  background: #eaf0f8; border-block: 1px solid #cfdae8;
+  color: #304a6b; padding: 8px 12px; text-align: start; font: 650 .82rem/1.4 var(--jt-sans,system-ui,sans-serif);
+  letter-spacing: normal; text-transform: none;
+}
+[data-jt-recorded-cases] .jt-roster-table thead th:first-child { width: 26%; }
+[data-jt-recorded-cases] .jt-roster-table thead th:last-child { width: 38%; }
+[data-jt-recorded-cases] .jt-roster-table tbody :is(th,td) {
+  padding: 8px 12px; vertical-align: middle; text-align: start; overflow-wrap: anywhere;
+  border: 0; border-bottom: 1px solid var(--roster-line); font: 500 .94rem/1.45 var(--jt-sans,system-ui,sans-serif);
+  color: #263e57; background: #fff;
+}
+[data-jt-recorded-cases] .jt-roster-table .jt-roster-person small { display: block; margin-block-start: 2px; font-size: .81rem; line-height: 1.4; color: var(--roster-muted); }
+[data-jt-recorded-cases] .jt-roster-table .jt-roster-next { font-size: .85rem; line-height: 1.55; }
+[data-jt-recorded-cases] .jt-roster-table tbody tr:last-child > * { border-bottom: 0; }
+[data-jt-recorded-cases] .jt-roster-table .jt-roster-before { color: #52657c; }
+[data-jt-recorded-cases] .jt-roster-table tr[data-group="changed"] :is(th,td) { background: #f3f7fc; }
+[data-jt-recorded-cases] .jt-roster-table tr[data-group="changed"] .jt-roster-after { color: #244e95; font-weight: 700; }
+[data-jt-recorded-cases] .jt-roster-open,
+[data-jt-recorded-cases] .jt-roster-show-all {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; padding: 4px 6px;
+  border: 0; border-radius: 4px; background: transparent; color: #244e95;
+  font: 650 .85rem/1.4 var(--jt-sans,system-ui,sans-serif);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+[data-jt-recorded-cases] .jt-roster-table .jt-roster-person .jt-roster-open {
+  justify-content: start; padding: 0; font-size: 1rem; text-align: start; font-weight: 650;
+}
+[data-jt-recorded-cases] .jt-roster-open:hover,
+[data-jt-recorded-cases] .jt-roster-show-all:hover { background: #e9f0f9; color: #18365f; }
+[data-jt-recorded-cases] .jt-roster-mobile-label { display: none; }
+[data-jt-recorded-cases] .jt-roster-filter:focus-visible { outline: 3px solid #fff !important; outline-offset: 1px !important; }
+@media(max-width:760px) {
+  [data-jt-recorded-cases] .jt-roster-summary { grid-template-columns: minmax(0,1fr); gap: 9px; padding: 14px 16px 9px; }
+  [data-jt-recorded-cases] .jt-roster-total { display: flex; align-items: baseline; gap: 0 7px; border: 0; }
+  [data-jt-recorded-cases] .jt-roster-number { font-size: 2.1rem; margin: 0; }
+  [data-jt-recorded-cases] .jt-roster-unit { margin: 0; }
+  [data-jt-recorded-cases] .jt-roster-legend { gap: 0 4px; }
+  [data-jt-recorded-cases] .jt-roster-heading { padding-inline: 9px; }
+  [data-jt-recorded-cases] .jt-roster-table { display: block; }
+  [data-jt-recorded-cases] .jt-roster-table thead { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  [data-jt-recorded-cases] .jt-roster-table tbody { display: block; }
+  [data-jt-recorded-cases] .jt-roster-table tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-block-end: 1px solid var(--roster-line); padding: 7px 3px; }
+  [data-jt-recorded-cases] .jt-roster-table tbody tr:last-child { border-bottom: 0; }
+  [data-jt-recorded-cases] .jt-roster-table tbody :is(th,td) { border: 0; background: transparent; padding: 3px 6px; }
+  [data-jt-recorded-cases] .jt-roster-table tbody .jt-roster-person { grid-column: 1 / 3; grid-row: 1; }
+  [data-jt-recorded-cases] .jt-roster-table .jt-roster-before { grid-column: 1; grid-row: 2; }
+  [data-jt-recorded-cases] .jt-roster-table .jt-roster-after { grid-column: 2; grid-row: 2; }
+  [data-jt-recorded-cases] .jt-roster-table .jt-roster-mobile-label { display: block; font-size: .73rem; color: var(--roster-muted); font-weight: 500; }
+  [data-jt-recorded-cases] .jt-roster-table .jt-roster-next { grid-column: 1 / 3; grid-row: 3; }
+  [data-jt-recorded-cases] .jt-roster-table tr[data-group="changed"] { background: #f3f7fc; }
+}
+
+#expense-comparison > #expense-record-title {
+  color: #18365f;
+  margin: 7px 0 12px;
+  font: 650 clamp(1.3rem,2.3vw,1.7rem)/1.4 var(--jt-sans,system-ui,sans-serif);
+}
+#expense-comparison > #expense-record-tools {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+#expense-comparison > #expense-record-tools > summary {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 10px 6px 10px 0;
+  color: #244e95;
+  cursor: pointer;
+  font: 600 .94rem/1.5 var(--jt-sans,system-ui,sans-serif);
+}
+
+/* Outcome colour remains visible across the full saved-expense banner. */
+[data-jt-recorded-cases] .jt-roster-summary {
+  --banner-near: #f5f7fb; --banner-mid: #e6eaf1; --banner-far: #cbd5e3; --banner-ink: #37485d;
+  background-color: var(--banner-mid);
+  background-image: linear-gradient(108deg,var(--banner-near) 0%,var(--banner-mid) 58%,var(--banner-far) 100%);
+  color: var(--banner-ink);
+  border: 1px solid var(--banner-far);
+  border-inline-start: 4px solid var(--banner-ink);
+  border-radius: 12px;
+  padding: clamp(16px,2.2vw,28px);
+}
+[data-jt-recorded-cases] .jt-roster-summary[data-banner-state="held"] {
+  --banner-near: #fff8e9; --banner-mid: #f6e5bd; --banner-far: #e6c487; --banner-ink: #664317;
+}
+[data-jt-recorded-cases] .jt-roster-summary[data-banner-state="changed"] {
+  --banner-near: #f0f6ff; --banner-mid: #d9e8fc; --banner-far: #a8c9ee; --banner-ink: #224779;
+}
+[data-jt-recorded-cases] .jt-roster-summary[data-banner-state="complete"] {
+  --banner-near: #f8f4ff; --banner-mid: #e7def6; --banner-far: #c7b7e5; --banner-ink: #4d386c;
+}
+[data-jt-recorded-cases] .jt-roster-summary .jt-roster-total {border-color: rgba(51,56,67,.25);}
+[data-jt-recorded-cases] .jt-roster-summary .jt-roster-number,
+[data-jt-recorded-cases] .jt-roster-summary .jt-roster-label {color: var(--banner-ink);}
+[data-jt-recorded-cases] .jt-roster-summary .jt-roster-unit {color: #334156;}
+[data-jt-recorded-cases] .jt-roster-summary .jt-roster-bar {background: rgba(255,255,255,.65);gap: 2px;}
+[data-jt-recorded-cases] .jt-roster-summary [data-group="changed"] {--segment: #406bb0;}
+[data-jt-recorded-cases] .jt-roster-summary [data-group="held"] {--segment: #976621;}
+[data-jt-recorded-cases] .jt-roster-summary [data-group="complete"] {--segment: #76558d;}
+[data-jt-recorded-cases] .jt-roster-summary [data-group="other"] {--segment: #55677e;}
+[data-jt-recorded-cases] .jt-roster-summary .jt-roster-bar > span[data-group],
+[data-jt-recorded-cases] .jt-roster-summary .jt-roster-filter i[data-group] {background: var(--segment);}
+[data-jt-recorded-cases] .jt-roster-summary .jt-roster-legend button.jt-roster-filter {color: #25354a;}
+[data-jt-recorded-cases] .jt-roster-summary .jt-roster-filter b {color: inherit;}
+[data-jt-recorded-cases] .jt-roster-summary button.jt-roster-filter[aria-pressed="true"] {
+  color: var(--banner-ink); background: #fff; border-color: var(--banner-ink);
+}
+[data-jt-recorded-cases] .jt-roster-summary button.jt-roster-filter:hover {
+  color: var(--banner-ink); background: rgba(255,255,255,.82);
+}
+[data-jt-recorded-cases] .jt-roster-summary .jt-roster-filter:focus-visible {outline-color: #243852 !important;}
+@media (forced-colors: active) {
+  [data-jt-recorded-cases] .jt-roster-summary {background: Canvas; border-color: CanvasText;}
+  [data-jt-recorded-cases] .jt-roster-summary button.jt-roster-filter[aria-pressed="true"] {border-color: Highlight;}
+  [data-jt-recorded-cases] .jt-roster-summary .jt-roster-filter:focus-visible {outline-color: Highlight !important;}
+}

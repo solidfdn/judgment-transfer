@@ -1,0 +1,35 @@
+@font-face{font-family:"JT Inter";src:url("inter-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"JT Inter";src:url("inter-latin-600-normal.woff2") format("woff2");font-weight:600 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url("instrument-serif-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url("instrument-serif-latin-400-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+:root{
+  --jt-ink:#1c344c;--jt-muted:#526577;--jt-blue:#244e95;--jt-blue-deep:#173d7a;
+  --jt-pearl:#f8f9fb;--jt-line:#ccd7e2;--jt-white:#fff;--jt-blue-wash:#eef3fa;
+  --jt-amber:#805b24;--jt-green:#246b4e;
+  --jt-sans:"JT Inter",Inter,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --jt-serif:"Instrument Serif",Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;
+}
+body{font-family:var(--jt-sans);color:var(--jt-ink);-webkit-font-smoothing:antialiased}
+.site-masthead,.jt-masthead{
+  border-bottom:1px solid var(--jt-line);background:#fff;color:var(--jt-ink);
+}
+.jt-lockup,.jt-masthead .jt-lockup{
+  display:inline-flex;align-items:center;gap:18px;min-height:44px;max-width:100%;flex:0 1 auto;
+  padding:0;color:var(--jt-ink);line-height:1;text-decoration:none;
+}
+.jt-lockup .jt-wordmark{display:block;width:clamp(158px,17.5vw,245px);max-width:100%;height:auto}
+.jt-lockup .jt-publisher{
+  display:inline-flex;align-items:center;gap:7px;min-height:22px;padding-left:16px;border-left:1px solid #c4cfdd;
+  font:400 11px/1 var(--jt-sans);color:var(--jt-muted);letter-spacing:0;white-space:nowrap;
+}
+.jt-lockup .jt-publisher img{display:block;width:clamp(61px,6.35vw,89px);height:auto}
+:where(button,a,summary,input,select,textarea):focus-visible{outline:3px solid #477bc1!important;outline-offset:3px!important}
+::selection{background:#d5e4f7;color:#102c56}
+@media(max-width:650px){
+ .jt-lockup,.jt-masthead .jt-lockup{gap:10px}
+ .jt-lockup .jt-wordmark{width:clamp(116px,31vw,169px)}
+ .jt-lockup .jt-publisher{gap:4px;padding-left:9px;min-height:15px;font-size:9px}
+ .jt-lockup .jt-publisher img{width:clamp(46px,12vw,67px)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+@media(max-width:650px){.jt-lockup .jt-publisher img{width:60px}}
