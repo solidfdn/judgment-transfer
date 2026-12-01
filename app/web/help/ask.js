@@ -12,6 +12,8 @@
   function selectAnswer(id) {
     for (const [link, base] of languageLinks) {
       const url = new URL(base);
+      url.searchParams.delete('case');
+      url.searchParams.delete('answer');
       if (id) url.searchParams.set('answer', id);
       url.hash = 'ask-jt';
       link.href = url;
@@ -44,6 +46,32 @@
     return element;
   }
 
+  function shareAnswer(id) {
+    const url = new URL(location.pathname, location.origin);
+    url.searchParams.set('lang', form.elements.lang.value);
+    url.searchParams.set('answer', id);
+    url.hash = 'ask-jt';
+    const link = node('a', copy.permalink);
+    link.href = url.href;
+    link.className = 'help-answer-link';
+    if (!navigator.clipboard?.writeText) return link;
+    const button = action(copy.copy_link, async () => {
+      try {
+        await navigator.clipboard.writeText(url.href);
+        if (!button.isConnected) return;
+        button.textContent = copy.copied;
+        status.textContent = copy.copied;
+        status.classList.add('help-sr');
+      } catch {
+        // The browser's native link menu still offers Copy link.
+        if (!button.isConnected) return;
+        button.replaceWith(link);
+        link.focus();
+      }
+    });
+    return button;
+  }
+
   function renderAnswer(match) {
     const heading = node('h3', match.question);
     const body = node('p', match.answer);
@@ -51,9 +79,12 @@
     result.append(heading, body);
     const sources = document.createElement('ul');
     sources.className = 'help-ask-sources';
-    for (const source of match.sources) {
-      const url = new URL(source.url, location.href);
-      if (url.protocol !== 'https:' && url.origin !== location.origin) continue;
+    const evidenceFirst = [...match.sources].sort((a, b) => Number(a.is_qa_guide) - Number(b.is_qa_guide));
+    for (const source of evidenceFirst) {
+      let url;
+      try { url = new URL(source.url); } catch { continue; }
+      if (url.origin !== 'https://github.com' || url.username || url.password ||
+          !/^\/solidfdn\/judgment-transfer\/blob\/[0-9a-f]{40}\//.test(url.pathname)) continue;
       const item = document.createElement('li');
       const link = node('a', source.label);
       link.href = url.href;
@@ -62,16 +93,11 @@
       link.append(node('span', ' (' + copy.new_tab + ')'));
       link.lastElementChild.className = 'help-sr';
       item.append(link);
-      const lines = /^#L(\d+)(?:-L(\d+))?$/.exec(url.hash);
-      if (lines && !(source.label.includes(url.pathname.split('/').pop()) && source.label.includes(lines[1]))) {
-        const filename = url.pathname.split('/').pop();
-        const range = lines[2] ? lines[1] + '–' + lines[2] : lines[1];
-        const locator = document.documentElement.lang === 'ja' ? range + copy.lines : copy.lines + ' ' + range;
-        item.append(node('small', filename + ' · ' + locator));
-      }
+      if (source.location) item.append(node('small', source.location));
       sources.append(item);
     }
     if (sources.childElementCount) result.append(node('h4', copy.sources), sources);
+    result.append(shareAnswer(match.id));
     return heading;
   }
 
@@ -133,13 +159,16 @@
   }
 
   async function ask(params, previousChoices) {
+    document.dispatchEvent(new Event('jt:help-asking'));
     if (pending) pending.abort();
     const controller = new AbortController();
     pending = controller;
     // A choice button may disappear while its answer loads.
-    const focusStartedInside = controls.contains(document.activeElement);
+    const initiator = document.activeElement;
     result.hidden = true;
     result.replaceChildren();
+    status.after(result);
+    if (new URL(location.href).searchParams.has('answer')) selectAnswer(null);
     status.classList.remove('help-sr');
     status.textContent = copy.loading;
     const url = new URL(form.action);
@@ -157,11 +186,13 @@
           result.querySelector('[data-topic="' + data.matches[0].id + '"]')?.focus();
         });
         result.append(back);
+      } else if (previousChoices && data.status === 'answered') {
+        result.append(action(copy.edit, editQuestion));
       }
       if (params.id && !query.value && data.status === 'answered') query.value = data.matches[0].question;
       result.hidden = false;
       const active = document.activeElement;
-      if (focusStartedInside && (active === document.body || controls.contains(active))) {
+      if ((active === initiator && controls.contains(active)) || (active === document.body && !initiator.isConnected)) {
         status.textContent = '';
         heading.tabIndex = -1;
         heading.focus();
@@ -176,8 +207,22 @@
       const retry = action(copy.retry, () => ask(params, previousChoices));
       result.replaceChildren(retry);
       result.hidden = false;
+    } finally {
+      if (pending === controller) pending = undefined;
     }
   }
+
+  function cancelPending() {
+    if (!pending) return;
+    pending.abort();
+    pending = undefined;
+    status.textContent = '';
+    // The previous result card was cleared when this request started.
+    // A different panel may already own the current share URL.
+    if (new URL(location.href).searchParams.has('answer')) selectAnswer(null);
+  }
+  document.addEventListener('jt:help-case-edit', cancelPending);
+  query.addEventListener('input', cancelPending);
 
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -192,8 +237,20 @@
   }
   controls.hidden = false;
   const current = new URL(location.href);
-  const initialAnswer = current.searchParams.get('answer');
-  if (!current.searchParams.has('case') && /^[QGEK]\d{2,3}$/.test(initialAnswer || '')) {
-    ask({id: initialAnswer});
+  const ids = current.searchParams.getAll('answer');
+  if (!current.searchParams.has('case') && ids.length === 1 && /^[QGEK]\d{2,3}$/.test(ids[0])) {
+    const embedded = document.getElementById('ask-initial-data');
+    if (embedded) {
+      const data = JSON.parse(embedded.textContent);
+      // A shared URL opens in reading order. New searches display their
+      // response after the form. Neither transition overrides scroll history.
+      controls.prepend(result);
+      render(data);
+      query.value = data.matches[0].question;
+      result.hidden = false;
+      document.getElementById('ask-initial')?.remove();
+    } else {
+      ask({id: ids[0]});
+    }
   }
 })();

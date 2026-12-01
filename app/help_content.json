@@ -5,89 +5,96 @@
       "welcome": "Judgment Transferの使い方",
       "welcome_body": "手順書を登録し、担当者の説明を加え、同じ案件を前後で比べます。用意した練習用の資料で一連の操作を試せます。",
       "kits": "スターターキット",
-      "kits_body": "業務を選ぶと、作業手順を画面で読めます。資料は一つずつ取得するか、ZIPでまとめて保存できます。",
+      "kits_body": "会議室の鍵の返却と請求書の受付から、試したい業務を選んでください。手順書・案件・担当者の補足を使って、判断がどう変わるかを確かめます。",
       "manual": "操作マニュアル",
       "troubleshooting": "困ったとき",
       "by_task": "操作ガイド",
       "categories": "ヘルプの分類",
-      "browse_kits": "練習用の業務を選ぶ",
+      "browse_kits": "練習する業務を選ぶ",
       "open_workspace": "作業画面へ",
       "open_practice": "試用を始める（別タブ）",
       "open_kit": "手順と資料を開く",
-      "download_zip": "試用セットをダウンロード（ZIP）",
+      "download_zip": "資料をまとめて保存（ZIP）",
       "back_to_kits": "スターターキット一覧",
-      "steps": "試用の手順",
-      "new_cases": "初めて試す案件",
-      "new_cases_note": "「新しい案件で確かめる」で、事実と想定する対応・理由を入力してから実行します。「不明」は分かるまで空欄にします。",
+      "steps": "練習の進め方",
+      "new_cases": "新しい案件で判断する",
+      "new_cases_note": "下の案件を読み、「新しい案件で確かめる」に事実、自分が取る対応、その理由を入力します。不明な項目は空欄にします。",
       "expected_label": "照合用の想定判断",
-      "reveal_expected": "照合用の想定判断を開く",
-      "expected_note": "先に自分の判断を記録してください。ここに載せた想定と、JTの結果・根拠・次の担当を照合します。",
+      "reveal_expected": "照合用の想定判断を見る",
+      "expected_note": "先に自分の判断を記録します。その後、JTの結果と次の担当者が一致するか、ここに示した理由と比べてください。",
       "answer_columns": [
         "案件",
         "元の手順",
         "補足後",
         "理由と次の担当"
       ],
-      "files": "試用資料",
+      "files": "練習に使う資料",
       "procedure": "最初に登録する資料",
       "cases": "前後で試す案件",
       "explanation": "元の手順で試した後に加える説明",
-      "keep_separate": "照合用の想定判断は手順資料に入れず、結果を読むときに使います。",
+      "keep_separate": "想定判断は、自分の判断を記録した後で照合に使います。",
       "next_guide": "次のガイド",
       "on_this_page": "このページの内容",
       "related": "関連するガイド",
       "ask": {
         "title": "JTに質問する",
-        "description": "使い方や判断の理由を質問すると、回答と根拠の資料を確認できます。",
-        "guides": "GitHubのQ&A",
-        "product_guide": "製品Q&A 全260問（GitHub）",
-        "jury_guide": "審査用Q&A 32問（GitHub）",
+        "description": "JTの使い方や実演での判断について、回答とその根拠を調べられます。",
+        "guides": "GitHubで質問集を読む",
+        "product_guide": "製品Q&A全文（GitHub）",
+        "jury_guide": "決勝審査の32問（GitHub）",
         "label": "JTについての質問",
-        "placeholder": "条件案は誰が承認しますか？",
+        "placeholder": "条件案の承認者は？",
         "submit": "質問する",
         "examples_label": "質問例",
         "examples": [
           {
             "id": "Q01",
-            "label": "手順書にない条件をどう見つける？"
+            "label": "手順書にない判断条件を見つけられますか？"
           },
           {
             "id": "Q10",
-            "label": "担当者の補足で何が変わった？"
+            "label": "4件のうち、どの案件が変わった？"
+          },
+          {
+            "id": "Q06",
+            "label": "領収書の1ドル差はどう見つけた？"
           }
         ],
-        "loading": "公開資料を確認しています…",
+        "loading": "公開資料から回答を探しています…",
         "sources": "回答の根拠",
-        "choices": "どの点を確認したいですか？",
-        "unavailable": "この質問に答えられる記載は見つかりませんでした。",
-        "error": "回答を読み込めませんでした。もう一度送信するか、GitHubの製品Q&Aを開いてください。",
-        "explain": "JTの判定根拠",
+        "choices": "知りたい内容に近い質問を選んでください",
+        "unavailable": "この質問に答える根拠が、公開資料に見つかりませんでした。",
+        "error": "回答を読み込めませんでした。「同じ質問を再送する」でもう一度お試しください。",
+        "explain": "この質問に対する回答の選び方",
         "outcomes": {
-          "answered": "公開資料に対応する回答が見つかりました。",
-          "choices": "回答を特定するため、候補の質問を表示しました。",
-          "unavailable": "回答の根拠になる資料を特定できず、判定を保留しました。"
+          "answered": "入力内容に対応する公開済みの回答が見つかりました。",
+          "choices": "質問に近い候補を表示しています。",
+          "unavailable": "質問に対応する公開済みの回答を特定できませんでした。"
         },
-        "rules": "適用したルール",
-        "policy": "判定ルールの版",
-        "single_choice": "この質問について知りたいですか？",
+        "rules": "適用した検索ルール",
+        "policy": "検索ルールの版",
+        "single_choice": "この質問の回答を見ますか？",
         "refine_hint": "案件については人名や金額、仕組みについては確認したい操作を加えてみてください。",
         "edit": "質問を書き直す",
-        "return_choices": "ほかの候補を見る",
+        "return_choices": "質問の候補に戻る",
         "new_tab": "新しいタブで開きます",
         "lines": "行",
         "retry": "同じ質問を再送する",
-        "static_hint": "質問例を選ぶと、回答と参照元を開けます。"
+        "static_hint": "質問例を選ぶと、回答と参照元を開けます。",
+        "permalink": "この回答へのリンク",
+        "copy_link": "リンクをコピー",
+        "copied": "回答へのリンクをコピーしました。"
       },
       "scenario": {
-        "title": "条件を変えて試す",
-        "description": "用意したケースの条件を選び、JTの判断と理由を確かめます。結果は、選んだ条件での試算です。",
-        "family": "業務を選ぶ",
-        "placeholder": "業務を選択してください",
+        "title": "条件を変えて判断を試す",
+        "description": "経費・請求書・サポート・ファイル登録の例から選びます。条件を変えて、JTがどう判断するか、その理由と一緒に確かめられます。",
+        "family": "試したい業務",
+        "placeholder": "業務を選んでください",
         "facts": "案件の条件",
-        "submit": "この条件で判定する",
+        "submit": "この条件で試す",
         "sources": "判定の根拠資料",
         "case": "試算した条件",
-        "outcome": "試算結果",
+        "outcome": "この条件での判断",
         "reason": "理由",
         "rules": "適用ルール",
         "code": "判定コード",
@@ -102,22 +109,31 @@
         "after": "補足後の判定",
         "changed": "補足後に判定が変わりました。",
         "same": "補足の前後で判定は同じです。",
-        "count": "{count}通りの条件を試せます。",
-        "handoff": "この条件で試算を開く",
+        "count": "選べる条件の組み合わせは{count}通りです。",
+        "handoff": "この条件で判断を試す",
         "incomplete": "業務の例で条件を指定すると、判定を試算できます。",
-        "static_link": "請求書の練習用ケースと想定判断を見る"
+        "static_link": "請求書の練習用ケースと想定判断を見る",
+        "example_link": "例を試す（19人の業務が停止、締め切りまで2時間）"
       },
       "skip": "本文へ移動",
       "product_home": "Judgment Transferのトップへ",
       "home_short": "トップ",
-      "return_workspace": "元の作業画面で続けるには、ヘルプを開いたタブに戻ってください。",
-      "return_demo": "実演の続きを見るには、ヘルプを開いたタブに戻ってください。",
-      "close_help": "ヘルプのタブを閉じる"
+      "return_workspace": "作業を続けるには、元の作業画面のタブに戻ってください。",
+      "return_demo": "実演の続きは、元の実演画面のタブで確認できます。",
+      "close_help": "ヘルプのタブを閉じる",
+      "browse": {
+        "title": "質問一覧",
+        "link": "260問の質問一覧から探す",
+        "intro": "知りたいテーマを選ぶと、質問とその回答を確認できます。",
+        "back": "テーマ一覧に戻る",
+        "choose": "質問のテーマ",
+        "count": "{n}問"
+      }
     },
     "topics": {
       "materials": {
-        "title": "資料を登録して整理する",
-        "intro": "対応ファイル、資料整理の状態、根拠の確かめ方。",
+        "title": "資料を登録して根拠を確認する",
+        "intro": "使えるファイル形式と上限、読解の進み具合、引用元の開き方。",
         "next": "approval",
         "sections": [
           {
@@ -157,7 +173,7 @@
       },
       "approval": {
         "title": "判断条件を確認して承認する",
-        "intro": "担当者と責任者の操作、試行の終了地点、承認のやり直し。",
+        "intro": "担当者が条件案を確認し、責任者に承認を依頼します。",
         "next": "compare",
         "sections": [
           {
@@ -184,8 +200,8 @@
         ]
       },
       "compare": {
-        "title": "結果を比べて、新しい案件で確かめる",
-        "intro": "同じ案件での比較、未使用案件での確認、根拠から引継ぎ先まで。",
+        "title": "判断の変化を確かめる",
+        "intro": "同じ案件で補足前後を比べ、新しい案件にも承認済みの条件を適用します。",
         "next": "resume",
         "sections": [
           {
@@ -220,7 +236,7 @@
       },
       "resume": {
         "title": "保存した作業を再開する",
-        "intro": "画面を閉じた後の再開、保存済み結果・原本の確認、JSONの書き出し。",
+        "intro": "途中の作業を開き直す方法と、保存結果を書き出す方法。",
         "next": "",
         "sections": [
           {
@@ -252,7 +268,7 @@
       },
       "troubleshooting": {
         "title": "困ったとき",
-        "intro": "資料の読取り、開けない承認リンク、利用上限、比べられない結果の対処。",
+        "intro": "資料を読み取れない、承認リンクを開けない、結果を比較できないときの対処。",
         "next": "",
         "sections": [
           {
@@ -684,7 +700,7 @@
       "welcome": "Get started with Judgment Transfer",
       "welcome_body": "Add a procedure, include the task owner’s explanation, and compare the same cases before and after. Try the workflow with the prepared sample files.",
       "kits": "Starter kits",
-      "kits_body": "Choose a workflow to read its guide. Download each file individually or save everything in a ZIP.",
+      "kits_body": "Choose a meeting-room key return or an invoice. Use the supplied procedure, case files and staff explanation to see which decisions change.",
       "manual": "User manual",
       "troubleshooting": "Troubleshooting",
       "by_task": "Step-by-step guides",
@@ -693,14 +709,14 @@
       "open_workspace": "Open workspace",
       "open_practice": "Start practice (new tab)",
       "open_kit": "Open guide and files",
-      "download_zip": "Download starter kit (ZIP)",
+      "download_zip": "Download all files (ZIP)",
       "back_to_kits": "All starter kits",
       "steps": "Practice steps",
-      "new_cases": "Cases to try for the first time",
-      "new_cases_note": "Open “Check a new case”, enter the facts and your expected action and reason, then run the check. Leave unknown facts blank.",
+      "new_cases": "Check a new case",
+      "new_cases_note": "Read a case below. In “Check a new case”, enter the facts, the action you would take and your reason. Leave unknown facts blank.",
       "expected_label": "Expected decisions",
-      "reveal_expected": "Reveal the expected decisions",
-      "expected_note": "Record your judgment first. Compare these answers with your JT result, its evidence, and who acts next.",
+      "reveal_expected": "Show expected decisions",
+      "expected_note": "Record your own decision first. Then compare the outcome, its evidence and who takes the next action.",
       "answer_columns": [
         "Case",
         "Original procedure",
@@ -711,16 +727,16 @@
       "procedure": "Materials to add first",
       "cases": "Cases to compare",
       "explanation": "Explanation to add after the first test",
-      "keep_separate": "Keep the expected decisions separate from the procedure files. Use them when checking the results.",
+      "keep_separate": "Use the expected decisions to check your work after you record your own judgment.",
       "next_guide": "Next guide:",
       "on_this_page": "On this page",
       "related": "Related guides",
       "ask": {
         "title": "Ask JT",
-        "description": "Ask how JT works or why it made a decision. Open the cited material to check the answer.",
+        "description": "Find out how JT works or why a demo case was handled a particular way. Each answer links to its sources.",
         "guides": "Q&A guides on GitHub",
-        "product_guide": "All 260 product questions (GitHub)",
-        "jury_guide": "32 jury questions (GitHub)",
+        "product_guide": "Full Q&A on GitHub",
+        "jury_guide": "32 finals questions on GitHub",
         "label": "Your question about JT",
         "placeholder": "Who approves a proposed rule?",
         "submit": "Ask",
@@ -728,45 +744,52 @@
         "examples": [
           {
             "id": "Q01",
-            "label": "How does JT find an unwritten rule?"
+            "label": "How did Gemini spot a missing rule?"
           },
           {
             "id": "Q10",
-            "label": "What changed after the owner explained an exception?"
+            "label": "Which of the four claims changed?"
+          },
+          {
+            "id": "Q06",
+            "label": "How did Gemini spot the $1 difference?"
           }
         ],
-        "loading": "Checking the published sources…",
+        "loading": "Looking for an answer in the published sources…",
         "sources": "Sources",
-        "choices": "Which part would you like to check?",
+        "choices": "Which question is closest to yours?",
         "unavailable": "We couldn’t find a documented answer to this question.",
-        "error": "The answer could not be loaded. Retry your question or open the product Q&A on GitHub.",
-        "explain": "How JT chose this response",
+        "error": "The answer didn’t load. Select “Retry this question” to try again.",
+        "explain": "How this response was selected",
         "outcomes": {
-          "answered": "JT found a matching answer in its published sources.",
-          "choices": "JT needs a more specific question to select one answer.",
-          "unavailable": "JT held the answer because it could not identify a supporting source."
+          "answered": "Your question matched a published answer.",
+          "choices": "These published questions are the closest matches.",
+          "unavailable": "No published answer matched the question closely enough."
         },
-        "rules": "Applied rules",
-        "policy": "Policy version",
+        "rules": "Matching rules",
+        "policy": "Search policy version",
         "single_choice": "Is this the question you meant?",
         "refine_hint": "For a case, include the person or amount. For a workflow, name the step you want to check.",
         "edit": "Edit my question",
-        "return_choices": "Back to the other questions",
+        "return_choices": "Back to possible questions",
         "new_tab": "Opens in a new tab",
         "lines": "lines",
         "retry": "Retry this question",
-        "static_hint": "Select a sample question to open its answer and sources."
+        "static_hint": "Select a sample question to open its answer and sources.",
+        "permalink": "Link to this answer",
+        "copy_link": "Copy link",
+        "copied": "Link to this answer copied."
       },
       "scenario": {
-        "title": "Try a what-if case",
-        "description": "Choose the facts of a sample case to see how JT would handle it and why. Each result is a simulation.",
-        "family": "Choose a workflow",
-        "placeholder": "Select a workflow",
+        "title": "Test a sample case",
+        "description": "Choose an expense claim, invoice, support ticket or file upload. Change the facts to see what JT would decide and why.",
+        "family": "Sample workflow",
+        "placeholder": "Choose a workflow",
         "facts": "Case facts",
-        "submit": "Check this case",
+        "submit": "Test these facts",
         "sources": "Source material",
         "case": "Facts used in this simulation",
-        "outcome": "Simulated outcome",
+        "outcome": "Outcome for these facts",
         "reason": "Reason",
         "rules": "Applied rules",
         "code": "Decision code",
@@ -781,29 +804,38 @@
         "after": "After clarification",
         "changed": "The clarification changes the outcome.",
         "same": "The outcome is the same before and after clarification.",
-        "count": "{count} possible combinations.",
-        "handoff": "Try these facts in a what-if case",
+        "count": "{count} combinations of facts.",
+        "handoff": "Test these facts in a sample case",
         "incomplete": "You can test this question by choosing facts for a sample workflow.",
-        "static_link": "Read the sample invoice cases and expected decisions"
+        "static_link": "Read the sample invoice cases and expected decisions",
+        "example_link": "Try a case with 19 people blocked and a deadline in two hours"
       },
       "skip": "Skip to content",
       "product_home": "Judgment Transfer home",
       "home_short": "Home",
-      "return_workspace": "To continue in your workspace, return to the tab where you opened Help.",
-      "return_demo": "To continue the walkthrough, return to the tab where you opened Help.",
-      "close_help": "Close help tab"
+      "return_workspace": "Return to your original workspace tab to continue.",
+      "return_demo": "Return to the original demo tab to continue.",
+      "close_help": "Close help tab",
+      "browse": {
+        "title": "Browse questions",
+        "link": "Browse all 260 questions",
+        "intro": "Choose a topic, then open a question to read its answer and sources.",
+        "back": "Back to all topics",
+        "choose": "Question topics",
+        "count": "{n} questions"
+      }
     },
     "topics": {
       "materials": {
-        "title": "Add and review materials",
-        "intro": "Supported files, review status, and how to check a source.",
+        "title": "Add materials and verify a source",
+        "intro": "Check file limits, follow a reading request and open a cited passage.",
         "next": "approval",
         "sections": [
           {
             "id": "choose",
             "title": "Pick one decision",
             "paragraphs": [
-              "Choose “Use my own workflow”. Describe who decides what and where the next person takes over. For example, decide whether Accounts Payable can route an invoice to the approver. Use fictional materials or sources you are allowed to use."
+              "Choose “Use my own workflow”. Describe who decides what and where the next person takes over. For example, decide whether Accounts Payable can route an invoice to the approver. Use the practice files or materials you have permission to use."
             ],
             "action": [
               "#workbench",
@@ -835,8 +867,8 @@
         ]
       },
       "approval": {
-        "title": "Review and approve the decision conditions",
-        "intro": "What the task owner and approver do, where a case ends, and when to request approval again.",
+        "title": "Review and approve rules",
+        "intro": "Check a proposed rule and send it to the designated approver.",
         "next": "compare",
         "sections": [
           {
@@ -863,8 +895,8 @@
         ]
       },
       "compare": {
-        "title": "Compare results and check a new case",
-        "intro": "Repeat the same cases, check an unseen case, and trace each result to its evidence.",
+        "title": "Compare decisions and check a new case",
+        "intro": "Rerun the same cases after a clarification, then try the approved rule on a new case.",
         "next": "resume",
         "sections": [
           {
@@ -898,8 +930,8 @@
         ]
       },
       "resume": {
-        "title": "Resume saved work and export results",
-        "intro": "Reopen a request, check original sources, and take away a JSON result.",
+        "title": "Resume saved work",
+        "intro": "Reopen a request, retrieve a saved result or export it as JSON.",
         "next": "",
         "sections": [
           {
@@ -931,7 +963,7 @@
       },
       "troubleshooting": {
         "title": "Troubleshooting",
-        "intro": "What to do if a file, approval link, comparison, or model request cannot proceed.",
+        "intro": "Find help with a failed reading, an approval link or results that cannot be compared.",
         "next": "",
         "sections": [
           {

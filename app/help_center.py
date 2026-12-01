@@ -6,6 +6,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from flask import abort, jsonify, render_template, request, send_file, url_for
+from help_topic_groups import SECTIONS, section_ids
 
 
 CONTENT = json.loads((Path(__file__).parent / 'help_content.json').read_text(encoding='utf-8'))
@@ -31,6 +32,22 @@ def register(app):
     @app.get('/help/<topic>')
     def help_center(topic='home'):
         data = context(language())
+        if topic == 'questions':
+            groups = {key: {'title': ja if data['lang'] == 'ja' else en,
+                            'ids': tuple(section_ids(ranges))}
+                      for key, en, ja, ranges in SECTIONS}
+            selected = request.args.get('group')
+            if selected is not None and selected not in groups:
+                abort(404)
+            questions = []
+            if selected:
+                from help_answers import answer
+
+                for key in groups[selected]['ids']:
+                    match, = answer(key, data['lang'])['matches']
+                    questions.append((key, match['question']))
+            return render_template('jt_help.html', **data, topic=topic, groups=groups,
+                                   selected_group=selected, questions=questions)
         if topic not in ('home', 'starter-kits') and topic not in data['topics']:
             abort(404)
         # A shared, published answer is readable on the first page load.

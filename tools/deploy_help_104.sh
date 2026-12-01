@@ -219,6 +219,9 @@ def check_navigation(url, lang):
             and page.ids['ask-jt'] < page.ids['ask-form'] < page.ids['what-if'] < page.ids['scenario-form'],
             f'{lang}: localized Ask and scenario forms are missing or out of order.')
     links = list(page.local_links(help_url))
+    require(any(link.path.rstrip('/') == '/help/questions' and
+                urllib.parse.parse_qs(link.query).get('lang') == [lang] for _, link in links),
+            f'{lang}: no path from Ask to browsing the question groups.')
     require(any(link.path == '/' and link.fragment == 'workbench'
                 and urllib.parse.parse_qs(link.query).get('lang') == [lang] for _, link in links),
             f'{lang}: missing return link to the localized workbench.')
@@ -231,11 +234,33 @@ def check_navigation(url, lang):
                     for _, href in page.links), f'{lang}: missing {guide}.')
 
 
+def check_question_browse(url, lang):
+    location = f'{url}/help/questions?lang={lang}'
+    index = Navigation(fetch(location))
+    require(index.language == lang, 'Wrong language on question index.')
+    groups = [link for _, link in index.local_links(location)
+              if link.path.rstrip('/') == '/help/questions' and
+              urllib.parse.parse_qs(link.query).get('group') and
+              urllib.parse.parse_qs(link.query).get('lang') == [lang]]
+    require(groups, 'No localized question groups on the index.')
+    selected = groups[0].geturl()
+    group = Navigation(fetch(selected))
+    require(any(link.path.rstrip('/') == '/help' and link.fragment == 'ask-jt'
+                and urllib.parse.parse_qs(link.query).get('lang') == [lang]
+                and re.fullmatch(r'[QGEK][0-9]{2,3}', urllib.parse.parse_qs(link.query).get('answer', [''])[0])
+                for _, link in group.local_links(selected)), f'{lang}: no published answer in the selected group.')
+    shared = Navigation(fetch(f'{url}/help/?lang={lang}&answer=Q01'))
+    require(shared.language == lang and 'ask-initial' in shared.ids
+            and any(href.split('#')[0] == SOURCE for _, href in shared.links),
+            f'{lang}: shared answer or original evidence is missing from first page load.')
+
+
 def smoke(url, digest, reference):
     check_health(url, '1.0.104', digest)
     require(demo(url) == reference, 'Published expense outcomes changed.')
     for lang in ('ja', 'en'):
         check_navigation(url, lang)
+        check_question_browse(url, lang)
         def ask(question):
             return read_json(url + '/api/v1/help/answer?' + urllib.parse.urlencode({'lang':lang, 'q':question}))
         sample = '手順書に書かれていない判断条件を本当に見つけられるのか' if lang == 'ja' else 'Can Gemini find a decision rule that the procedure never states?'
@@ -263,10 +288,14 @@ def smoke(url, digest, reference):
         path = url + '/api/v1/help/scenarios?'
         families = read_json(path + 'lang=' + lang)
         require(families['count'] == 2298 and len(families['families']) == 4, 'Scenario catalog changed.')
-        case = read_json(path + urllib.parse.urlencode(dict(lang=lang, family='support', verified='yes',
-            interrupted='yes', affected_users='19', time_critical='yes', hours_to_deadline='120m', workaround='no')))
-        require(case['before']['action_id'] == 'hold_case' and case['decision']['action_id'] == 'route_high'
-                and case['sources'], 'Scenario verification failed.')
+        for deadline, case_id, action in (('120m', 'SUP-005', 'route_high'), ('121m', 'SUP-008', 'route_standard')):
+            facts = dict(lang=lang, family='support', verified='yes', interrupted='yes', affected_users='19',
+                         time_critical='yes', hours_to_deadline=deadline, workaround='no')
+            case = read_json(path + urllib.parse.urlencode(facts))
+            saved = read_json(path + urllib.parse.urlencode(dict(lang=lang, id=case_id)))
+            require(case == saved and case['id'] == case_id and case['before']['action_id'] == 'hold_case'
+                    and case['decision']['action_id'] == action and case['sources'],
+                    f'{lang}: shared scenario and evaluation differ at the {deadline} boundary.')
     print('Verified bilingual questions, evidence, scenario catalog and saved expense records at', url, flush=True)
 
 

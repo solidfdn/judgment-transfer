@@ -36,8 +36,8 @@
     "protocol": "APPROVED_RULE_ENGINE_V1"
   },
   "distribution_revision": {
-    "application_code_sha256": "c68e7cbf6666b35124278656add8834732a5f383b60d8459a017ffc86ea19399",
-    "scope": "Help presentation handoff: question-first structure, cited answers in initial HTML and entry points retaining the original tab.",
+    "application_code_sha256": "64a6b187421c0a3b8c367997b5e3c972a904dad4c0aa16ccb4f9d45c336f341a",
+    "scope": "Question-first bilingual help, in-app topic browsing, shared answers with primary evidence, and consistent scenario navigation.",
     "source_commit": "5f36d5fdbeb9539639bd74b88c09462e235c4b2e"
   },
   "fixed": {
@@ -84,7 +84,7 @@
     "report": "evaluation/EVALUATION_REPORT.md"
   },
   "owner": "SOLIFAN",
-  "package_version": "1.0.104-rc.1",
+  "package_version": "1.0.104",
   "product": "Judgment Transfer",
   "spec_version": "1.0"
 }

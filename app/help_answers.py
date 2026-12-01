@@ -458,6 +458,20 @@ def _pinned_url(url, revision):
     return url
 
 
+def _source_info(url, label, language):
+    path, _, anchor = url.partition("#")
+    filename = path.rsplit("/", 1)[-1]
+    lines = re.fullmatch(r"L(\d+)(?:-L(\d+))?", anchor)
+    location = ""
+    if lines and not (filename in label and lines[1] in label):
+        span = lines[1] + ("–" + lines[2] if lines[2] else "")
+        location = f"{filename} · {span}行" if language == "ja" else f"{filename} · lines {span}"
+    # The public API keeps the cited passage first. Reading views put its
+    # accompanying source records ahead of a link back to the Q&A guide.
+    guide = bool(re.fullmatch(r"(?:jury|product)-qa-(?:en|ja)\.md", filename))
+    return {"url": url, "label": label, "location": location, "is_qa_guide": guide}
+
+
 @lru_cache(maxsize=1)
 def _index():
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
@@ -480,10 +494,10 @@ def _index():
             item = record[language]
             primary = _pinned_url(item["source_url"], revision)
             label = "公開資料の該当箇所" if language == "ja" else "Published source passage"
-            sources = {primary: {"url": primary, "label": label}}
+            sources = {primary: _source_info(primary, label, language)}
             for source in item.get("sources", []):
                 url = _pinned_url(source["url"], revision)
-                sources[url] = {"url": url, "label": source["label"]}
+                sources[url] = _source_info(url, source["label"], language)
             local[language] = {"id": key, "question": item["question"], "answer": item["answer"],
                                "source_url": primary, "sources": list(sources.values())}
             extra = supplement.get("aliases", {}).get(key, {}).get(language, [])

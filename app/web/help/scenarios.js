@@ -10,12 +10,14 @@
   const result = document.getElementById('scenario-result');
   const retry = document.getElementById('scenario-retry');
   const copy = JSON.parse(document.getElementById('scenario-messages').textContent);
+  const newTab = JSON.parse(document.getElementById('ask-messages').textContent).new_tab;
   const language = document.documentElement.lang;
-  const languageLinks = Array.from(document.querySelectorAll('.help-language a'), link => [link, link.href]);
+  const languageLinks = document.querySelectorAll('.help-language a');
   let families = [];
   let pending;
   let retryAction;
   let handoff;
+  let initialCase = new URL(location.href).searchParams.get('case');
 
   function node(tag, text) {
     const element = document.createElement(tag);
@@ -26,9 +28,15 @@
   function caseURL(base, id) {
     const url = new URL(base);
     url.searchParams.delete('answer');
-    url.searchParams.set('case', id);
+    if (id) url.searchParams.set('case', id);
+    else url.searchParams.delete('case');
     url.hash = 'what-if';
     return url;
+  }
+
+  function selectCase(id) {
+    history.replaceState(history.state, '', caseURL(location.href, id));
+    for (const link of languageLinks) link.href = caseURL(link.href, id);
   }
 
   function clearResult() {
@@ -37,7 +45,6 @@
     result.replaceChildren();
     retry.hidden = true;
     status.textContent = '';
-    for (const [link, base] of languageLinks) link.href = base;
   }
 
   async function request(params, signal) {
@@ -53,7 +60,6 @@
   }
 
   function showFields(choices = {}) {
-    clearResult();
     grid.replaceChildren();
     const workflow = selectedFamily();
     fields.hidden = submit.hidden = count.hidden = !workflow;
@@ -79,8 +85,6 @@
   function render(data) {
     const workflow = selectedFamily();
     const heading = node('h3', copy.outcome);
-    const outcome = node('p', data.answer);
-    outcome.className = 'help-case-outcome';
     result.append(heading);
     if (data.before) {
       const comparison = document.createElement('dl');
@@ -88,7 +92,11 @@
       comparison.append(node('dt', copy.before), node('dd', data.before.answer),
                         node('dt', copy.after), node('dd', data.answer));
       result.append(comparison, node('p', data.changed ? copy.changed : copy.same));
-    } else result.append(outcome);
+    } else {
+      const outcome = node('p', data.answer);
+      outcome.className = 'help-case-outcome';
+      result.append(outcome);
+    }
     result.append(node('h4', copy.reason), node('p', data.reason));
     const rules = data.decision.rule_ids || [];
     result.append(node('h4', rules.length ? copy.rules : copy.code),
@@ -105,21 +113,29 @@
     facts.append(factList);
     result.append(facts);
     const sources = document.createElement('ul');
+    sources.className = 'help-ask-sources';
     for (const source of data.sources) {
       const url = new URL(source.url, location.href);
-      if (url.protocol !== 'https:' && url.origin !== location.origin) continue;
+      if (url.protocol !== 'https:' && !(url.protocol === 'http:' && url.origin === location.origin)) continue;
       const link = node('a', source.label);
       link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      const notice = node('span', ' (' + newTab + ')');
+      notice.className = 'help-sr';
+      link.append(notice);
       const item = document.createElement('li');
       item.append(link);
       sources.append(item);
     }
     if (sources.childElementCount) result.append(node('h4', copy.sources), sources);
     const permalink = node('a', copy.permalink + ' · ' + data.id);
-    permalink.href = caseURL(location.href, data.id);
+    const sharedPage = new URL(location.pathname, location.origin);
+    sharedPage.searchParams.set('lang', language);
+    permalink.href = caseURL(sharedPage, data.id);
     permalink.className = 'help-case-link';
     result.append(permalink);
-    for (const [link, base] of languageLinks) link.href = caseURL(base, data.id);
+    selectCase(data.id);
     result.hidden = false;
     return heading;
   }
@@ -135,8 +151,6 @@
       if (controller.signal.aborted) return;
       if (params.id) {
         family.value = data.family;
-        // showFields clears previous requests; this request has finished.
-        pending = undefined;
         showFields(data.choices);
       }
       const heading = render(data);
@@ -149,11 +163,24 @@
       if (controller.signal.aborted) return;
       status.textContent = copy.error;
       retry.hidden = false;
-      retryAction = () => evaluate(params, true);
+      retryAction = () => {
+        editCase();
+        evaluate(params, true);
+      };
+    } finally {
+      if (pending === controller) pending = undefined;
     }
   }
 
+  function editCase() {
+    initialCase = null;
+    clearResult();
+    selectCase(null);
+    document.dispatchEvent(new Event('jt:help-case-edit'));
+  }
+
   function followHandoff(detail) {
+    editCase();
     if (detail.scenario_id) {
       evaluate({id: detail.scenario_id}, true);
       return;
@@ -174,9 +201,8 @@
       for (const item of families) family.add(new Option(item.label, item.id));
       form.hidden = false;
       status.textContent = '';
-      const id = new URL(location.href).searchParams.get('case');
       if (handoff) followHandoff(handoff);
-      else if (id) evaluate({id}, false);
+      else if (initialCase) evaluate({id: initialCase}, false);
     } catch (error) {
       status.textContent = copy.error;
       retry.hidden = false;
@@ -184,13 +210,24 @@
     }
   }
 
-  family.addEventListener('change', () => showFields());
-  grid.addEventListener('change', clearResult);
+  family.addEventListener('change', () => {
+    editCase();
+    showFields();
+  });
+  grid.addEventListener('change', editCase);
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (form.reportValidity()) evaluate(Object.fromEntries(new FormData(form)), true);
+    if (form.reportValidity()) {
+      editCase();
+      evaluate(Object.fromEntries(new FormData(form)), true);
+    }
   });
   retry.addEventListener('click', () => retryAction());
+  document.addEventListener('jt:help-asking', () => {
+    initialCase = null;
+    handoff = null;
+    if (pending) clearResult();
+  });
   document.addEventListener('jt:help-scenario', event => {
     handoff = event.detail;
     if (families.length) followHandoff(handoff);

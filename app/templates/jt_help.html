@@ -3,9 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ item.title if item is defined else (topics[topic].title if topic in topics else ui.title) }} · Judgment Transfer</title>
+  {% if item is defined %}{% set page_title = item.title %}
+  {% elif topic == 'questions' %}{% set page_title = groups[selected_group].title if selected_group else ui.browse.title %}
+  {% elif initial_answer %}{% set page_title = initial_answer.matches[0].question %}
+  {% else %}{% set page_title = topics[topic].title if topic in topics else ui.title %}
+  {% endif %}
+  <title>{{ page_title }} · Judgment Transfer</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='help/help.css', v='help104') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='brand/japanese-type.css', v='ui87') }}">
+  {% if topic == 'questions' %}<link rel="stylesheet" href="{{ url_for('static', filename='help/questions.css', v='help104') }}">{% endif %}
+  <script defer src="{{ url_for('static', filename='help/navigation.js', v='help104') }}"></script>
   {% if topic == 'home' %}
   <script defer src="{{ url_for('static', filename='help/ask.js', v='help104') }}"></script>
   <script defer src="{{ url_for('static', filename='help/scenarios.js', v='help104') }}"></script>
@@ -23,8 +30,17 @@
       {% for code, label in [('ja', 'JP'), ('en', 'EN')] %}
       {% if item is defined %}
       {% set target = url_for('help_kit', kit=kit, lang=code, **origin_query) %}
+      {% elif topic == 'questions' %}
+      {% set target = url_for('help_center', topic=topic, group=selected_group or none, lang=code, **origin_query) %}
       {% elif topic == 'home' %}
+      {% set shared_case = request.args.get('case', '') %}
+      {% if initial_answer %}
+      {% set target = url_for('help_center', lang=code, answer=initial_answer.matches[0].id, _anchor='ask-jt', **origin_query) %}
+      {% elif shared_case[:4] in ['INV-', 'SUP-', 'EXP-', 'FIL-'] and shared_case[4:].isdigit() and shared_case|length <= 8 %}
+      {% set target = url_for('help_center', lang=code, case=shared_case, _anchor='what-if', **origin_query) %}
+      {% else %}
       {% set target = url_for('help_center', lang=code, **origin_query) %}
+      {% endif %}
       {% else %}
       {% set target = url_for('help_center', topic=topic, lang=code, **origin_query) %}
       {% endif %}
@@ -52,6 +68,7 @@
   <section class="help-ask help-question" id="ask-jt" aria-labelledby="ask-jt-title">
     <h1 id="ask-jt-title">{{ ui.ask.title }}</h1>
     <p id="ask-description">{{ ui.ask.description }}</p>
+    {% if initial_answer %}{% include 'jt_help_initial.html' %}{% endif %}
     <div id="ask-controls" hidden>
       <form id="ask-form" action="{{ request.script_root }}/api/v1/help/answer" method="get" aria-describedby="ask-description">
         <label class="help-sr" for="ask-query">{{ ui.ask.label }}</label>
@@ -59,7 +76,8 @@
         <input type="hidden" name="lang" value="{{ lang }}">
         <button type="submit">{{ ui.ask.submit }}</button>
       </form>
-      <div class="help-ask-examples" role="group" aria-label="{{ ui.ask.examples_label }}">
+      <div class="help-ask-examples" role="group" aria-labelledby="example-heading">
+        <span class="help-group-title" id="example-heading">{{ ui.ask.examples_label }}</span>
         {% for example in ui.ask.examples %}
         <button type="button" data-example="{{ example.id }}">{{ example.label }}</button>
         {% endfor %}
@@ -67,7 +85,6 @@
       <p class="help-ask-status" id="ask-status" role="status"></p>
       <div id="ask-result" class="help-ask-result" hidden></div>
     </div>
-    {% if initial_answer %}{% include 'jt_help_initial.html' %}{% endif %}
     <noscript>
       <p>{{ ui.ask.static_hint }}</p>
       <ul class="help-static-examples">
@@ -76,6 +93,9 @@
         {% endfor %}
       </ul>
     </noscript>
+    <div class="help-question-index">
+      <a class="help-index-link" href="{{ url_for('help_center', topic='questions', lang=lang, **origin_query) }}">{{ ui.browse.link }}</a>
+    </div>
     <nav class="help-qa-guides" aria-label="{{ ui.ask.guides }}">
       {% for name, label in [('product-qa', ui.ask.product_guide), ('jury-qa', ui.ask.jury_guide)] %}
       <a href="https://github.com/solidfdn/judgment-transfer/blob/main/docs/qa/{{ name }}-{{ lang }}.md" hreflang="{{ lang }}" target="_blank" rel="noopener noreferrer">{{ label }}<span class="help-sr"> ({{ ui.ask.new_tab }})</span></a>
@@ -89,6 +109,7 @@
       <h2 id="what-if-title">{{ ui.scenario.title }}</h2>
     </div>
     <p id="scenario-description">{{ ui.scenario.description }}</p>
+    <a class="help-case-example" href="{{ url_for('help_center', lang=lang, case='SUP-005', _anchor='what-if', **origin_query) }}" data-case-example="SUP-005" hidden>{{ ui.scenario.example_link }}</a>
     <form id="scenario-form" action="{{ request.script_root }}/api/v1/help/scenarios" method="get" aria-describedby="scenario-description" hidden>
       <label for="scenario-family">{{ ui.scenario.family }}</label>
       <select id="scenario-family" name="family" required></select>
@@ -115,6 +136,8 @@
     </ul>
   </nav>
   </div>
+  {% elif topic == 'questions' %}
+  {% include 'jt_help_questions.html' %}
   {% elif topic == 'starter-kits' and item is undefined %}
   <div class="help-intro">
     <h1>{{ ui.kits }}</h1>
@@ -174,7 +197,13 @@
   </div>
   {% else %}
   {% set page = topics[topic] %}
-  <div class="help-intro"><h1>{{ page.title }}</h1><p>{{ page.intro }}</p></div>
+  <div class="help-intro">
+    <h1>{{ page.title }}</h1><p>{{ page.intro }}</p>
+    <details class="help-contents">
+      <summary>{{ ui.on_this_page }}</summary>
+      <ul>{% for part in page.sections %}<li><a href="#{{ part.id }}">{{ part.title }}</a></li>{% endfor %}</ul>
+    </details>
+  </div>
   <div class="help-reading">
     <div class="help-article">
       {% for item in page.sections %}
@@ -191,9 +220,7 @@
       {% endif %}
     </div>
     <aside class="help-side">
-      <h2>{{ ui.on_this_page }}</h2>
-      <ul>{% for item in page.sections %}<li><a href="#{{ item.id }}">{{ item.title }}</a></li>{% endfor %}</ul>
-      <h3>{{ ui.related }}</h3>
+      <h2>{{ ui.related }}</h2>
       <ul>{% for key, other in topics.items() if key != topic %}<li><a href="{{ url_for('help_center', topic=key, lang=lang, **origin_query) }}">{{ other.title }}</a></li>{% endfor %}</ul>
     </aside>
   </div>

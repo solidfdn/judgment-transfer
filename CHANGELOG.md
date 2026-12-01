@@ -1,9 +1,11 @@
 # Changelog
 
-## 1.0.104-rc.1 — 2 December 2026 (JST)
+## 1.0.104 — 2 December 2026 (JST)
 
 - Open Ask JT directly from the workspace or expense walkthrough, with the current work available in its original tab.
 - Start with a question, then try a change to a case or find a step-by-step guide. Shared answer links display the answer and cited sources in the initial HTML.
+- Browse 260 sourced answers by topic within JT in either language.
+- Keep the selected case, the shared result and the language switch in sync after a change to the case facts.
 
 ## 1.0.103+ops.1 — 2 December 2026 (JST)
 

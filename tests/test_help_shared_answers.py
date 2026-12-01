@@ -37,3 +37,14 @@ class SharedHelpAnswers(unittest.TestCase):
                 response = self.client.get('/help/?' + query)
                 self.assertEqual(response.status_code, 200)
                 self.assertNotIn(b'id="ask-initial-data"', response.data)
+
+    def test_shared_page_leads_with_the_record_and_shares_only_the_answer_id(self):
+        for lang in ('ja', 'en'):
+            with self.subTest(language=lang):
+                page = self.client.get('/help/', query_string={
+                    'lang': lang, 'from': 'demo', 'answer': 'Q01',
+                }).get_data(as_text=True)
+                article = re.search(r'<article id="ask-initial".*?</article>', page, re.S).group()
+                self.assertLess(article.index('rowan-review.json'), article.index('jury-qa-'))
+                self.assertIn('1–75', article)
+                self.assertIn(f'href="/help/?lang={lang}&amp;answer=Q01#ask-jt"', article)
