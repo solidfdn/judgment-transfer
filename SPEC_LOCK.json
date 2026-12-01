@@ -37,8 +37,8 @@
   },
   "distribution_revision": {
     "application_code_sha256": "64a6b187421c0a3b8c367997b5e3c972a904dad4c0aa16ccb4f9d45c336f341a",
-    "scope": "Question-first bilingual help, in-app topic browsing, shared answers with primary evidence, and consistent scenario navigation.",
-    "source_commit": "5f36d5fdbeb9539639bd74b88c09462e235c4b2e"
+    "scope": "Link each bilingual jury question to the matching answer and its sources in the public help.",
+    "source_commit": "64a9d4356e51f793d550836d1debbfca2f4c0ce8"
   },
   "fixed": {
     "approval": "explicit human approval, immutable versions, CAS",
@@ -84,7 +84,7 @@
     "report": "evaluation/EVALUATION_REPORT.md"
   },
   "owner": "SOLIFAN",
-  "package_version": "1.0.104",
+  "package_version": "1.0.104+finale.1",
   "product": "Judgment Transfer",
   "spec_version": "1.0"
 }
