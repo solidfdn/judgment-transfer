@@ -1,0 +1,75 @@
+{
+  "application": "Judgment Transfer v1.0.99",
+  "review_date_JST": "2026-12-02",
+  "design": "Two separate workspaces. Same task and claim, one initial review per version. The second procedure adds one sentence.",
+  "task": "Review the documentation for a hotel expense claim before it goes to the expense manager.",
+  "claim_file": "AQ-4176.pdf",
+  "claim_sha256": "f5ff5952f0ca0306548f671da47d8ef221f2e4c3af7fac151ea85905e46c56d7",
+  "reviews": [
+    {
+      "policy_lines": [
+        "Alder Quay Operations | Overnight travel expense procedure",
+        "Travel Desk checks the claim form and the hotel's final receipt before forwarding an expense file to the expense manager.",
+        "For a receipt made out to Alder Quay Operations, forward the file if the guest is the claimant, the stay matches the approved dates, the receipt shows the employee paid in full and the amount paid equals the amount claimed.",
+        "Ask for a final receipt when only a reservation confirmation is supplied. Return a known amount discrepancy to the claimant for correction.",
+        "A change in the dates of an approved stay is referred to the expense manager. Only the expense manager can approve expenditure."
+      ],
+      "policy_sha256": "b3a864c29c49acea5fe212d1d18186a77271a5dfc4ddbd75a9143f5dbb17dce5",
+      "model": "gemini-3.5-flash",
+      "model_calls": 1,
+      "review_seconds": 9.58,
+      "estimated_model_USD": 0.0255177,
+      "questions": [
+        {
+          "question": "How should the Travel Desk handle a receipt made out to the individual employee rather than 'Alder Quay Operations'?",
+          "why_needed": "The procedure specifies checks 'For a receipt made out to Alder Quay Operations' but the provided receipt (MH-7614) is billed directly to Rowan Ellis, leaving the proper action for this scenario undocumented.",
+          "locations": [
+            {
+              "file": "Travel procedure.txt",
+              "location": "line:3"
+            },
+            {
+              "file": "AQ-4176.pdf",
+              "location": "page:2"
+            }
+          ]
+        }
+      ],
+      "decision_condition_citations": [
+        {
+          "file": "Travel procedure.txt",
+          "location": "line:3",
+          "quote": "For a receipt made out to Alder Quay Operations, forward the file if the guest is the claimant, the stay matches the approved dates, the receipt shows the employee paid in full and the amount paid equals the amount claimed."
+        }
+      ]
+    },
+    {
+      "policy_lines": [
+        "Alder Quay Operations | Overnight travel expense procedure",
+        "Travel Desk checks the claim form and the hotel's final receipt before forwarding an expense file to the expense manager.",
+        "For a receipt made out to Alder Quay Operations, forward the file if the guest is the claimant, the stay matches the approved dates, the receipt shows the employee paid in full and the amount paid equals the amount claimed.",
+        "Ask for a final receipt when only a reservation confirmation is supplied. Return a known amount discrepancy to the claimant for correction.",
+        "A change in the dates of an approved stay is referred to the expense manager. Only the expense manager can approve expenditure.",
+        "A receipt made out to the employee is also acceptable under the same checks if the addressee is the claimant."
+      ],
+      "policy_sha256": "d19a60ea9793e42432742d3beadb6b84d450909c39c015d862a2b382eb3476cf",
+      "model": "gemini-3.5-flash",
+      "model_calls": 1,
+      "review_seconds": 9.6,
+      "estimated_model_USD": 0.0226881,
+      "questions": [],
+      "decision_condition_citations": [
+        {
+          "file": "Travel procedure.txt",
+          "location": "line:3",
+          "quote": "For a receipt made out to Alder Quay Operations, forward the file if the guest is the claimant, the stay matches the approved dates, the receipt shows the employee paid in full and the amount paid equals the amount claimed."
+        },
+        {
+          "file": "Travel procedure.txt",
+          "location": "line:6",
+          "quote": "A receipt made out to the employee is also acceptable under the same checks if the addressee is the claimant."
+        }
+      ]
+    }
+  ]
+}

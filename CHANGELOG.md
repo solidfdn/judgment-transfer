@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.99+docs.1 — 2 December 2026 (JST)
+
+- Add English and Japanese jury Q&A, printable editions, and the two-document review comparison.
+
 ## 1.0.99 — 1 December 2026 (JST)
 
 - A deployment can lift the cumulative per-browser Gemini call limit for repeated document reviews and comparison questions. Existing browser workspaces retain their original identity, files, and usage records. The model budget and the daily limit on model-based judgments continue to apply.

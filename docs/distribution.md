@@ -3,7 +3,7 @@
 | What you are checking | Version or location |
 |---|---|
 | Application source in this checkout | **1.0.99** |
-| Repository documentation and tools | **1.0.99** |
+| Repository documentation and tools | **1.0.99+docs.1** |
 | Application SHA-256 | `ce8ff6f5d06b28fa716660dcbea572f2b6b4f706057e90ae116f9ea09d6ac253` |
 | Running public service | [Cloud Run health and version](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/health) |
 

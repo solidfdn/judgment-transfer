@@ -1,6 +1,6 @@
 # Judgment Transfer — by SOLIFAN
 
-[日本語](README_ja.md) · [Open Judgment Transfer](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en) · [Explore the recorded expense cases](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en) · [Contractor invoices](#contractor-invoices) · [Lenovo ThinkEdge SE100 edition](platforms/thinkedge-se100/README_en.md)
+[日本語](README_ja.md) · [Open Judgment Transfer](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en) · [Explore the recorded expense cases](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en) · [Contractor invoices](#contractor-invoices) · [Lenovo ThinkEdge SE100 edition](platforms/thinkedge-se100/README_en.md) · [Jury Q&A](docs/qa/jury-qa-en.md)
 
 **How does the next person know when to proceed and when to ask?** A procedure may say how to check a hotel receipt and still leave out what to do when it is addressed to the employee. Judgment Transfer helps a task owner make that judgment explicit. Gemini reads the source material, points to the gap and proposes conditions. A person approves a version. The team can then see exactly which decisions change when those conditions are applied to the same cases.
 
