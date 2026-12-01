@@ -83,7 +83,8 @@ a.help-card:hover { background: var(--help-pale); border-color: #a9bddc; }
 .help-ask-heading, .help-ask-examples { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; }
 .help-ask-heading { justify-content: space-between; }
 .help-ask-heading h2 { margin: 0; }
-.help-ask-heading a { font-size: .88rem; }
+.help-qa-guides { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: .75rem; border-top: 1px solid var(--help-line); }
+.help-qa-guides a { display: inline-flex; align-items: center; min-height: 44px; font-size: .88rem; }
 #ask-description { margin: .25rem 0 .85rem; color: var(--help-muted); }
 #ask-form { display: flex; gap: 8px; }
 .help-ask :is(button, input) { font: inherit; }

@@ -4,7 +4,7 @@
     {
       "id": "E01",
       "en": {
-        "question": "I opened the approval link tomorrow and it had expired. What should I do?",
+        "question": "I opened the approval link the next day and it had expired. What should I do?",
         "answer": "An approval request expires 24 hours after it is issued. Ask the task owner for a new link and review the proposal attached to that request.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/responsible_approval.py#L74-L82",
         "sources": [

@@ -1,6 +1,6 @@
 # Judgment Transfer — by SOLIFAN
 
-[English](README.md) · [JTを開く](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=ja) · [経費精算の検証記録を見る](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=ja) · [業務委託の請求照合](#業務委託の請求照合) · [Lenovo ThinkEdge SE100版](platforms/thinkedge-se100/README_ja.md) · [決勝審査Q&A](docs/qa/jury-qa-ja.md)
+[English](README.md) · [JTを開く](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=ja) · [経費精算の検証記録を見る](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=ja) · [業務委託の請求照合](#業務委託の請求照合) · [Lenovo ThinkEdge SE100版](platforms/thinkedge-se100/README_ja.md) · [製品Q&A 全260問](docs/qa/product-qa-ja.md) · [決勝審査Q&A 32問](docs/qa/jury-qa-ja.md)
 
 **次の担当者も、同じ根拠で判断できるでしょうか。** たとえば、領収書の確認手順は書かれていても、社員本人宛ての領収書を受け付ける条件までは書かれていないことがあります。Judgment Transfer（JT）では、Geminiが資料を読み、判断に足りない条件と、その根拠となる箇所を担当者に示します。担当者が説明を加えて条件案を承認すると、同じ案件をもう一度試し、その説明によってどの判断が変わったかを確かめられます。
 

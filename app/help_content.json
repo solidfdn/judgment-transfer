@@ -39,7 +39,9 @@
       "ask": {
         "title": "JTに質問する",
         "description": "質問を入力すると、JTの公開資料から回答と根拠を確認できます。",
-        "all": "GitHubでQ&A一覧を読む",
+        "guides": "GitHubのQ&A",
+        "product_guide": "製品Q&A 全260問（GitHub）",
+        "jury_guide": "審査用Q&A 32問（GitHub）",
         "label": "JTについての質問",
         "placeholder": "条件案は誰が承認しますか？",
         "submit": "質問する",
@@ -58,7 +60,7 @@
         "sources": "回答の根拠",
         "choices": "どの点を確認したいですか？",
         "unavailable": "この質問に答えられる記載は見つかりませんでした。",
-        "error": "回答を読み込めませんでした。もう一度試すか、Q&A一覧を開いてください。",
+        "error": "回答を読み込めませんでした。もう一度送信するか、GitHubの製品Q&Aを開いてください。",
         "explain": "JTの判定根拠",
         "outcomes": {
           "answered": "公開資料に対応する回答が見つかりました。",
@@ -708,7 +710,9 @@
       "ask": {
         "title": "Ask JT",
         "description": "Ask a question about JT and check the answer against its published sources.",
-        "all": "Browse the Q&A on GitHub",
+        "guides": "Q&A guides on GitHub",
+        "product_guide": "All 260 product questions (GitHub)",
+        "jury_guide": "32 jury questions (GitHub)",
         "label": "Your question about JT",
         "placeholder": "Who approves a proposed rule?",
         "submit": "Ask",
@@ -727,7 +731,7 @@
         "sources": "Sources",
         "choices": "Which part would you like to check?",
         "unavailable": "We couldn’t find a documented answer to this question.",
-        "error": "The answer could not be loaded. Try again or browse the full Q&A.",
+        "error": "The answer could not be loaded. Retry your question or open the product Q&A on GitHub.",
         "explain": "How JT chose this response",
         "outcomes": {
           "answered": "JT found a matching answer in its published sources.",

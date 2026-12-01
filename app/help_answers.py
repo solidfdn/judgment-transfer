@@ -140,7 +140,7 @@ CONCEPT_EXPRESSIONS = {
     "upload": r"upload|import|input|attach|ingest|support|accept|submit|register|read|export|アップロード|取[り]?込|登録|添付|受け付け|形式|提出",
     "conflict": r"conflict|contradict|disagree|oppos|different (?:actions|results|directions)|diverg|矛盾|競合|異なる(?:処理|対応|行動)|別々|食い違|衝突|正反対",
     "same_priority": r"equally.rank|same.{0,10}priority|equal.{0,10}priority|tie.{0,12}priority|priority.{0,5}tie|同(?:じ|一).{0,4}優先|優先.{0,5}(?:同じ|同一|等し)|同順位|(?:both|two).{0,28}(?:top|highest).{0,5}(?:priority|rank)|(?:top|highest).{0,5}(?:priority|rank).{0,16}(?:both|two)|(?:二つ|2つ|複数).{0,12}最優先|最優先.{0,10}(?:二つ|2つ|複数)",
-    "agree": r"\bagree\b|same (?:action|outcome)|identical (?:action|outcome)|同じ(?:処理|対応|行動)|結論.{0,4}一致",
+    "agree": r"\bagree\b|both (?:say|tell us|instruct us|require us) to (?:advance|proceed|hold|return|approve)\b|same (?:action|outcome)|identical (?:action|outcome)|同じ(?:処理|対応|行動)|結論.{0,4}一致",
     "confidence": r"confidence|confident|確信|自信|信頼度",
     "go": r"proceed|action|advance|pass|allow|enough|permit|authority|判定|進め|回[すしり]|通[過るしす]|実行|適用|任せ",
     "ten": r"\b10\b|\bten\b|10件|10回|十[件回]",
@@ -351,7 +351,11 @@ def case_topic(query, entries):
         if people:
             # A date of payment or the person who authorized it is not the
             # amount shown on the receipt. Reject that mismatch in answer type.
-            if (re.search(r"^when\b|what date|何日に|いつ(?:支払|払)", query) and field not in (1, 6)
+            # "When did Sam submit?" requests a date. In "When Sam submitted,
+            # whose name ...?" the main question requests a different field.
+            date_requested = (re.search(r"^when\b|what date|何日に|いつ(?:支払|払)", query)
+                              and not re.search(r",\s*(?:whose|what|who|how|which|where)\b", query))
+            if (date_requested and field not in (1, 6)
                     or re.search(r"\bwho (?:paid|authorized|approved)|誰が(?:払|承認)", query)
                     and field not in (5, 7)):
                 return None
@@ -414,7 +418,7 @@ VAGUE_AMOUNTS = (
 PRIVATE_LOOKUP = re.compile(
     r"(?:what|how much|show|count|who).{0,36}\b(?:my|our) (?:current |latest |uploaded )?(?:invoice|receipt|claim|case|employee|applicant)"
     r"|(?:amount|status|owner|total|name).{0,25}(?:i (?:just )?uploaded|my (?:uploaded )?(?:receipt|file|invoice))"
-    r"|(?:私の|私が|今アップロードした|今登録した|自社の).{0,18}(?:申請|請求書|領収書|見積書|案件|ファイル|資料).{0,20}(?:金額|状態|結果|いくら|誰|連絡先|電話番号|住所|アドレス)"
+    r"|(?:私の|私が|今アップロードした|今登録した|自社の).{0,18}(?:申請|請求書|領収書|見積書|案件|ファイル|資料).{0,20}(?:金額|状態|結果|いくら|何ドル|何円|誰|連絡先|電話番号|住所|アドレス)"
 )
 
 
@@ -684,12 +688,25 @@ NUMERIC_CLAIM = re.compile(r"[$¥€£%]|\b(?:users?|requests?|reviewers?|cases?
 ESTIMATE = re.compile(r"\b(?:millions?|billions?|\d+\s*[mk])\b.{0,22}(?:files?|docs?|documents?|users?|receipts?)|(?:万|億).{0,4}(?:件|人|文書|ファイル)")
 
 
+# Editing the password on an original file is a different operation from
+# admitting that file to JT. The published guide only explains admission.
+EDIT_PASSWORD = re.compile(
+    r"(?:how (?:do|can|should|would) (?:i|we)|instructions? (?:to|for)).{0,32}"
+    r"(?:change|set|reset|recover|remove).{0,40}password"
+    r"|(?:パスワード|暗証番号).{0,8}(?:変更|設定|再設定|解除).{0,12}(?:方法|仕方|手順|するには)"
+)
+INVOICE_BILLING_PERIOD = re.compile(r"\bmonthly\b|\bper month\b|月額")
+INVOICE_RATE = re.compile(r"\b(?:rate|fee|amount|charge|retainer|cost)\b|報酬|単価|料金|月額(?:は|いくら)")
+PRODUCT_PRICE = re.compile(r"\b(?:jt|license|subscription|platform|plan|seat)\b|製品|サービス|ソフト|プラン|ライセンス")
+
+
 UNPUBLISHED_MEASUREMENT = re.compile(
     r"(?:claude|sonnet|gpt[- ]?\d|gpt-?[a-z0-9.]+).{0,65}(?:cost|spend|dollars?|latency|time|費用|いくら|何秒)|"
     r"(?:cost|spend|dollars?|latency|time).{0,65}(?:claude|sonnet|gpt[- ]?\d)|"
     r"(?:storage|firestore|bucket).{0,35}(?:bill|fees?|cost|price|料金|費用)|"
     r"(?:electricity|energy consumption|消費電力|電気代)|"
-    r"(?:page views|video views|\bviews per|\bviews did|audience size|再生(?:数|回数|され)|アクセス数)|"
+    r"(?:page views|video views|\bviews per|\bviews did|audience size|attendance figures?|"
+    r"(?:number of|how many) (?:attendees|visitors|spectators)|来場者数|観客数|再生(?:数|回数|され)|アクセス数)|"
     r"(?:promot(?:ed|ion)|salar(?:y|ies)|passport|airfare|私たちの予算)|"
     r"(?:reviewers?|people|employees?).{0,25}(?:confidence|independently agreed)|"
     r"翻訳.{0,20}(?:精度|何パーセント)|何人.{0,15}(?:泊まり|宿泊した)"
@@ -779,6 +796,7 @@ def answer(question, language="en"):
         return result(literal, 1.0)
     check_quantity = True
     if (UNPUBLISHED_REQUEST.search(query) or UNPUBLISHED_MEASUREMENT.search(query) or ESTIMATE.search(query)
+            or ("pdf" in query and EDIT_PASSWORD.search(query))
             or (CASE_PERSON.search(query) and UNRECORDED_CASE_FIELD.search(query))):
         return result()
 
@@ -793,7 +811,17 @@ def answer(question, language="en"):
             return result([key for key in keys if key in entries], related=True)
 
     # Operational prices and unrelated live data must never acquire a demo answer.
-    if COMMERCIAL_PRICE.search(query) or re.search(r"\b(?:gold|crude oil|bitcoin) (?:cost|price)|price of (?:gold|crude oil|bitcoin)|金相場|原油価格", query):
+    if COMMERCIAL_PRICE.search(query):
+        # Named invoice evidence includes a contractual monthly rate. Other
+        # commercial or deployment prices are outside the public help sources.
+        if (_INVOICE_DOCUMENT.search(query) and INVOICE_RATE.search(query)
+                and not COMMERCIAL_PRICE.search(INVOICE_BILLING_PERIOD.sub("", query))
+                and not PRODUCT_PRICE.search(query)):
+            invoice_rate = case_topic(query, entries)
+            if invoice_rate in ("K115", "K119"):
+                return result([invoice_rate], concept=True)
+        return result()
+    if re.search(r"\b(?:gold|crude oil|bitcoin) (?:cost|price)|price of (?:gold|crude oil|bitcoin)|金相場|原油価格", query):
         return result()
     exact = _exact(query, entries, _terms(query))
     if exact:

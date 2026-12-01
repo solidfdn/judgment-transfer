@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.103 — 2 December 2026 (JST)
+
+- Separate published case amounts from product pricing, and distinguish document checks from requests to change the document itself.
+- Link to the full 260-question product reference and the 32-question jury guide in English and Japanese.
+
 ## 1.0.102 — 2 December 2026 (JST)
 
 - Improve Japanese and English answers to spoken jury questions, including case amounts, concurrent review timings and approval boundaries.

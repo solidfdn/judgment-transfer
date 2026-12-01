@@ -2,7 +2,7 @@ import os
 import math
 from pathlib import Path
 
-VERSION = '1.0.102'
+VERSION = '1.0.103'
 MODEL = 'gemini-3.5-flash'
 COMPARISON_RECOVERY_MODEL = 'gemini-3.5-flash-lite'
 LOCATION = 'global'

@@ -83,6 +83,38 @@ class PublicHelp(unittest.TestCase):
         self.assertEqual(answer("approval")["status"], "choices")
         self.assertEqual({m["id"] for m in answer("How accurate is JT?")["matches"]}, {"Q17", "Q18"})
 
+    def test_sample_contract_rates_remain_distinct_from_product_pricing(self):
+        for query, expected in (
+            ("For INV-014, what was the monthly rate in its contract?", "K115"),
+            ("What monthly fee did the contract for invoice 016 specify?", "K119"),
+            ("請求書014の契約上の月額報酬はいくらでしたか。", "K115"),
+        ):
+            with self.subTest(query=query):
+                result = answer(query)
+                self.assertEqual(result["status"], "answered")
+                self.assertEqual(result["matches"][0]["id"], expected)
+        self.assertEqual(answer("What is the JT monthly subscription rate for INV-014?")["status"], "unavailable")
+
+    def test_distinct_action_and_evidence_requests(self):
+        cases = (
+            ("When Sam handed in his original claim, whose name was printed on the invoice from the hotel?", "K015"),
+            ("What if two equally ranked conditions both say to advance?", "K144"),
+            ("If equally ranked conditions prescribe opposite actions, which one wins?", "K143"),
+        )
+        for query, key in cases:
+            with self.subTest(query=query):
+                result = answer(query)
+                self.assertEqual(result["status"], "answered")
+                self.assertEqual(result["matches"][0]["id"], key)
+        for query in ("How do I change the password for the PDF on my laptop?",
+                      "PDFのパスワードを変更する方法は？",
+                      "会場の来場者数と同時読解テストの参加者数は同じですか。",
+                      "How many attendees were at the simultaneous review demo?",
+                      "私の今朝の案件では二人の旅費をそれぞれ何ドルにした？"):
+            with self.subTest(query=query):
+                self.assertEqual(answer(query)["status"], "unavailable")
+        self.assertEqual(answer("Does JT accept password-protected PDFs?")["matches"][0]["id"], "K123")
+
     def test_unsupported_questions_are_held_even_if_one_topic_word_matches(self):
         for query in ("", "Q99", "weather in Tokyo", "今日の東京の天気", "enterprise license cost per month",
                       "Does JT integrate with Oracle Netsuite?", "どこのホテルに予約できますか？",
