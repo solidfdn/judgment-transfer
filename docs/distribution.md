@@ -2,9 +2,9 @@
 
 | What you are checking | Version or location |
 |---|---|
-| Application source in this checkout | **1.0.100 candidate** |
-| Repository documentation and tools | **1.0.100 candidate** |
-| Application SHA-256 | `38c9b5c66dad82fd887f9bd195b37af95682aea127949de5cc10a0a3e8049631` |
+| Application source in this checkout | **1.0.101** |
+| Repository documentation and tools | **1.0.101** |
+| Application SHA-256 | `24141533e58f30636f682fe801dca27fb2e07a22e9afe1ce749f4dca3eb875e2` |
 | Running public service | [Cloud Run health and version](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/health) |
 
 ## Verify a checkout
@@ -15,7 +15,7 @@ From the repository root, run the following command with Bash and Python 3. It c
 bash jt verify
 ```
 
-The digest above describes the candidate checkout. The Singapore service last verified at v1.0.99 reported `ce8ff6f5d06b28fa716660dcbea572f2b6b4f706057e90ae116f9ea09d6ac253`. Check the running service independently. The running service reports the hash supplied at deployment. A local simulation started without that setting reports `local-unpackaged`.
+Compare the hash above with the public service’s `code_hash` and its `package_version`. The running service reports the hash supplied at deployment. A local simulation started without that setting reports `local-unpackaged`.
 
 To reproduce the digest independently, take the SHA-256 of each file under `app/` (excluding Python bytecode caches), encode the mapping of repository-relative paths to lowercase hexadecimal hashes as UTF-8 JSON with sorted keys and comma/colon separators without spaces, then take its SHA-256. The [distribution manifest](../package-manifest.json) lists the file hashes. It excludes itself and the self-contained installers in `releases/`.
 

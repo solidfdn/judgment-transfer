@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 
 from core import models
-from help_answers import CATALOG, EDGE_CATALOG, REPOSITORY, _pinned_url, _policy, answer
+from help_answers import CATALOG, EDGE_CATALOG, SUPPLEMENT, REPOSITORY, _pinned_url, _policy, answer
 
 
 class PublicHelp(unittest.TestCase):
@@ -12,6 +12,7 @@ class PublicHelp(unittest.TestCase):
         cls.catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
         edges = json.loads(EDGE_CATALOG.read_text(encoding="utf-8"))
         cls.catalog["entries"].extend(edges["entries"])
+        cls.catalog["entries"].extend(json.loads(SUPPLEMENT.read_text(encoding="utf-8"))["entries"])
 
     def test_each_published_question_in_both_languages_returns_its_cited_passage(self):
         for item in self.catalog["entries"]:
@@ -130,6 +131,41 @@ class PublicHelp(unittest.TestCase):
                 self.assertEqual(response["scenario_facts"], facts)
         self.assertEqual(answer("SUP-0001")["scenario_id"], "SUP-001")
         self.assertNotIn("scenario_id", answer("SUP-9999"))
+
+    def test_documented_topic_requires_the_right_context(self):
+        for question, expected in (
+            ("Was Gemini instructed to check whose name was on the receipt?", "Q07"),
+            ("Which parts of the live demonstration are replayed from saved results?", "Q03"),
+            ("同じ判断を再現するために固定する入力は？", "Q29"),
+        ):
+            with self.subTest(question=question):
+                reply = answer(question)
+                self.assertEqual(reply["status"], "answered")
+                self.assertEqual(reply["matches"][0]["id"], expected)
+        for question, wrong in (
+            ("How many expense reports can a reviewer submit simultaneously?", "Q20"),
+            ("Can a live recording of an employee interview be uploaded?", "Q03"),
+        ):
+            with self.subTest(question=question):
+                reply = answer(question)
+                self.assertFalse(reply["status"] == "answered" and reply["matches"][0]["id"] == wrong)
+
+    def test_private_lookup_is_not_routed_to_a_public_case(self):
+        for question in ("What amount is on my uploaded receipt?",
+                         "私が昨日取り込んだ見積書にある取引先の電話番号は？"):
+            with self.subTest(question=question):
+                self.assertEqual(answer(question)["status"], "unavailable")
+
+    def test_related_passages_and_bare_amounts_require_reader_selection(self):
+        facts = {"candidate_count": 1, "coverage": 1.0, "pinned": True,
+                 "related": True, "topic_signature": False}
+        self.assertEqual(models.permitted(_policy(), facts)[:2],
+                         ("choices", ["related_published_questions"]))
+        for question in ("How much?", "あの差額って？"):
+            with self.subTest(question=question):
+                result = answer(question)
+                self.assertEqual(result["status"], "choices")
+                self.assertTrue(all("answer" not in item for item in result["matches"]))
 
     def test_sources_must_be_immutable_paths_in_this_repository(self):
         sha = self.catalog["revision"]

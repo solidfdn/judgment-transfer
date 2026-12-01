@@ -42,7 +42,7 @@ def register(app):
         identifiers = request.args.getlist('id')
         if len(questions) + len(identifiers) != 1:
             return jsonify(error='Provide one question or one topic ID.'), 400
-        if identifiers and not re.fullmatch(r'[QGE][0-9]{2}', identifiers[0]):
+        if identifiers and not re.fullmatch(r'[QGEK][0-9]{2,3}', identifiers[0]):
             return jsonify(error='Invalid help topic ID.'), 400
         question = (questions or identifiers)[0].strip()
         if not question or len(question) > 500:

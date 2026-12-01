@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.101 — 2 December 2026 (JST)
+
+- Ask questions in Japanese or English from the workspace. Answers link to published evidence. Ambiguous questions can be narrowed down in Help.
+- Inspect expense, invoice, support and file-admission scenarios alongside the source for each outcome.
+
 ## 1.0.100 candidate — 2 December 2026 (JST)
 
 - Ask product and judging questions in English or Japanese, open the cited GitHub passage, and explore what happens when case or upload facts change. The examples run independently of workspace records.

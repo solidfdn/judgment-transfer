@@ -53,7 +53,7 @@ v1.0.98で承認済みの説明と確認済みの案件情報を使って再検�
 | 条件を承認する | 担当者が根拠を読んで承認すると、承認者・日時・条件の版が記録されます。 |
 | 案件を検証する | Cloud Run上の共通ルールエンジンが、承認済みの版と確認済みの案件情報を使って判定します。案件の状態と実行記録はFirestoreで同時に確定します。 |
 
-このブランチは **v1.0.100候補版** です。ヘルプから製品について質問し、GitHubの根拠を開いたり、案件の条件を変えて判断の違いを確かめたりできます。Cloud Shellでは、このブランチで `bash tools/preview_help_cloud_shell.sh` を実行してください。シンガポール決勝の公開版は **v1.0.99** です。検証で扱う書類確認、差し戻し、保留は作業スペース内に記録されます。[構成図](README.md#architecture) · [技術構成と実装箇所](docs/architecture.md) · [公開版とソースの照合](docs/distribution.md) · [ソリファンの開発記録](https://www.solid-fdn.co.jp/readinessops/judgment-transfer-development.html)
+作業画面の[「JTについて質問する」](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja#ask-jt)から、決勝審査の質問、公開実装、案件ごとの判断根拠を検索できます。回答の出典を開くと、参照した版の記載を確認できます。練習用の案件では、条件を変えて判断の違いを試せます。検証で扱う書類確認、差し戻し、保留は作業スペース内に記録されます。[構成図](README.md#architecture) · [技術構成と実装箇所](docs/architecture.md) · [公開版とソースの照合](docs/distribution.md) · [ソリファンの開発記録](https://www.solid-fdn.co.jp/readinessops/judgment-transfer-development.html)
 
 業務ごとに、確認する項目、適用する条件、次の対応を定義し、同じルールエンジンで検証できます。一つの業務で条件を固め、追加案件でも結果を確かめてから、次の担当者に引き継げます。[業務定義の形式](app/contracts/jt_contracts.schema.json)
 
