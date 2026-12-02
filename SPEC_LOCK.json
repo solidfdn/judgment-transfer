@@ -37,8 +37,8 @@
   },
   "distribution_revision": {
     "application_code_sha256": "b4a916e82639141fa6ecaf01958c6557048b4ac5d01ccd4e4d1db3e7c0791684",
-    "scope": "Browse questions by user task and read pinned evidence inside JT from either language, including from the public product guides.",
-    "source_commit": "cd1ed75f4bc8f7f9c1b5b6c21f633e821ec18ee3"
+    "scope": "Open original evidence directly from the repository guide.",
+    "source_commit": "df0b09f4a7a55ef1533c00109cde49d75797c9e7"
   },
   "fixed": {
     "approval": "explicit human approval, immutable versions, CAS",
@@ -84,7 +84,7 @@
     "report": "evaluation/EVALUATION_REPORT.md"
   },
   "owner": "SOLIFAN",
-  "package_version": "1.0.105",
+  "package_version": "1.0.105+docs.1",
   "product": "Judgment Transfer",
   "spec_version": "1.0"
 }

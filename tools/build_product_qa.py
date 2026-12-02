@@ -4,7 +4,6 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from urllib.parse import urljoin
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "app"))
@@ -83,10 +82,15 @@ def render(entries, lang):
             item = entries[key][lang]
             published = help_answer(key, lang)["matches"][0]["sources"]
             primary = [source for source in published if not source["is_qa_guide"]]
+            # The repository guide also works before or between Cloud Run releases.
+            # Cite original evidence here; headings open the corresponding answer in JT.
             sources = " · ".join(
-                f"[{md_text(source['label'])}]({urljoin(HELP_BASE, source['read_url'])})"
-                for source in primary or published
+                f"[{md_text(source['label'])}]({source['url']})" for source in primary
             )
+            if not primary and published:
+                ref = published[0]
+                document_and_anchor = ref["url"].rsplit("/", 1)[-1]
+                sources = f"[{md_text(ref['label'])}]({document_and_anchor})"
             if not sources:
                 raise ValueError(f"Missing sources for {lang}/{key}")
             answer = "\n\n".join(md_text(line) for line in item["answer"].splitlines())

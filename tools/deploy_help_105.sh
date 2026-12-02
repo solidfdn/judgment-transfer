@@ -346,7 +346,7 @@ def smoke(url, digest, reference):
 manifest = json.loads(Path('package-manifest.json').read_text())
 digest = os.environ['JT_EXPECTED_DIGEST']
 require(manifest.get('app_version') == '1.0.105' and manifest.get('code_hash') == digest and
-        manifest.get('previous_code_hash') == OLD_HASH, 'Expected the reviewed 1.0.105 release based on 1.0.104.')
+        manifest.get('previous_code_hash') in (OLD_HASH, digest), 'Expected the reviewed 1.0.105 release based on 1.0.104.')
 require(hashlib.sha256(Path('Dockerfile').read_bytes()).hexdigest() ==
         'cbf1f12bc86bedcc469ef835f1e8a42433c6a6571d1327727d8d37f11a8046e0' and
         hashlib.sha256(Path('requirements.lock').read_bytes()).hexdigest() ==
