@@ -10,7 +10,6 @@
   const result = document.getElementById('scenario-result');
   const retry = document.getElementById('scenario-retry');
   const copy = JSON.parse(document.getElementById('scenario-messages').textContent);
-  const newTab = JSON.parse(document.getElementById('ask-messages').textContent).new_tab;
   const language = document.documentElement.lang;
   const languageLinks = document.querySelectorAll('.help-language a');
   let families = [];
@@ -115,15 +114,10 @@
     const sources = document.createElement('ul');
     sources.className = 'help-ask-sources';
     for (const source of data.sources) {
-      const url = new URL(source.url, location.href);
-      if (url.protocol !== 'https:' && !(url.protocol === 'http:' && url.origin === location.origin)) continue;
+      const url = jtHelpSourceURL(source.read_url);
+      if (!url) continue;
       const link = node('a', source.label);
-      link.href = url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      const notice = node('span', ' (' + newTab + ')');
-      notice.className = 'help-sr';
-      link.append(notice);
+      link.href = url.href;
       const item = document.createElement('li');
       item.append(link);
       sources.append(item);

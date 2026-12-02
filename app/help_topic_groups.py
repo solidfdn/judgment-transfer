@@ -2,19 +2,19 @@
 
 # A topic can bring together records from more than one fixture.
 SECTIONS = (
-    ("jury", "Finale jury questions", "決勝審査での質問", "Q01-Q32"),
-    ("workspace", "Starting, reviewing and resuming work", "業務の開始・資料の確認・作業の再開", "G01-G09 K097-K114"),
-    ("approvals", "Approvals and rule execution", "承認とルールの適用", "E01-E05 E26 E37 K143-K152"),
-    ("rules", "Defining and testing decision rules", "判断条件の定義と検証", "E06-E14 E38-E39"),
-    ("handover", "Handover, history and case comparisons", "引き継ぎ・履歴・案件の比較", "E15-E18 E40-E42 E44 K153-K159"),
-    ("deployment", "Budgets, processing locations and the on-device edition", "予算・処理場所・端末内での実行", "E27-E31 E43"),
-    ("materials", "Files, citations and queued reviews", "ファイル形式・根拠の照合・読解の受付", "E32-E34 K123-K142 K179"),
-    ("expense-rules", "How the expense rules apply", "経費精算の条件をどう適用するか", "E19-E23 E25"),
-    ("expense-four", "The four original expense claims", "最初の経費申請4件", "K001-K036"),
-    ("expense-holdout", "Casey and Jamie’s additional expense claims", "追加の経費申請2件（ケイシー、ジェイミー）", "K037-K056"),
-    ("keys", "Key-return procedure and cases", "鍵の返却手順と案件例", "K057-K076"),
-    ("invoices", "Invoice routing and contractor fees", "請求書の承認回付と業務委託料の照合", "E24 K077-K096 K115-K122"),
-    ("evidence", "Demonstration evidence, measured results and limits", "実演の根拠・測定結果・適用範囲", "E35-E36 K160-K163 K177-K178 K180-K188"),
+    ("basics", "What JT does and where to use it", "JTでできることと活用例", "Q02 Q04 Q21-Q22 Q24"),
+    ("workspace", "Start or resume work", "業務を始める・保存した作業を再開する", "G01-G02 G08 Q03 K097-K114"),
+    ("materials", "Upload files and check cited evidence", "資料を登録して根拠を確かめる", "Q05 Q08 Q23 G07 E32-E34 K123-K142 K179"),
+    ("rules", "Write and test decision rules", "判断条件を作って試す", "Q01 Q07 Q12 Q29 E06-E14 E38-E39"),
+    ("approvals", "Approve and apply rules", "判断条件を承認して適用する", "Q14-Q15 Q27 E01-E05 E26 E37 K143-K152"),
+    ("handover", "Hand over decisions and compare case histories", "判断を引き継ぐ・過去の案件を比較する", "Q19 Q25-Q26 E15-E18 E40-E42 E44 K153-K159"),
+    ("expense-rules", "Check receipts against expense claims", "領収書と申請内容を照合する", "Q06 Q09 Q30 E19-E23 E25"),
+    ("expense-four", "Compare decisions on four expense claims", "経費申請4件の判断を比較する", "Q10 Q31 K001-K036"),
+    ("expense-holdout", "Try the expense rules on two more claims", "追加の経費申請2件で条件を試す", "Q11 K037-K056"),
+    ("keys", "Check a key return", "鍵の返却手順と記録を確認する", "K057-K076"),
+    ("invoices", "Route invoices and check contractor fees", "請求書を回付する・業務委託料を照合する", "Q28 E24 K077-K096 K115-K122"),
+    ("evidence", "Check test results, time and cost", "検証結果・所要時間・費用を確かめる", "Q17-Q18 Q20 E35-E36 K160-K163 K177-K178 K180-K188"),
+    ("deployment", "Set up JT and manage data and budgets", "JTの稼働環境・データ・予算を管理する", "Q13 Q16 Q32 G03-G06 G09 E27-E31 E43"),
 )
 
 

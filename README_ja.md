@@ -1,12 +1,12 @@
 # Judgment Transfer — by SOLIFAN
 
-[English](README.md) · [JTを開く](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=ja) · [経費精算の検証記録を見る](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=ja) · [業務委託の請求照合](#業務委託の請求照合) · [Lenovo ThinkEdge SE100版](platforms/thinkedge-se100/README_ja.md) · [製品Q&A 全260問](docs/qa/product-qa-ja.md) · [決勝審査Q&A 32問](docs/qa/jury-qa-ja.md)
+[English](README.md) · [JTを開く](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=ja) · [経費精算の検証記録を見る](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=ja) · [業務委託の請求照合](#業務委託の請求照合) · [Lenovo ThinkEdge SE100版](platforms/thinkedge-se100/README_ja.md) · [テーマからヘルプを探す](https://judgment-transfer-unql76xapq-an.a.run.app/help/questions?lang=ja) · [このリポジトリで製品Q&Aを読む](docs/qa/product-qa-ja.md)
 
 **次の担当者も、同じ根拠で判断できるでしょうか。** たとえば、領収書の確認手順は書かれていても、社員本人宛ての領収書を受け付ける条件までは書かれていないことがあります。Judgment Transfer（JT）では、Geminiが資料を読み、判断に足りない条件と、その根拠となる箇所を担当者に示します。担当者が説明を加えて条件案を承認すると、同じ案件をもう一度試し、その説明によってどの判断が変わったかを確かめられます。
 
 **オンプレミスで使う場合**　Lenovo ThinkEdge SE100版では、OpenVINOを使ってCPUで新しい資料を読み取り、原本・承認・判定を機器内に保存します。[日本語ガイドと画面例](platforms/thinkedge-se100/README_ja.md) · [構成図](platforms/thinkedge-se100/ARCHITECTURE_ja.md) · [実機の検証結果](platforms/thinkedge-se100/VERIFICATION_ja.md)
 
-## 決勝で実演した業務
+## 経費精算の判断を引き継ぐ
 
 ### 領収書を読み、担当者に何を確かめたか
 
@@ -39,11 +39,11 @@ v1.0.98で承認済みの説明と確認済みの案件情報を使って再検�
 
 ### 業務委託の請求照合
 
-月の途中から業務を始めた委託先の請求書を、契約書と突き合わせます。契約書には月額が記載されていますが、初月の日割り方法は決まっていません。決勝用にローカルで収録した実演では、担当者が暦日での日割りを承認しました。1件目は **90,000円 × 15日 ÷ 30日 ＝ 45,000円** が請求額と一致し、仕訳案の確認へ進みます。2件目は計算額33,333円に対して請求額34,000円。**667円の差**があるため、担当者の確認を待ちます。[2件目の請求照合画面](docs/screenshots/07-invoice-on-hold-ja.jpg)
+月の途中から業務を始めた委託先の請求書を、契約書と突き合わせます。契約書には月額が記載されていますが、初月の日割り方法は決まっていません。ローカル環境で収録したこの例では、担当者が暦日での日割りを承認しました。1件目は **90,000円 × 15日 ÷ 30日 ＝ 45,000円** が請求額と一致し、仕訳案の確認へ進みます。2件目は計算額33,333円に対して請求額34,000円。**667円の差**があるため、担当者の確認を待ちます。[2件目の請求照合画面](docs/screenshots/07-invoice-on-hold-ja.jpg)
 
 ![契約条件から算出した45,000円と請求額が一致し、仕訳案を確認できる状態になった画面](docs/screenshots/04-contractor-invoice-ja.jpg)
 
-公開アプリでは「この請求書を経理の承認に回してよいか」という別の業務も試せます。資料一式に手順書、案件、担当者の説明が入っています。[請求書の承認回付を試す](https://judgment-transfer-unql76xapq-an.a.run.app/help/starter-kits/invoice-routing?lang=ja) · [決勝の実画面一覧](docs/screenshots/README_ja.md)
+公開アプリでは「この請求書を経理の承認に回してよいか」という別の業務も試せます。資料一式に手順書、案件、担当者の説明が入っています。[請求書の承認回付を試す](https://judgment-transfer-unql76xapq-an.a.run.app/help/starter-kits/invoice-routing?lang=ja) · [経費精算と請求照合の画面を見る](docs/screenshots/README_ja.md)
 
 ## 技術構成
 
@@ -53,7 +53,7 @@ v1.0.98で承認済みの説明と確認済みの案件情報を使って再検�
 | 条件を承認する | 担当者が根拠を読んで承認すると、承認者・日時・条件の版が記録されます。 |
 | 案件を検証する | Cloud Run上の共通ルールエンジンが、承認済みの版と確認済みの案件情報を使って判定します。案件の状態と実行記録はFirestoreで同時に確定します。 |
 
-作業画面の[「JTについて質問する」](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja#ask-jt)から、決勝審査の質問、公開実装、案件ごとの判断根拠を検索できます。回答の出典を開くと、参照した版の記載を確認できます。練習用の案件では、条件を変えて判断の違いを試せます。検証で扱う書類確認、差し戻し、保留は作業スペース内に記録されます。[構成図](README.md#architecture) · [技術構成と実装箇所](docs/architecture.md) · [公開版とソースの照合](docs/distribution.md) · [ソリファンの開発記録](https://www.solid-fdn.co.jp/readinessops/judgment-transfer-development.html)
+作業画面の[「JTについて質問する」](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja#ask-jt)から、「条件案は誰が承認するのか」「なぜこの案件は保留になったのか」などを調べられます。回答の出典を開くと、参照した版の記載を確認できます。練習用の案件では、条件を変えて判断の違いを試せます。検証で扱う書類確認、差し戻し、保留は作業スペース内に記録されます。[構成図](README.md#architecture) · [技術構成と実装箇所](docs/architecture.md) · [公開版とソースの照合](docs/distribution.md) · [ソリファンの開発記録](https://www.solid-fdn.co.jp/readinessops/judgment-transfer-development.html)
 
 業務ごとに、確認する項目、適用する条件、次の対応を定義し、同じルールエンジンで検証できます。一つの業務で条件を固め、追加案件でも結果を確かめてから、次の担当者に引き継げます。[業務定義の形式](app/contracts/jt_contracts.schema.json)
 

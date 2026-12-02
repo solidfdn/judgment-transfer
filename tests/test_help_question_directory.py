@@ -1,9 +1,11 @@
+import json
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from flask import Flask
+from help_answers import CATALOG, EDGE_CATALOG, SUPPLEMENT
 from help_center import register
 from help_topic_groups import SECTIONS, section_ids
 
@@ -53,3 +55,22 @@ class HelpQuestionDirectory(unittest.TestCase):
         groups = [parse_qs(url.query)['group'][0] for url in urls if 'group' in parse_qs(url.query)]
         self.assertEqual(groups, [group for group, *_ in SECTIONS])
         self.assertEqual(self.client.get('/help/questions?group=unknown').status_code, 404)
+
+    def test_every_published_question_has_one_topic(self):
+        published = {entry['id'] for catalog in (CATALOG, EDGE_CATALOG, SUPPLEMENT)
+                     for entry in json.loads(catalog.read_text(encoding='utf-8'))['entries']}
+        grouped = [key for *_, ranges in SECTIONS for key in section_ids(ranges)]
+        self.assertCountEqual(grouped, published)
+
+    def test_help_home_and_topic_directory_open_inside_jt(self):
+        for lang in ('ja', 'en'):
+            with self.subTest(lang=lang):
+                home = self.client.get('/help/', query_string={'lang': lang})
+                self.assertEqual(home.status_code, 200)
+                links = Links(home.get_data(as_text=True)).urls
+                self.assertFalse(any(link.hostname == 'github.com' for link in links))
+                directory = next(link for link in links if link.path == '/help/questions')
+                self.assertEqual(parse_qs(directory.query).get('lang'), [lang])
+                index = self.client.get(directory.geturl())
+                self.assertEqual(index.status_code, 200)
+                self.assertNotRegex(index.get_data(as_text=True), r'(?i)決勝|審査員|finale|jury')

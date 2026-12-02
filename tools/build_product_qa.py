@@ -4,28 +4,31 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from urllib.parse import urljoin
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "app"))
+from help_answers import answer as help_answer
 from help_topic_groups import SECTIONS, section_ids
 
 FIXTURES = ("help_catalog", "help_edge_topics", "help_supplement")
+HELP_BASE = "https://judgment-transfer-unql76xapq-an.a.run.app/help/"
 
 
 TEXT = {
     "en": {
         "title": "Judgment Transfer | Product Q&A",
-        "intro": "Browse {count} questions about how JT works, what the finale demonstrated and what the tests measured. Each answer links to the supporting document, source code or case record.",
-        "jury": "32 selected jury questions and printable PDF",
-        "ask": "Ask JT in the workspace",
+        "intro": "Explore {count} questions about using JT, applying approved rules and checking the results. Select a question to see its answer and supporting material in JT.",
+        "browse": "Browse questions by topic in JT",
+        "ask": "Ask JT a question",
         "contents": "Contents",
         "sources": "Sources",
     },
     "ja": {
         "title": "Judgment Transfer｜製品Q&A",
-        "intro": "JTの操作、決勝実演の内容、検証結果を{count}問にまとめました。各回答の末尾から、根拠となる資料・実装・案件記録を確認できます。",
-        "jury": "決勝審査の32問・印刷用PDF",
-        "ask": "作業画面でJTに質問する",
+        "intro": "JTの操作、承認した条件の使い方、判断結果の確かめ方を{count}問にまとめました。質問を選ぶと、JTで回答と根拠を確認できます。",
+        "browse": "JTで質問をテーマから探す",
+        "ask": "JTに質問する",
         "contents": "目次",
         "sources": "根拠",
     },
@@ -62,8 +65,8 @@ def render(entries, lang):
         f"# {ui['title']}", "",
         "[English](product-qa-en.md) · [日本語](product-qa-ja.md)", "",
         ui["intro"].format(count=len(entries)), "",
-        f"[{ui['jury']}](jury-qa-{lang}.md) · "
-        f"[{ui['ask']}](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang={lang}#ask-jt)", "",
+        f"[{ui['browse']}]({HELP_BASE}questions?lang={lang}) · "
+        f"[{ui['ask']}]({HELP_BASE}?lang={lang}#ask-jt)", "",
         f"## {ui['contents']}", "",
     ]
     sections = []
@@ -73,15 +76,22 @@ def render(entries, lang):
         lines.append(f"- [{title}](#{anchor}) ({len(keys)})")
         sections.append((anchor, title, keys))
     for anchor, title, keys in sections:
+        if anchor == "basics":
+            lines.append('<a id="jury"></a>')  # Preserve incoming links to the original section.
         lines.extend(["", f'<a id="{anchor}"></a>', "", f"## {title}"])
         for key in keys:
             item = entries[key][lang]
-            sources = " · ".join(f"[{md_text(s['label'])}]({s['url']})" for s in item["sources"])
+            published = help_answer(key, lang)["matches"][0]["sources"]
+            primary = [source for source in published if not source["is_qa_guide"]]
+            sources = " · ".join(
+                f"[{md_text(source['label'])}]({urljoin(HELP_BASE, source['read_url'])})"
+                for source in primary or published
+            )
             if not sources:
                 raise ValueError(f"Missing sources for {lang}/{key}")
             answer = "\n\n".join(md_text(line) for line in item["answer"].splitlines())
             lines.extend([
-                "", f'<a id="{key.lower()}"></a>', "", f"### {key} · {md_text(item['question'])}",
+                "", f'<a id="{key.lower()}"></a>', "", f"### [{key} · {md_text(item['question'])}]({HELP_BASE}?lang={lang}&answer={key}#ask-jt)",
                 "", answer, "", f"**{ui['sources']}** {sources}",
             ])
     return "\n".join(lines) + "\n"

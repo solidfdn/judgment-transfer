@@ -1,8 +1,8 @@
-# Judgment Transfer | Jury questions and answers
+# Judgment Transfer | How to use JT and check a decision
 
-[English](jury-qa-en.md) · [日本語](jury-qa-ja.md) · [Download PDF](JT_Singapore_Jury_QA_EN.pdf)
+[English](jury-qa-en.md) · [日本語](jury-qa-ja.md)
 
-Google Cloud AI Builder Cup 2026 · Singapore · Public help v1.0.104
+These 32 questions cover reading documents, approving conditions, comparing cases and checking the records behind a decision. Each answer opens in JT with its supporting sources.
 
 [Browse all 260 questions by topic](https://judgment-transfer-unql76xapq-an.a.run.app/help/questions?lang=en)
 
@@ -21,7 +21,7 @@ Google Cloud AI Builder Cup 2026 · Singapore · Public help v1.0.104
 
 ### Q01. Can Gemini find a decision rule that the procedure never states?
 
-**Yes. In a live test, Gemini spotted a case the written rule did not cover.** The policy covered receipts billed to the company. Rowan Ellis’s $286 hotel receipt was billed to Rowan. Gemini cited policy line 3 and receipt page 2 and asked how the travel desk should handle an employee’s receipt. When we added the missing condition, it cited the new line and asked no questions.
+**In a live test, Gemini spotted a case the written rule did not cover.** The policy covered receipts billed to the company. Rowan Ellis’s $286 hotel receipt was billed to Rowan. Gemini cited policy line 3 and receipt page 2 and asked how the travel desk should handle an employee’s receipt. After the missing condition was added, Gemini cited the new line and asked no questions.
 
 [Open the answer and its sources in JT](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q01#ask-jt)
 
@@ -35,9 +35,9 @@ Google Cloud AI Builder Cup 2026 · Singapore · Public help v1.0.104
 
 <a id="q03"></a>
 
-### Q03. Which part of the demonstration runs live?
+### Q03. When does Gemini read the files, and when am I viewing saved results?
 
-**We upload the policy and the claim PDF, then select “Organize the work” for a fresh Gemini review.** The question and citations come from that request. The four-claim comparison opens saved decisions, so the jury can inspect the same evidence. The contractor-invoice segment was recorded in a separate local workflow.
+**Upload the policy and claim PDF, then select “Organize the work” to start a new Gemini review.** The questions and citations come from that request. In the four-claim comparison you can inspect the saved decisions and their original evidence. The contractor-invoice video shows a separate workflow recorded locally.
 
 [Open the answer and its sources in JT](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q03#ask-jt)
 
@@ -71,9 +71,11 @@ Google Cloud AI Builder Cup 2026 · Singapore · Public help v1.0.104
 
 <a id="q07"></a>
 
-### Q07. Did you tell Gemini to look at the name on the receipt?
+### Q07. Was Gemini prompted to look at the name on the receipt?
 
-**No. Our request was simply to check the claim before it went to the expense manager.** We used the same claim and request in two fresh workspaces. Gemini’s question on the original policy was “How should the Travel Desk handle a receipt made out to the individual employee rather than 'Alder Quay Operations'?” The second policy added one sentence covering employee receipts.
+**The request was simply to check the claim before it went to the expense manager.** Two fresh workspaces used the same claim and request. Gemini’s question on the original policy was “How should the Travel Desk handle a receipt made out to the individual employee rather than 'Alder Quay Operations'?” The second policy added one sentence covering employee receipts.
+Company receipts only: Questions: 1, What Gemini cited: Policy line 3 and page 2 of Rowan Ellis’s claim PDF
+Employee receipts covered: Questions: 0, What Gemini cited: Policy line 3 and the new employee-receipt clause on line 6
 
 [Open the answer and its sources in JT](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q07#ask-jt)
 
@@ -167,7 +169,7 @@ The $286 comparison uses SOLIFAN’s first-review outputs and Vertex AI traces f
 
 ### Q16. Who can see the documents, and what would a customer deployment require?
 
-**The original files are private. Access to a workspace is tied to the browser session that created it.** The approval link covers a specific proposal. The Google edition uses Vertex AI’s global model location. Before using customer records, we would agree identity and access controls, retention, and allowed processing locations with the customer.
+**The original files are private.** Access to a workspace is tied to the browser session that created it. An approval link covers a specific proposal. The Google Cloud edition uses Vertex AI’s global model location. Before using customer records, agree on identity and access controls, retention periods and permitted processing locations with the customer.
 
 [Open the answer and its sources in JT](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q16#ask-jt)
 
@@ -187,7 +189,7 @@ The $286 comparison uses SOLIFAN’s first-review outputs and Vertex AI traces f
 
 ### Q18. Did structured rules outperform giving Gemini the same expert explanation?
 
-**The two methods tied on correct autonomous completion in our earlier benchmark.** We tested each method three times on 24 cases in v1.0.15. Source material alone reached 33.3%. Adding the expert’s text reached 66.7%, as did JT’s structured rules. All attempts counted. The demonstrated benefit of the rules is the ability to trace and replay an approved decision.
+**In the v1.0.15 benchmark, each method was tested three times on 24 cases.** The model correctly completed 33.3% of cases autonomously using the source material alone. Adding the expert’s text raised that rate to 66.7%. Applying JT’s structured rules reached the same 66.7%. All attempts counted. The rules also make it possible to trace and replay a decision using the approved version.
 
 [Open the answer and its sources in JT](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q18#ask-jt)
 
@@ -215,9 +217,10 @@ The timing and token-cost estimates come from SOLIFAN’s live review records, 2
 
 <a id="q21"></a>
 
-### Q21. Can you give an example outside employee expenses?
+### Q21. How can JT be used outside employee expenses?
 
-**We compared a contractor’s invoice with the fee in the contract.** The owner approved calendar-day proration for a mid-month start. The matching invoice moved to draft journal review. A second invoice asked for ¥34,000 against a calculated ¥33,333. The ¥667 difference kept it on hold for a person.
+**In one example, a team checked a contractor’s invoice against the fee in the contract.** The owner approved calendar-day proration for a mid-month start. The matching invoice moved to draft journal review. A second invoice requested ¥34,000 against a calculated ¥33,333. That ¥667 difference kept it on hold for review.
+¥90,000 × 15 ÷ 30 = ¥45,000
 
 [Open the answer and its sources in JT](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q21#ask-jt)
 
@@ -241,9 +244,9 @@ The timing and token-cost estimates come from SOLIFAN’s live review records, 2
 
 <a id="q24"></a>
 
-### Q24. Who would you pilot this with, and how would you judge its value?
+### Q24. What workflow is a good pilot, and how can a team measure the benefit?
 
-**We would start with an operations team that repeatedly refers the same exception to one experienced colleague.** On cases the team has held back, we would compare the successor’s decisions with an agreed reference. We would also track unnecessary escalations, cases passed in error, review time and the owner’s time spent clarifying the rule.
+**Start with a workflow where colleagues keep asking one experienced person about the same exception.** Set aside cases while preparing the rule, then compare the next reviewer’s decisions on those cases with the agreed outcomes. Track unnecessary escalations, cases passed in error, the reviewer’s time and the time the experienced colleague spends explaining the rule.
 
 [Open the answer and its sources in JT](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q24#ask-jt)
 
@@ -271,7 +274,7 @@ The timing and token-cost estimates come from SOLIFAN’s live review records, 2
 
 ### Q27. Does saving an expert’s answer immediately change a case?
 
-**Saving a draft leaves the approved rule in force.** In a local v1.0.99 test through the normal API, we replayed two invoices with repeated numbers. Both stayed on hold before and after the explanation was saved as a draft. We then approved the draft for testing and replayed the same two cases.
+**Saving a draft leaves the approved rule in force.** A local v1.0.99 test used the normal API to replay two invoices with repeated numbers. Both stayed on hold before and after the explanation was saved as a draft. The same two cases were replayed again after the draft was approved for testing.
 
 [Open the answer and its sources in JT](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q27#ask-jt)
 
@@ -305,7 +308,7 @@ The timing and token-cost estimates come from SOLIFAN’s live review records, 2
 
 <a id="q31"></a>
 
-### Q31. How can judges check the result themselves?
+### Q31. How can I check Sam’s result and try a fresh reading?
 
 **Open the four-claim comparison, choose Sam and inspect the receipt and the owner’s explanation.** To test a fresh reading, open a new workspace, upload the procedure and claim PDF, then choose “Organize the work.” The public starter kits include files you can use. Compare the question with the source passages it cites.
 
@@ -315,7 +318,7 @@ The timing and token-cost estimates come from SOLIFAN’s live review records, 2
 
 ### Q32. Can a team keep its documents on premises?
 
-**SOLIFAN also built a separate edition for the Lenovo ThinkEdge SE100.** After provisioning, that edition can read new material locally with OpenVINO on the CPU and keep originals, approved guidance and decision records on the device. The Google Cloud edition used in this competition reads the material with Gemini on Vertex AI.
+**The Lenovo ThinkEdge SE100 edition can read new material locally with OpenVINO on its CPU after setup.** The source documents, approved rules and decision records stay on the device. The Google Cloud edition reads documents with Gemini on Vertex AI.
 
 [Open the answer and its sources in JT](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q32#ask-jt)
 

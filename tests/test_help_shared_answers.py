@@ -1,7 +1,8 @@
 import re
 import unittest
-from html import escape
+from html import escape, unescape
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from flask import Flask
 
@@ -28,8 +29,17 @@ class SharedHelpAnswers(unittest.TestCase):
                     api = self.client.get('/api/v1/help/answer', query_string={'lang': lang, 'id': identifier})
                     match, = api.get_json()['matches']
                     self.assertIn(escape(match['answer'], quote=False), article.group())
-                    for source in match['sources']:
-                        self.assertIn(source['url'], article.group())
+                    source_list = re.search(r'<ul class="help-ask-sources">(.*?)</ul>', article.group(), re.S)[1]
+                    links = [unescape(href) for href in re.findall(r'href="([^"]+)"', source_list)]
+                    expected = [source['read_url'] for source in match['sources']
+                                if source.get('read_url') and not source['is_qa_guide']]
+                    self.assertTrue(links)
+                    self.assertEqual(links, expected)
+                    self.assertNotIn('target="_blank"', source_list)
+                    for href in links:
+                        self.assertFalse(urlsplit(href).netloc)
+                        with self.client.get(href) as response:
+                            self.assertEqual(response.status_code, 200)
 
     def test_shared_page_only_renders_one_canonical_answer(self):
         for query in ('answer=Q01&answer=Q10', 'case=SUP-005&answer=Q01', 'answer=Q999', 'answer=Q01-extra'):
@@ -45,6 +55,5 @@ class SharedHelpAnswers(unittest.TestCase):
                     'lang': lang, 'from': 'demo', 'answer': 'Q01',
                 }).get_data(as_text=True)
                 article = re.search(r'<article id="ask-initial".*?</article>', page, re.S).group()
-                self.assertLess(article.index('rowan-review.json'), article.index('jury-qa-'))
                 self.assertIn('1–75', article)
                 self.assertIn(f'href="/help/?lang={lang}&amp;answer=Q01#ask-jt"', article)

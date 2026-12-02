@@ -1,8 +1,8 @@
-# Inside the Judgment Transfer demo
+# Expense claims and contractor invoices in Judgment Transfer
 
 [Project overview](../../README.md) · [日本語](README_ja.md)
 
-These frames come from the English and Japanese Grand Finale recordings. The expense walkthrough is available on Cloud Run. The contractor invoice example was recorded in the local application used for the final.
+Follow an expense claim in the public Cloud Run application, from the uploaded receipt to the recorded decision. The contractor invoice example below was recorded in a local workspace.
 
 ## What did Gemini read?
 

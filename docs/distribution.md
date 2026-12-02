@@ -2,9 +2,9 @@
 
 | What you are checking | Version or location |
 |---|---|
-| Application source in this checkout | **1.0.104** |
-| Repository documentation and tools | **1.0.104+finale.1** |
-| Application SHA-256 | `64a6b187421c0a3b8c367997b5e3c972a904dad4c0aa16ccb4f9d45c336f341a` |
+| Application source in this checkout | **1.0.105** |
+| Repository documentation and tools | **1.0.105** |
+| Application SHA-256 | `b4a916e82639141fa6ecaf01958c6557048b4ac5d01ccd4e4d1db3e7c0791684` |
 | Running public service | [Cloud Run health and version](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/health) |
 
 ## Verify a checkout
@@ -26,7 +26,7 @@ To reproduce the digest independently, take the SHA-256 of each file under `app/
 | Upload new material and see what Gemini found | [Live workspace](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en#workbench) |
 | Inspect the four matched claims, two additional cases and original evidence | [Published expense walkthrough](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en) · [Saved comparison JSON](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/demo/expense) |
 | Run the interface and test approvals or input handling offline | [Local setup and tests](../START_HERE.md) |
-| Inspect contractor invoice matching from the Grand Finale | [Local recording frames and captions](screenshots/README.md) |
+| Inspect the recorded contractor invoice comparison | [Local recording frames and captions](screenshots/README.md) |
 
 A fresh local database starts without the published expense record. The public walkthrough reads the saved comparison from the running service. For implementation details, including the live material-review queue, see the [architecture guide](architecture.md).
 

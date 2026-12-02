@@ -9,13 +9,13 @@
   {% else %}{% set page_title = topics[topic].title if topic in topics else ui.title %}
   {% endif %}
   <title>{{ page_title }} · Judgment Transfer</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='help/help.css', v='help104') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='help/help.css', v='help105') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='brand/japanese-type.css', v='ui87') }}">
-  {% if topic == 'questions' %}<link rel="stylesheet" href="{{ url_for('static', filename='help/questions.css', v='help104') }}">{% endif %}
-  <script defer src="{{ url_for('static', filename='help/navigation.js', v='help104') }}"></script>
+  {% if topic == 'questions' %}<link rel="stylesheet" href="{{ url_for('static', filename='help/questions.css', v='help105') }}">{% endif %}
+  <script defer src="{{ url_for('static', filename='help/navigation.js', v='help105') }}"></script>
   {% if topic == 'home' %}
-  <script defer src="{{ url_for('static', filename='help/ask.js', v='help104') }}"></script>
-  <script defer src="{{ url_for('static', filename='help/scenarios.js', v='help104') }}"></script>
+  <script defer src="{{ url_for('static', filename='help/ask.js', v='help105') }}"></script>
+  <script defer src="{{ url_for('static', filename='help/scenarios.js', v='help105') }}"></script>
   {% endif %}
 </head>
 <body class="jt-help">
@@ -96,11 +96,6 @@
     <div class="help-question-index">
       <a class="help-index-link" href="{{ url_for('help_center', topic='questions', lang=lang, **origin_query) }}">{{ ui.browse.link }}</a>
     </div>
-    <nav class="help-qa-guides" aria-label="{{ ui.ask.guides }}">
-      {% for name, label in [('product-qa', ui.ask.product_guide), ('jury-qa', ui.ask.jury_guide)] %}
-      <a href="https://github.com/solidfdn/judgment-transfer/blob/main/docs/qa/{{ name }}-{{ lang }}.md" hreflang="{{ lang }}" target="_blank" rel="noopener noreferrer">{{ label }}<span class="help-sr"> ({{ ui.ask.new_tab }})</span></a>
-      {% endfor %}
-    </nav>
     <script type="application/json" id="ask-messages">{{ ui.ask | tojson }}</script>
   </section>
   <div class="help-home-tools">

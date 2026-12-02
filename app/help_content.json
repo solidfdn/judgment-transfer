@@ -38,10 +38,7 @@
       "related": "関連するガイド",
       "ask": {
         "title": "JTに質問する",
-        "description": "JTの使い方や実演での判断について、回答とその根拠を調べられます。",
-        "guides": "GitHubで質問集を読む",
-        "product_guide": "製品Q&A全文（GitHub）",
-        "jury_guide": "決勝審査の32問（GitHub）",
+        "description": "JTの使い方や案件の判断理由を、根拠とともに確認できます。",
         "label": "JTについての質問",
         "placeholder": "条件案の承認者は？",
         "submit": "質問する",
@@ -53,7 +50,7 @@
           },
           {
             "id": "Q10",
-            "label": "4件のうち、どの案件が変わった？"
+            "label": "経費申請4件のうち、判断が変わったのはどの案件ですか？"
           },
           {
             "id": "Q06",
@@ -77,7 +74,6 @@
         "refine_hint": "案件については人名や金額、仕組みについては確認したい操作を加えてみてください。",
         "edit": "質問を書き直す",
         "return_choices": "質問の候補に戻る",
-        "new_tab": "新しいタブで開きます",
         "lines": "行",
         "retry": "同じ質問を再送する",
         "static_hint": "質問例を選ぶと、回答と参照元を開けます。",
@@ -123,7 +119,7 @@
       "close_help": "ヘルプのタブを閉じる",
       "browse": {
         "title": "質問一覧",
-        "link": "260問の質問一覧から探す",
+        "link": "テーマから質問を探す",
         "intro": "知りたいテーマを選ぶと、質問とその回答を確認できます。",
         "back": "テーマ一覧に戻る",
         "choose": "質問のテーマ",
@@ -733,10 +729,7 @@
       "related": "Related guides",
       "ask": {
         "title": "Ask JT",
-        "description": "Find out how JT works or why a demo case was handled a particular way. Each answer links to its sources.",
-        "guides": "Q&A guides on GitHub",
-        "product_guide": "Full Q&A on GitHub",
-        "jury_guide": "32 finals questions on GitHub",
+        "description": "Find out how to use JT and see the evidence behind a case decision.",
         "label": "Your question about JT",
         "placeholder": "Who approves a proposed rule?",
         "submit": "Ask",
@@ -748,7 +741,7 @@
           },
           {
             "id": "Q10",
-            "label": "Which of the four claims changed?"
+            "label": "Which of the four expense claims changed after the rule was updated?"
           },
           {
             "id": "Q06",
@@ -772,7 +765,6 @@
         "refine_hint": "For a case, include the person or amount. For a workflow, name the step you want to check.",
         "edit": "Edit my question",
         "return_choices": "Back to possible questions",
-        "new_tab": "Opens in a new tab",
         "lines": "lines",
         "retry": "Retry this question",
         "static_hint": "Select a sample question to open its answer and sources.",
@@ -818,7 +810,7 @@
       "close_help": "Close help tab",
       "browse": {
         "title": "Browse questions",
-        "link": "Browse all 260 questions",
+        "link": "Browse questions by topic",
         "intro": "Choose a topic, then open a question to read its answer and sources.",
         "back": "Back to all topics",
         "choose": "Question topics",

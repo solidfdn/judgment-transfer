@@ -1,12 +1,12 @@
 # Judgment Transfer — by SOLIFAN
 
-[日本語](README_ja.md) · [Open Judgment Transfer](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en) · [Explore the recorded expense cases](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en) · [Contractor invoices](#contractor-invoices) · [Lenovo ThinkEdge SE100 edition](platforms/thinkedge-se100/README_en.md) · [Product Q&A · 260 questions](docs/qa/product-qa-en.md) · [Jury Q&A · 32 questions](docs/qa/jury-qa-en.md)
+[日本語](README_ja.md) · [Open Judgment Transfer](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en) · [Explore the recorded expense cases](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en) · [Contractor invoices](#contractor-invoices) · [Lenovo ThinkEdge SE100 edition](platforms/thinkedge-se100/README_en.md) · [Help by topic](https://judgment-transfer-unql76xapq-an.a.run.app/help/questions?lang=en) · [Product Q&A in this repository](docs/qa/product-qa-en.md)
 
 **How does the next person know when to proceed and when to ask?** A procedure may say how to check a hotel receipt and still leave out what to do when it is addressed to the employee. Judgment Transfer helps a task owner make that judgment explicit. Gemini reads the source material, points to the gap and proposes conditions. A person approves a version. The team can then see exactly which decisions change when those conditions are applied to the same cases.
 
 **On premises with Lenovo ThinkEdge SE100.** The SE100 edition reads new material locally with OpenVINO on the CPU and stores approvals, originals and decisions on the device. [English guide and screens](platforms/thinkedge-se100/README_en.md) · [On-device architecture](platforms/thinkedge-se100/ARCHITECTURE.md) · [Device verification](platforms/thinkedge-se100/VERIFICATION.md)
 
-## Grand Finale walkthrough
+## How JT handles an expense claim
 
 ### From the receipt to the owner’s decision
 
@@ -39,7 +39,7 @@ The v1.0.98 recheck used the approved explanation and confirmed case facts. The 
 
 ### Contractor invoices
 
-A contractor started mid-month. The agreement gives a monthly fee but leaves the first month’s calculation open. In the locally recorded Grand Finale workflow, the owner approves calendar-day proration. The first invoice matches **¥90,000 × 15 ÷ 30 = ¥45,000** and moves to draft journal review. A second invoice asks for ¥34,000 against a calculated ¥33,333. The **¥667 difference** keeps that invoice on hold. [See the second invoice](docs/screenshots/07-invoice-on-hold-en.jpg)
+A contractor started mid-month. The agreement gives a monthly fee but leaves the first month’s calculation open. In this example, recorded in a local workspace, the owner approves calendar-day proration. The first invoice matches **¥90,000 × 15 ÷ 30 = ¥45,000** and moves to draft journal review. A second invoice asks for ¥34,000 against a calculated ¥33,333. The **¥667 difference** keeps that invoice on hold. [See the second invoice](docs/screenshots/07-invoice-on-hold-en.jpg)
 
 ![The contractor invoice and agreement match at ¥45,000, and the record is ready for draft journal review](docs/screenshots/04-contractor-invoice-en.jpg)
 
@@ -65,7 +65,7 @@ flowchart TD
     class FILES,QUEUE,GEMINI,DB service
 ```
 
-[Ask about Judgment Transfer](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en#ask-jt) from the workspace. Search the published jury questions, source code and case evidence, or change the facts in a practice case to compare the two decisions. The answer links to the version of the source it cites. The Python/Flask backend checks approvals and evidence versions before a case can advance. Firestore retains versions, approvals and execution history. [Architecture and code map](docs/architecture.md) · [Release verification](docs/distribution.md) · [SOLIFAN’s development notes](https://www.solid-fdn.co.jp/en/readinessops/judgment-transfer-development.html)
+[Ask about Judgment Transfer](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en#ask-jt) from the workspace. Look up how approvals work, see why a case was held, or change the facts in a practice case to compare the two decisions. The answer links to the version of the source it cites. The Python/Flask backend checks approvals and evidence versions before a case can advance. Firestore retains versions, approvals and execution history. [Architecture and code map](docs/architecture.md) · [Release verification](docs/distribution.md) · [SOLIFAN’s development notes](https://www.solid-fdn.co.jp/en/readinessops/judgment-transfer-development.html)
 
 A new workflow supplies its own fields, conditions and actions to the same engine. A team can start with one task, have its owner approve the conditions, and test them on additional cases before handing the work to someone else. [Workflow contract](app/contracts/jt_contracts.schema.json)
 

@@ -5,6 +5,7 @@
 | What would you like to do? | Where to start |
 |---|---|
 | Read a case from the original policy to the decision | [Open the saved expense walkthrough](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#1). Follow the policy citation, compare the same four claims, then try the two additional claims. |
+| Understand an approval or a case decision | [Browse the help by topic](https://judgment-transfer-unql76xapq-an.a.run.app/help/questions?lang=en) or [ask a question](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en#ask-jt) and open the supporting evidence. |
 | Have Gemini review a new file | [Open a workspace](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en#workbench) and follow the steps below. |
 | Try another job with documents supplied | [Choose a starter kit](https://judgment-transfer-unql76xapq-an.a.run.app/help/starter-kits?lang=en). Invoice routing and meeting-room key return each include procedures, cases and the owner’s explanation. |
 

@@ -1,5 +1,5 @@
 {
-  "app_version": "1.0.104",
+  "app_version": "1.0.105",
   "baseline_spec": {
     "path": "baseline/Judgment_Transfer_Development_Spec_v1.0_20261010.docx",
     "sha256": "8585fe58d7fdf3511771c0214e960ee7c4091209f7cf60ab5826ca984fb82e07"
@@ -36,9 +36,9 @@
     "protocol": "APPROVED_RULE_ENGINE_V1"
   },
   "distribution_revision": {
-    "application_code_sha256": "64a6b187421c0a3b8c367997b5e3c972a904dad4c0aa16ccb4f9d45c336f341a",
-    "scope": "Link each bilingual jury question to the matching answer and its sources in the public help.",
-    "source_commit": "64a9d4356e51f793d550836d1debbfca2f4c0ce8"
+    "application_code_sha256": "b4a916e82639141fa6ecaf01958c6557048b4ac5d01ccd4e4d1db3e7c0791684",
+    "scope": "Browse questions by user task and read pinned evidence inside JT from either language, including from the public product guides.",
+    "source_commit": "cd1ed75f4bc8f7f9c1b5b6c21f633e821ec18ee3"
   },
   "fixed": {
     "approval": "explicit human approval, immutable versions, CAS",
@@ -84,7 +84,7 @@
     "report": "evaluation/EVALUATION_REPORT.md"
   },
   "owner": "SOLIFAN",
-  "package_version": "1.0.104+finale.1",
+  "package_version": "1.0.105",
   "product": "Judgment Transfer",
   "spec_version": "1.0"
 }

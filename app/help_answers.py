@@ -9,6 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from core import models
+from help_sources import ADDITIONAL_SOURCES, PREFIX, reading_url
 
 
 CATALOG = Path(__file__).with_name("fixtures") / "help_catalog.json"
@@ -458,7 +459,7 @@ def _pinned_url(url, revision):
     return url
 
 
-def _source_info(url, label, language):
+def _source_info(url, label, language, answer_id):
     path, _, anchor = url.partition("#")
     filename = path.rsplit("/", 1)[-1]
     lines = re.fullmatch(r"L(\d+)(?:-L(\d+))?", anchor)
@@ -469,7 +470,12 @@ def _source_info(url, label, language):
     # The public API keeps the cited passage first. Reading views put its
     # accompanying source records ahead of a link back to the Q&A guide.
     guide = bool(re.fullmatch(r"(?:jury|product)-qa-(?:en|ja)\.md", filename))
-    return {"url": url, "label": label, "location": location, "is_qa_guide": guide}
+    if guide or (filename == "rowan-review.json" and anchor == "L11-L15"):
+        location = ""
+    if filename.startswith("finale-recheck"):
+        location = re.sub(r"^finale-recheck\.(?:md|json) · ", "", location)
+    read_url = reading_url(url, language, answer_id=answer_id, label=label)
+    return {"url": url, "read_url": read_url, "label": label, "location": location, "is_qa_guide": guide}
 
 
 @lru_cache(maxsize=1)
@@ -494,10 +500,15 @@ def _index():
             item = record[language]
             primary = _pinned_url(item["source_url"], revision)
             label = "公開資料の該当箇所" if language == "ja" else "Published source passage"
-            sources = {primary: _source_info(primary, label, language)}
+            sources = {primary: _source_info(primary, label, language, key)}
             for source in item.get("sources", []):
                 url = _pinned_url(source["url"], revision)
-                sources[url] = _source_info(url, source["label"], language)
+                sources[url] = _source_info(url, source["label"], language, key)
+            for path, en_label, ja_label in ADDITIONAL_SOURCES.get(key, ()):
+                if key == "Q06" and language == "ja" and path.endswith("-en.jpg"):
+                    path = path.replace("-en.jpg", ".jpg")
+                url = PREFIX + path
+                sources[url] = _source_info(url, ja_label if language == "ja" else en_label, language, key)
             local[language] = {"id": key, "question": item["question"], "answer": item["answer"],
                                "source_url": primary, "sources": list(sources.values())}
             extra = supplement.get("aliases", {}).get(key, {}).get(language, [])

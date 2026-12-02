@@ -5,11 +5,11 @@
       "id": "Q01",
       "en": {
         "question": "Can Gemini find a decision rule that the procedure never states?",
-        "answer": "In a live test, Gemini spotted a case the written rule did not cover. The policy covered receipts billed to the company. Rowan Ellis’s $286 hotel receipt was billed to Rowan. Gemini cited policy line 3 and receipt page 2 and asked how the travel desk should handle an employee’s receipt. When we added the missing condition, it cited the new line and asked no questions.",
+        "answer": "In a live test, Gemini spotted a case the written rule did not cover. The policy covered receipts billed to the company. Rowan Ellis’s $286 hotel receipt was billed to Rowan. Gemini cited policy line 3 and receipt page 2 and asked how the travel desk should handle an employee’s receipt. After the missing condition was added, Gemini cited the new line and asked no questions.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q01",
         "sources": [
           {
-            "label": "Jury Q&A · Q01",
+            "label": "Question and answer · Q01",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q01"
           },
           {
@@ -20,12 +20,12 @@
         "aliases": []
       },
       "ja": {
-        "question": "Geminiは、手順書に書かれていない判断条件を本当に見つけられますか。",
+        "question": "Geminiは手順書に書かれていない判断条件をどう見つけますか。",
         "answer": "実機では、領収書を規程と照合し、扱いが書かれていないケースを特定しました。規程3行目は会社宛の領収書だけを扱い、領収書2ページ目の宛名は、286ドルを支払ったローワンさん本人でした。Geminiはこの2か所を示して本人宛ならどう扱うかを尋ねました。規程に条件を一文加えると、その行を引用し、質問は0件になりました。",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q01",
         "sources": [
           {
-            "label": "審査Q&A · Q01",
+            "label": "質問と回答 · Q01",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q01"
           },
           {
@@ -33,7 +33,9 @@
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/rowan-review.json#L1-L75"
           }
         ],
-        "aliases": []
+        "aliases": [
+          "Geminiは、手順書に書かれていない判断条件を本当に見つけられますか。"
+        ]
       }
     },
     {
@@ -44,7 +46,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q02",
         "sources": [
           {
-            "label": "Jury Q&A · Q02",
+            "label": "Question and answer · Q02",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q02"
           },
           {
@@ -60,7 +62,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q02",
         "sources": [
           {
-            "label": "審査Q&A · Q02",
+            "label": "質問と回答 · Q02",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q02"
           },
           {
@@ -74,12 +76,12 @@
     {
       "id": "Q03",
       "en": {
-        "question": "Which part of the demonstration runs live?",
-        "answer": "We upload the policy and the claim PDF, then select “Organize the work” for a fresh Gemini review. The question and citations come from that request. The four-claim comparison opens saved decisions, so the jury can inspect the same evidence. The contractor-invoice segment was recorded in a separate local workflow.",
+        "question": "When does Gemini read the files, and when am I viewing saved results?",
+        "answer": "Upload the policy and claim PDF, then select “Organize the work” to start a new Gemini review. The questions and citations come from that request. In the four-claim comparison you can inspect the saved decisions and their original evidence. The contractor-invoice video shows a separate workflow recorded locally.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q03",
         "sources": [
           {
-            "label": "Jury Q&A · Q03",
+            "label": "Question and answer · Q03",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q03"
           },
           {
@@ -87,15 +89,17 @@
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/distribution.md#L22-L31"
           }
         ],
-        "aliases": []
+        "aliases": [
+          "Which part of the demonstration runs live?"
+        ]
       },
       "ja": {
-        "question": "当日の実演では、どこがその場で動いていますか。",
-        "answer": "新しい作業画面で規程と申請・領収書のPDFを登録し、資料の整理を実行すると、その場で新しい読解が始まります。表示される質問と根拠は、その依頼から生成されます。経費4件の前後比較には保存済みの判定記録を使うため、審査員も同じ根拠を確認できます。業務委託の請求照合は、別のローカル環境で収録した実演です。",
+        "question": "Geminiがその場で資料を読む操作と、保存済みの結果を確認する操作はどれですか。",
+        "answer": "作業画面で規程と申請・領収書のPDFを登録し、「業務を整理する」を選ぶと、Geminiが新たに資料を読み、質問とその根拠を示します。「経費4件の判断を比較する」では、保存済みの判定とその元になった資料を確認できます。業務委託の請求照合の動画は、別のローカル環境での操作を収録したものです。",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q03",
         "sources": [
           {
-            "label": "審査Q&A · Q03",
+            "label": "質問と回答 · Q03",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q03"
           },
           {
@@ -103,7 +107,9 @@
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/distribution.md#L22-L31"
           }
         ],
-        "aliases": []
+        "aliases": [
+          "当日の実演では、どこがその場で動いていますか。"
+        ]
       }
     },
     {
@@ -114,7 +120,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q04",
         "sources": [
           {
-            "label": "Jury Q&A · Q04",
+            "label": "Question and answer · Q04",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q04"
           },
           {
@@ -130,7 +136,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q04",
         "sources": [
           {
-            "label": "審査Q&A · Q04",
+            "label": "質問と回答 · Q04",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q04"
           },
           {
@@ -149,7 +155,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q05",
         "sources": [
           {
-            "label": "Jury Q&A · Q05",
+            "label": "Question and answer · Q05",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q05"
           },
           {
@@ -165,7 +171,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q05",
         "sources": [
           {
-            "label": "審査Q&A · Q05",
+            "label": "質問と回答 · Q05",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q05"
           },
           {
@@ -184,7 +190,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q06",
         "sources": [
           {
-            "label": "Jury Q&A · Q06",
+            "label": "Question and answer · Q06",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q06"
           },
           {
@@ -200,7 +206,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q06",
         "sources": [
           {
-            "label": "審査Q&A · Q06",
+            "label": "質問と回答 · Q06",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q06"
           },
           {
@@ -214,12 +220,12 @@
     {
       "id": "Q07",
       "en": {
-        "question": "Did you tell Gemini to look at the name on the receipt?",
-        "answer": "Our request was simply to check the claim before it went to the expense manager. We used the same claim and request in two fresh workspaces. Gemini’s question on the original policy was “How should the Travel Desk handle a receipt made out to the individual employee rather than 'Alder Quay Operations'?” The second policy added one sentence covering employee receipts.\nCompany receipts only: Questions: 1, What Gemini cited: Policy line 3 and page 2 of Rowan Ellis’s claim PDF\nEmployee receipts covered: Questions: 0, What Gemini cited: Policy line 3 and the new employee-receipt clause on line 6",
+        "question": "Was Gemini prompted to look at the name on the receipt?",
+        "answer": "The request was simply to check the claim before it went to the expense manager. Two fresh workspaces used the same claim and request. Gemini’s question on the original policy was “How should the Travel Desk handle a receipt made out to the individual employee rather than 'Alder Quay Operations'?” The second policy added one sentence covering employee receipts.\nCompany receipts only: Questions: 1, What Gemini cited: Policy line 3 and page 2 of Rowan Ellis’s claim PDF\nEmployee receipts covered: Questions: 0, What Gemini cited: Policy line 3 and the new employee-receipt clause on line 6",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q07",
         "sources": [
           {
-            "label": "Jury Q&A · Q07",
+            "label": "Question and answer · Q07",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q07"
           },
           {
@@ -227,7 +233,9 @@
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/rowan-review.json#L1-L75"
           }
         ],
-        "aliases": []
+        "aliases": [
+          "Did you tell Gemini to look at the name on the receipt?"
+        ]
       },
       "ja": {
         "question": "領収書の宛名に注目するよう、あらかじめ指示したのですか。",
@@ -235,7 +243,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q07",
         "sources": [
           {
-            "label": "審査Q&A · Q07",
+            "label": "質問と回答 · Q07",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q07"
           },
           {
@@ -254,7 +262,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q08",
         "sources": [
           {
-            "label": "Jury Q&A · Q08",
+            "label": "Question and answer · Q08",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q08"
           },
           {
@@ -270,7 +278,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q08",
         "sources": [
           {
-            "label": "審査Q&A · Q08",
+            "label": "質問と回答 · Q08",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q08"
           },
           {
@@ -289,7 +297,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q09",
         "sources": [
           {
-            "label": "Jury Q&A · Q09",
+            "label": "Question and answer · Q09",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q09"
           },
           {
@@ -305,7 +313,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q09",
         "sources": [
           {
-            "label": "審査Q&A · Q09",
+            "label": "質問と回答 · Q09",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q09"
           },
           {
@@ -319,12 +327,12 @@
     {
       "id": "Q10",
       "en": {
-        "question": "What changed when you applied the clarification?",
+        "question": "What changed when the clarified rule was applied to the same claims?",
         "answer": "Only Sam advanced. Two of the four claims were ready for the manager, up from one.\nAlex Morgan: Before the clarification: Ready for manager review, After the clarification: Ready for manager review\nSam Rivera: Before the clarification: On hold for an acceptance rule, After the clarification: Ready for manager review\nJordan Chen: Before the clarification: Booking confirmation only, After the clarification: Still waiting for the hotel receipt\nTaylor Brooks: Before the clarification: Changed stay requires review, After the clarification: Manager must decide on the date change",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q10",
         "sources": [
           {
-            "label": "Jury Q&A · Q10",
+            "label": "Question and answer · Q10",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q10"
           },
           {
@@ -332,7 +340,9 @@
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L11-L26"
           }
         ],
-        "aliases": []
+        "aliases": [
+          "What changed when you applied the clarification?"
+        ]
       },
       "ja": {
         "question": "同じ案件に補足後の条件を適用すると、何が変わりましたか。",
@@ -340,7 +350,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q10",
         "sources": [
           {
-            "label": "審査Q&A · Q10",
+            "label": "質問と回答 · Q10",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q10"
           },
           {
@@ -359,7 +369,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q11",
         "sources": [
           {
-            "label": "Jury Q&A · Q11",
+            "label": "Question and answer · Q11",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q11"
           },
           {
@@ -375,7 +385,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q11",
         "sources": [
           {
-            "label": "審査Q&A · Q11",
+            "label": "質問と回答 · Q11",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q11"
           },
           {
@@ -394,7 +404,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q12",
         "sources": [
           {
-            "label": "Jury Q&A · Q12",
+            "label": "Question and answer · Q12",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q12"
           },
           {
@@ -410,7 +420,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q12",
         "sources": [
           {
-            "label": "審査Q&A · Q12",
+            "label": "質問と回答 · Q12",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q12"
           },
           {
@@ -429,7 +439,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q13",
         "sources": [
           {
-            "label": "Jury Q&A · Q13",
+            "label": "Question and answer · Q13",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q13"
           },
           {
@@ -445,7 +455,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q13",
         "sources": [
           {
-            "label": "審査Q&A · Q13",
+            "label": "質問と回答 · Q13",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q13"
           },
           {
@@ -464,7 +474,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q14",
         "sources": [
           {
-            "label": "Jury Q&A · Q14",
+            "label": "Question and answer · Q14",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q14"
           },
           {
@@ -480,7 +490,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q14",
         "sources": [
           {
-            "label": "審査Q&A · Q14",
+            "label": "質問と回答 · Q14",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q14"
           },
           {
@@ -494,12 +504,12 @@
     {
       "id": "Q15",
       "en": {
-        "question": "If a request is retried, how do you avoid two conflicting records?",
+        "question": "How does JT prevent conflicting records when a request is retried?",
         "answer": "The same upload request can return its original receipt. For an approved action, JT checks the current case state before writing. Firestore saves the new state and its execution receipt together in one transaction. The receipt links the outcome to the approved rule and evidence version.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q15",
         "sources": [
           {
-            "label": "Jury Q&A · Q15",
+            "label": "Question and answer · Q15",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q15"
           },
           {
@@ -507,7 +517,9 @@
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27"
           }
         ],
-        "aliases": []
+        "aliases": [
+          "If a request is retried, how do you avoid two conflicting records?"
+        ]
       },
       "ja": {
         "question": "同じ依頼を再送したとき、記録の重複や食い違いをどう防ぎますか。",
@@ -515,7 +527,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q15",
         "sources": [
           {
-            "label": "審査Q&A · Q15",
+            "label": "質問と回答 · Q15",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q15"
           },
           {
@@ -530,11 +542,11 @@
       "id": "Q16",
       "en": {
         "question": "Who can see the documents, and what would a customer deployment require?",
-        "answer": "The original files are private. Access to a workspace is tied to the browser session that created it. The approval link covers a specific proposal. The Google edition uses Vertex AI’s global model location. Before using customer records, we would agree identity and access controls, retention, and allowed processing locations with the customer.",
+        "answer": "The original files are private. Access to a workspace is tied to the browser session that created it. An approval link covers a specific proposal. The Google Cloud edition uses Vertex AI’s global model location. Before using customer records, agree on identity and access controls, retention periods and permitted processing locations with the customer.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q16",
         "sources": [
           {
-            "label": "Jury Q&A · Q16",
+            "label": "Question and answer · Q16",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q16"
           },
           {
@@ -550,7 +562,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q16",
         "sources": [
           {
-            "label": "審査Q&A · Q16",
+            "label": "質問と回答 · Q16",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q16"
           },
           {
@@ -569,7 +581,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q17",
         "sources": [
           {
-            "label": "Jury Q&A · Q17",
+            "label": "Question and answer · Q17",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q17"
           },
           {
@@ -585,7 +597,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q17",
         "sources": [
           {
-            "label": "審査Q&A · Q17",
+            "label": "質問と回答 · Q17",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q17"
           },
           {
@@ -600,11 +612,11 @@
       "id": "Q18",
       "en": {
         "question": "Did structured rules outperform giving Gemini the same expert explanation?",
-        "answer": "The two methods tied on correct autonomous completion in our earlier benchmark. We tested each method three times on 24 cases in v1.0.15. Source material alone reached 33.3%. Adding the expert’s text reached 66.7%, as did JT’s structured rules. All attempts counted. The demonstrated benefit of the rules is the ability to trace and replay an approved decision.",
+        "answer": "In the v1.0.15 benchmark, each method was tested three times on 24 cases. The model correctly completed 33.3% of cases autonomously using the source material alone. Adding the expert’s text raised that rate to 66.7%. Applying JT’s structured rules reached the same 66.7%. All attempts counted. The rules also make it possible to trace and replay a decision using the approved version.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q18",
         "sources": [
           {
-            "label": "Jury Q&A · Q18",
+            "label": "Question and answer · Q18",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q18"
           },
           {
@@ -620,7 +632,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q18",
         "sources": [
           {
-            "label": "審査Q&A · Q18",
+            "label": "質問と回答 · Q18",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q18"
           },
           {
@@ -639,7 +651,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q19",
         "sources": [
           {
-            "label": "Jury Q&A · Q19",
+            "label": "Question and answer · Q19",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q19"
           }
         ],
@@ -651,7 +663,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q19",
         "sources": [
           {
-            "label": "審査Q&A · Q19",
+            "label": "質問と回答 · Q19",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q19"
           }
         ],
@@ -666,7 +678,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q20",
         "sources": [
           {
-            "label": "Jury Q&A · Q20",
+            "label": "Question and answer · Q20",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q20"
           },
           {
@@ -682,7 +694,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q20",
         "sources": [
           {
-            "label": "審査Q&A · Q20",
+            "label": "質問と回答 · Q20",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q20"
           },
           {
@@ -696,12 +708,12 @@
     {
       "id": "Q21",
       "en": {
-        "question": "Can you give an example outside employee expenses?",
-        "answer": "We compared a contractor’s invoice with the fee in the contract. The owner approved calendar-day proration for a mid-month start. The matching invoice moved to draft journal review. A second invoice asked for ¥34,000 against a calculated ¥33,333. The ¥667 difference kept it on hold for a person.\n¥90,000 × 15 ÷ 30 = ¥45,000",
+        "question": "How can JT be used outside employee expenses?",
+        "answer": "In one example, a team checked a contractor’s invoice against the fee in the contract. The owner approved calendar-day proration for a mid-month start. The matching invoice moved to draft journal review. A second invoice requested ¥34,000 against a calculated ¥33,333. That ¥667 difference kept it on hold for review.\n¥90,000 × 15 ÷ 30 = ¥45,000",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q21",
         "sources": [
           {
-            "label": "Jury Q&A · Q21",
+            "label": "Question and answer · Q21",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q21"
           },
           {
@@ -709,7 +721,9 @@
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/screenshots/README.md#L32-L38"
           }
         ],
-        "aliases": []
+        "aliases": [
+          "Can you give an example outside employee expenses?"
+        ]
       },
       "ja": {
         "question": "経費精算以外では、どのような仕事に使えますか。",
@@ -717,7 +731,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q21",
         "sources": [
           {
-            "label": "審査Q&A · Q21",
+            "label": "質問と回答 · Q21",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q21"
           },
           {
@@ -736,7 +750,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q22",
         "sources": [
           {
-            "label": "Jury Q&A · Q22",
+            "label": "Question and answer · Q22",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q22"
           }
         ],
@@ -748,7 +762,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q22",
         "sources": [
           {
-            "label": "審査Q&A · Q22",
+            "label": "質問と回答 · Q22",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q22"
           }
         ],
@@ -763,7 +777,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q23",
         "sources": [
           {
-            "label": "Jury Q&A · Q23",
+            "label": "Question and answer · Q23",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q23"
           }
         ],
@@ -775,7 +789,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q23",
         "sources": [
           {
-            "label": "審査Q&A · Q23",
+            "label": "質問と回答 · Q23",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q23"
           }
         ],
@@ -785,16 +799,18 @@
     {
       "id": "Q24",
       "en": {
-        "question": "Who would you pilot this with, and how would you judge its value?",
-        "answer": "We would start with an operations team that repeatedly refers the same exception to one experienced colleague. On cases the team has held back, we would compare the successor’s decisions with an agreed reference. We would also track unnecessary escalations, cases passed in error, review time and the owner’s time spent clarifying the rule.",
+        "question": "What workflow is a good pilot, and how can a team measure the benefit?",
+        "answer": "Start with a workflow where colleagues keep asking one experienced person about the same exception. Set aside cases while preparing the rule, then compare the next reviewer’s decisions on those cases with the agreed outcomes. Track unnecessary escalations, cases passed in error, the reviewer’s time and the time the experienced colleague spends explaining the rule.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q24",
         "sources": [
           {
-            "label": "Jury Q&A · Q24",
+            "label": "Question and answer · Q24",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q24"
           }
         ],
-        "aliases": []
+        "aliases": [
+          "Who would you pilot this with, and how would you judge its value?"
+        ]
       },
       "ja": {
         "question": "どのような現場で試し、導入効果を何で測りますか。",
@@ -802,7 +818,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q24",
         "sources": [
           {
-            "label": "審査Q&A · Q24",
+            "label": "質問と回答 · Q24",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q24"
           }
         ],
@@ -817,7 +833,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q25",
         "sources": [
           {
-            "label": "Jury Q&A · Q25",
+            "label": "Question and answer · Q25",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q25"
           },
           {
@@ -833,7 +849,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q25",
         "sources": [
           {
-            "label": "審査Q&A · Q25",
+            "label": "質問と回答 · Q25",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q25"
           },
           {
@@ -852,7 +868,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q26",
         "sources": [
           {
-            "label": "Jury Q&A · Q26",
+            "label": "Question and answer · Q26",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q26"
           },
           {
@@ -868,7 +884,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q26",
         "sources": [
           {
-            "label": "審査Q&A · Q26",
+            "label": "質問と回答 · Q26",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q26"
           },
           {
@@ -883,11 +899,11 @@
       "id": "Q27",
       "en": {
         "question": "Does saving an expert’s answer immediately change a case?",
-        "answer": "Saving a draft leaves the approved rule in force. In a local v1.0.99 test through the normal API, we replayed two invoices with repeated numbers. Both stayed on hold before and after the explanation was saved as a draft. We then approved the draft for testing and replayed the same two cases.",
+        "answer": "Saving a draft leaves the approved rule in force. A local v1.0.99 test used the normal API to replay two invoices with repeated numbers. Both stayed on hold before and after the explanation was saved as a draft. The same two cases were replayed again after the draft was approved for testing.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q27",
         "sources": [
           {
-            "label": "Jury Q&A · Q27",
+            "label": "Question and answer · Q27",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q27"
           },
           {
@@ -903,7 +919,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q27",
         "sources": [
           {
-            "label": "審査Q&A · Q27",
+            "label": "質問と回答 · Q27",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q27"
           },
           {
@@ -922,7 +938,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q28",
         "sources": [
           {
-            "label": "Jury Q&A · Q28",
+            "label": "Question and answer · Q28",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q28"
           },
           {
@@ -938,7 +954,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q28",
         "sources": [
           {
-            "label": "審査Q&A · Q28",
+            "label": "質問と回答 · Q28",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q28"
           },
           {
@@ -957,7 +973,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q29",
         "sources": [
           {
-            "label": "Jury Q&A · Q29",
+            "label": "Question and answer · Q29",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q29"
           },
           {
@@ -973,7 +989,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q29",
         "sources": [
           {
-            "label": "審査Q&A · Q29",
+            "label": "質問と回答 · Q29",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q29"
           },
           {
@@ -992,7 +1008,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q30",
         "sources": [
           {
-            "label": "Jury Q&A · Q30",
+            "label": "Question and answer · Q30",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q30"
           }
         ],
@@ -1004,7 +1020,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q30",
         "sources": [
           {
-            "label": "審査Q&A · Q30",
+            "label": "質問と回答 · Q30",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q30"
           }
         ],
@@ -1014,12 +1030,12 @@
     {
       "id": "Q31",
       "en": {
-        "question": "How can judges check the result themselves?",
+        "question": "How can I check Sam’s result and try a fresh reading?",
         "answer": "Open the four-claim comparison, choose Sam and inspect the receipt and the owner’s explanation. To test a fresh reading, open a new workspace, upload the procedure and claim PDF, then choose “Organize the work.” The public starter kits include files you can use. Compare the question with the source passages it cites.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q31",
         "sources": [
           {
-            "label": "Jury Q&A · Q31",
+            "label": "Question and answer · Q31",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q31"
           },
           {
@@ -1027,15 +1043,17 @@
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/distribution.md#L22-L31"
           }
         ],
-        "aliases": []
+        "aliases": [
+          "How can judges check the result themselves?"
+        ]
       },
       "ja": {
-        "question": "審査員自身が確かめるには、どこを開けばよいですか。",
+        "question": "サムさんの判定と根拠を確認し、自分でも資料の読解を試すには？",
         "answer": "公開画面の「経費4件の判断を比較する」でサムさんを選ぶと、元の領収書と担当者の説明を確認できます。新たに読解を試すには、新しい作業画面で規程と申請・領収書のPDFを登録し、「業務を整理する」を実行します。公開のサンプル資料を使い、出た質問と、根拠として示された原文を照合できます。",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q31",
         "sources": [
           {
-            "label": "審査Q&A · Q31",
+            "label": "質問と回答 · Q31",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q31"
           },
           {
@@ -1043,18 +1061,20 @@
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/distribution.md#L22-L31"
           }
         ],
-        "aliases": []
+        "aliases": [
+          "審査員自身が確かめるには、どこを開けばよいですか。"
+        ]
       }
     },
     {
       "id": "Q32",
       "en": {
         "question": "Can a team keep its documents on premises?",
-        "answer": "SOLIFAN also built a separate edition for the Lenovo ThinkEdge SE100. After provisioning, that edition can read new material locally with OpenVINO on the CPU and keep originals, approved guidance and decision records on the device. The Google Cloud edition used in this competition reads the material with Gemini on Vertex AI.",
+        "answer": "The Lenovo ThinkEdge SE100 edition can read new material locally with OpenVINO on its CPU after setup. The source documents, approved rules and decision records stay on the device. The Google Cloud edition reads documents with Gemini on Vertex AI.",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q32",
         "sources": [
           {
-            "label": "Jury Q&A · Q32",
+            "label": "Question and answer · Q32",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q32"
           }
         ],
@@ -1062,11 +1082,11 @@
       },
       "ja": {
         "question": "原資料を社内に置く運用はできますか。",
-        "answer": "ソリファンは、Lenovo ThinkEdge SE100向けにもJTを実装しました。機器への導入後は、OpenVINOを使ってCPU上で新しい資料を読み、原本・承認済みの条件・判断記録を機器内に保存できます。今回出展するGoogle Cloud版では、Vertex AI上のGeminiが資料を読みます。",
+        "answer": "Lenovo ThinkEdge SE100版では、導入後、OpenVINOを使って端末のCPU上で新しい資料を読み取れます。原本・承認済みの条件・判断記録は端末内に保存されます。Google Cloud版では、Vertex AI上のGeminiが資料を読み取ります。",
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q32",
         "sources": [
           {
-            "label": "審査Q&A · Q32",
+            "label": "質問と回答 · Q32",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q32"
           }
         ],

@@ -6,6 +6,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from flask import abort, jsonify, render_template, request, send_file, url_for
+from help_sources import ROOT, STORE, attach_case_sources, passages, render_passage
 from help_topic_groups import SECTIONS, section_ids
 
 
@@ -37,6 +38,8 @@ def register(app):
                             'ids': tuple(section_ids(ranges))}
                       for key, en, ja, ranges in SECTIONS}
             selected = request.args.get('group')
+            if selected == 'jury':
+                selected = 'basics'
             if selected is not None and selected not in groups:
                 abort(404)
             questions = []
@@ -59,6 +62,27 @@ def register(app):
             if initial['status'] == 'answered' and initial['matches'][0]['id'] == identifiers[0]:
                 data['initial_answer'] = {**initial, 'lang': data['lang']}
         return render_template('jt_help.html', **data, topic=topic)
+
+    @app.get('/help/sources/<identifier>')
+    def help_source(identifier):
+        source = passages().get(identifier)
+        if source is None:
+            abort(404)
+        if 'asset' in source or 'receipt' in source:
+            path = (STORE / source['asset'] if 'asset' in source else
+                    ROOT / 'web' / 'samples' / 'receipts' / source['receipt'])
+            return send_file(path, as_attachment=False)
+        lang = language()
+        args = {'lang': lang}
+        for name, pattern, anchor in (('answer', ANSWER_ID, 'ask-jt'),
+                                      ('case', re.compile(r'(?:INV|SUP|EXP|FIL)-[0-9]{3,4}'), 'what-if')):
+            value = request.args.get(name, '')
+            if pattern.fullmatch(value):
+                args.update({name: value, '_anchor': anchor})
+                break
+        return render_template('jt_help_source.html', lang=lang, data=render_passage(source, lang),
+                               back=url_for('help_center', **args), is_case='case' in args,
+                               has_origin='answer' in args or 'case' in args)
 
     @app.get('/api/v1/help/answer')
     def help_answer():
@@ -94,13 +118,13 @@ def register(app):
             if set(selected) == {'id'}:
                 identifier = selected['id']
                 lookup = file_by_id if identifier.startswith('FIL-') else scenario_by_id
-                return jsonify(lookup(identifier, lang))
+                return jsonify(attach_case_sources(lookup(identifier, lang), lang))
             family = selected.pop('family', None)
             if not family or 'id' in selected:
                 raise ValueError('Choose one family or one scenario ID.')
             if family == FAMILY:
-                return jsonify(file_scenario(selected, lang))
-            return jsonify(scenario(family, selected, lang))
+                return jsonify(attach_case_sources(file_scenario(selected, lang), lang))
+            return jsonify(attach_case_sources(scenario(family, selected, lang), lang))
         except ValueError:
             return jsonify(error='Choose an available scenario and one option for each field.'), 400
 

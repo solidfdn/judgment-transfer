@@ -5,6 +5,7 @@
 | 試したいこと | 開く場所 |
 |---|---|
 | 経費規程を読み、判断が変わった理由を追う | [経費精算の検証記録](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=ja#1)で、根拠となった条文、同じ4件の比較、追加2件の順に進みます。 |
+| 承認の進め方や、案件が保留になった理由を調べる | [テーマから質問を選ぶ](https://judgment-transfer-unql76xapq-an.a.run.app/help/questions?lang=ja)か、[JTに質問する](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja#ask-jt)と、回答と根拠を確認できます。 |
 | 新しい資料をGeminiに読み取らせる | [自分の作業画面](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=ja#workbench)を開き、下の手順で資料を登録します。 |
 | 用意された資料で別の業務を試す | [スターターキット](https://judgment-transfer-unql76xapq-an.a.run.app/help/starter-kits?lang=ja)から「請求書の承認回付」または「会議室の鍵返却」を選びます。手順書、案件、担当者の説明がそろっています。 |
 

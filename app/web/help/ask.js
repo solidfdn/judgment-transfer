@@ -79,19 +79,13 @@
     result.append(heading, body);
     const sources = document.createElement('ul');
     sources.className = 'help-ask-sources';
-    const evidenceFirst = [...match.sources].sort((a, b) => Number(a.is_qa_guide) - Number(b.is_qa_guide));
-    for (const source of evidenceFirst) {
-      let url;
-      try { url = new URL(source.url); } catch { continue; }
-      if (url.origin !== 'https://github.com' || url.username || url.password ||
-          !/^\/solidfdn\/judgment-transfer\/blob\/[0-9a-f]{40}\//.test(url.pathname)) continue;
+    const evidence = match.sources.filter(source => !source.is_qa_guide);
+    for (const source of evidence.length ? evidence : match.sources) {
+      const url = jtHelpSourceURL(source.read_url);
+      if (!url) continue;
       const item = document.createElement('li');
       const link = node('a', source.label);
       link.href = url.href;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.append(node('span', ' (' + copy.new_tab + ')'));
-      link.lastElementChild.className = 'help-sr';
       item.append(link);
       if (source.location) item.append(node('small', source.location));
       sources.append(item);

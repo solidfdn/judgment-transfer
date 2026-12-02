@@ -716,11 +716,11 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L5-L13",
         "sources": [
           {
-            "label": "finale-recheck.md · 5–13",
+            "label": "Reading the modified receipt",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L5-L13"
           },
           {
-            "label": "finale-recheck.md · 15–26",
+            "label": "Results by claim",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L15-L26"
           }
         ],
@@ -734,11 +734,11 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L5-L13",
         "sources": [
           {
-            "label": "finale-recheck.md · 5–13",
+            "label": "変更した領収書の読解結果",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L5-L13"
           },
           {
-            "label": "finale-recheck.md · 15–26",
+            "label": "申請別の検証結果",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L15-L26"
           }
         ],
@@ -755,7 +755,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L17-L26",
         "sources": [
           {
-            "label": "finale-recheck.md · 17–26",
+            "label": "Saved decisions and replayed cases",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L17-L26"
           }
         ],
@@ -769,7 +769,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L17-L26",
         "sources": [
           {
-            "label": "finale-recheck.md · 17–26",
+            "label": "保存済みの判定と再実行した案件",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L17-L26"
           }
         ],
@@ -834,7 +834,7 @@
           },
           {
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L13-L22",
-            "label": "finale-recheck.md · 13–22"
+            "label": "Four claims before and after the rule change"
           }
         ],
         "aliases": [
@@ -856,7 +856,7 @@
           },
           {
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L13-L22",
-            "label": "finale-recheck.md · 13–22"
+            "label": "条件変更の前後で比較した4件の結果"
           }
         ],
         "aliases": [
@@ -973,7 +973,7 @@
         "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#L124-L138",
         "sources": [
           {
-            "label": "jury-qa-en.md · 124–138",
+            "label": "Access to source documents and processing locations",
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#L124-L138"
           }
         ],
@@ -988,7 +988,7 @@
         "sources": [
           {
             "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#L136-L138",
-            "label": "jury-qa-ja.md · 136–138"
+            "label": "原資料の閲覧範囲と処理場所"
           }
         ],
         "aliases": [

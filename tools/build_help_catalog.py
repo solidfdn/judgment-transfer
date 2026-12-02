@@ -63,6 +63,57 @@ QA_EVIDENCE = [
 ]
 
 
+# The historical source also addresses an event audience. Use product wording in
+# help, keeping the original questions searchable and their citations unchanged.
+PRODUCT_WORDING = {
+    "Q01": {
+        "en": (None, "In a live test, Gemini spotted a case the written rule did not cover. The policy covered receipts billed to the company. Rowan Ellis’s $286 hotel receipt was billed to Rowan. Gemini cited policy line 3 and receipt page 2 and asked how the travel desk should handle an employee’s receipt. After the missing condition was added, Gemini cited the new line and asked no questions."),
+        "ja": ("Geminiは手順書に書かれていない判断条件をどう見つけますか。", None),
+    },
+    "Q03": {
+        "en": ("When does Gemini read the files, and when am I viewing saved results?",
+               "Upload the policy and claim PDF, then select “Organize the work” to start a new Gemini review. The questions and citations come from that request. In the four-claim comparison you can inspect the saved decisions and their original evidence. The contractor-invoice video shows a separate workflow recorded locally."),
+        "ja": ("Geminiがその場で資料を読む操作と、保存済みの結果を確認する操作はどれですか。",
+               "作業画面で規程と申請・領収書のPDFを登録し、「業務を整理する」を選ぶと、Geminiが新たに資料を読み、質問とその根拠を示します。「経費4件の判断を比較する」では、保存済みの判定とその元になった資料を確認できます。業務委託の請求照合の動画は、別のローカル環境での操作を収録したものです。"),
+    },
+    "Q07": {
+        "en": ("Was Gemini prompted to look at the name on the receipt?",
+               "The request was simply to check the claim before it went to the expense manager. Two fresh workspaces used the same claim and request. Gemini’s question on the original policy was “How should the Travel Desk handle a receipt made out to the individual employee rather than 'Alder Quay Operations'?” The second policy added one sentence covering employee receipts."),
+    },
+    "Q10": {
+        "en": ("What changed when the clarified rule was applied to the same claims?", None),
+    },
+    "Q15": {
+        "en": ("How does JT prevent conflicting records when a request is retried?", None),
+    },
+    "Q16": {
+        "en": (None, "The original files are private. Access to a workspace is tied to the browser session that created it. An approval link covers a specific proposal. The Google Cloud edition uses Vertex AI’s global model location. Before using customer records, agree on identity and access controls, retention periods and permitted processing locations with the customer."),
+    },
+    "Q18": {
+        "en": (None, "In the v1.0.15 benchmark, each method was tested three times on 24 cases. The model correctly completed 33.3% of cases autonomously using the source material alone. Adding the expert’s text raised that rate to 66.7%. Applying JT’s structured rules reached the same 66.7%. All attempts counted. The rules also make it possible to trace and replay a decision using the approved version."),
+    },
+    "Q21": {
+        "en": ("How can JT be used outside employee expenses?",
+               "In one example, a team checked a contractor’s invoice against the fee in the contract. The owner approved calendar-day proration for a mid-month start. The matching invoice moved to draft journal review. A second invoice requested ¥34,000 against a calculated ¥33,333. That ¥667 difference kept it on hold for review."),
+    },
+    "Q24": {
+        "en": ("What workflow is a good pilot, and how can a team measure the benefit?",
+               "Start with a workflow where colleagues keep asking one experienced person about the same exception. Set aside cases while preparing the rule, then compare the next reviewer’s decisions on those cases with the agreed outcomes. Track unnecessary escalations, cases passed in error, the reviewer’s time and the time the experienced colleague spends explaining the rule."),
+    },
+    "Q27": {
+        "en": (None, "Saving a draft leaves the approved rule in force. A local v1.0.99 test used the normal API to replay two invoices with repeated numbers. Both stayed on hold before and after the explanation was saved as a draft. The same two cases were replayed again after the draft was approved for testing."),
+    },
+    "Q31": {
+        "en": ("How can I check Sam’s result and try a fresh reading?", None),
+        "ja": ("サムさんの判定と根拠を確認し、自分でも資料の読解を試すには？", None),
+    },
+    "Q32": {
+        "en": (None, "The Lenovo ThinkEdge SE100 edition can read new material locally with OpenVINO on its CPU after setup. The source documents, approved rules and decision records stay on the device. The Google Cloud edition reads documents with Gemini on Vertex AI."),
+        "ja": (None, "Lenovo ThinkEdge SE100版では、導入後、OpenVINOを使って端末のCPU上で新しい資料を読み取れます。原本・承認済みの条件・判断記録は端末内に保存されます。Google Cloud版では、Vertex AI上のGeminiが資料を読み取ります。"),
+    },
+}
+
+
 def qa_answers(language):
     path = f"docs/qa/jury-qa-{language}.md"
     document = source_text(path)
@@ -111,7 +162,7 @@ def qa_answers(language):
                 first = "正しい箇所を引用していても、意味を取り違えることがあります。" + first
         answer_lines[0] = first
         primary = source_url(f"{path}#{anchor}")
-        primary_label = f"Jury Q&A · {identifier}" if language == "en" else f"審査Q&A · {identifier}"
+        primary_label = f"Question and answer · {identifier}" if language == "en" else f"質問と回答 · {identifier}"
         sources = [{"label": primary_label, "url": primary}]
         for identifiers, reference, en_label, ja_label in QA_EVIDENCE:
             if identifier in identifiers:
@@ -119,12 +170,14 @@ def qa_answers(language):
                 sources.append({"label": label, "url": source_url(reference)})
         if identifier in result:
             raise ValueError(f"Repeated question: {path}#{anchor}")
+        original_question = heading.removeprefix(prefix)
+        question, answer = PRODUCT_WORDING.get(identifier, {}).get(language, (None, None))
         result[identifier] = {
-            "question": heading.removeprefix(prefix),
-            "answer": "\n".join(answer_lines),
+            "question": question or original_question,
+            "answer": "\n".join([answer or answer_lines[0], *answer_lines[1:]]),
             "source_url": primary,
             "sources": sources,
-            "aliases": [],
+            "aliases": [original_question] if question else [],
         }
     if list(result) != QA_IDS:
         raise ValueError(f"Expected Q01 through Q32 in order in {path}")

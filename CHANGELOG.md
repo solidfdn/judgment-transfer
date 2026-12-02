@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.105 — 2 December 2026 (JST)
+
+- Find answers by task, including uploading documents, approving conditions and comparing decisions.
+- Open the cited passage or original file inside JT, in the same tab as the answer.
+- Follow the English and Japanese product guides to the same answers and evidence.
+
 ## 1.0.104 — 2 December 2026 (JST)
 
 - Open Ask JT directly from the workspace or expense walkthrough, with the current work available in its original tab.
