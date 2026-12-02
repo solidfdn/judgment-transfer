@@ -404,6 +404,22 @@ COMMERCIAL_PRICE = re.compile(
     r"\b(?:subscri(?:be|ption)|licen[cs](?:e|ing)|monthly|annual|per (?:seat|month|year)|pricing plan)\b"
     r"|月額|年額|月々|料金プラン|ライセンス|サブスク|サービス.{0,3}いくら|契約料金"
 )
+NOTEBOOKLM = re.compile(r"(?<![a-z0-9])notebook\s*lm(?![a-z0-9])|ノートブック\s*(?:lm|エルエム)")
+JT_NAME = re.compile(r"(?<![a-z0-9])jt(?![a-z0-9])|judgment transfer")
+PRODUCT_COMPARISON = re.compile(
+    r"\bdiffer\w* (?:from|than|to|between)|\b(?:differ|compare)\s*[?.!]*$|\bcompare (?:to|with|jt|notebook|judgment transfer)|"
+    r"\bcompared (?:to|with)|\bversus\b|\bvs\b|instead of|rather than|\b(?:choose|use|prefer).{0,25}\bover\b"
+    r"|違[いう]|異な|比較|比べ|代わり"
+)
+COMPETITOR_DETAIL = re.compile(
+    r"\b(?:cost\w*|pric\w*|cheap\w*|fast\w*|speed|accur\w*|limit\w*|integrat\w*|privacy|security)\b"
+    r"|料金|価格|費用|安い|速[さい]|精度|上限|連携|プライバシー|セキュリティ"
+)
+FIRST_USE = re.compile(r"first[- ]time|new to (?:jt|the app)|walkthrough|初めて|初回|実演|デモ")
+OPEN_ORIGINAL_RECEIPT = re.compile(
+    r"\b(?:open|view|see|inspect|find|locate) (?:the |an? )?original (?:hotel )?receipt\b(?!\s+(?:number|amount|date|total))"
+    r"|(?:領収書の原本|元の領収書|原本の領収書)(?:は|を|って|が)?\s*(?:どこ|どの画面|どう.{0,5}(?:開|見))"
+)
 ID = re.compile(r"[qgek][0-9]{1,3}", re.I)
 
 # Deictic questions provide no identity for a particular amount or difference.
@@ -846,6 +862,11 @@ def answer(question, language="en"):
             if invoice_rate in ("K115", "K119"):
                 return result([invoice_rate], concept=True)
         return result()
+    if NOTEBOOKLM.search(query):
+        # The guide describes JT's workflow. It has no NotebookLM support or benchmark data.
+        if JT_NAME.search(query) and PRODUCT_COMPARISON.search(query) and not COMPETITOR_DETAIL.search(query):
+            return result(["Q04"], concept=True)
+        return result()
     if re.search(r"\b(?:gold|crude oil|bitcoin) (?:cost|price)|price of (?:gold|crude oil|bitcoin)|金相場|原油価格", query):
         return result()
     exact = _exact(query, entries, _terms(query))
@@ -870,6 +891,11 @@ def answer(question, language="en"):
     sam = re.search(r"(?<![a-z])sam(?![a-z])|サム", query)
     rowan = re.search(r"(?<![a-z])rowan(?![a-z])|ローワン", query)
     contrast = re.search(r"compar|differ|versus|instead|separate|confus|contrast|違い|違う|別の|混同|比較", query)
+    if (FIRST_USE.search(query) and OPEN_ORIGINAL_RECEIPT.search(query) and not rowan
+            and not any(re.search(pattern, query) for _, pattern in _EXPENSE_CASES)):
+        own_file = re.search(r"\b(?:my|our) (?:own |private )*(?:workspace|receipt|file|upload)|\buploaded\b"
+                             r"|自分の|私の|自社の|登録した|アップロードした", query)
+        return result(["K100" if own_file else "Q31"], concept=True)
     cues = _documented_relation(query, entries, jury_topics(query))
     selected_case = case_topic(query, entries)
     if selected_case and not cues:

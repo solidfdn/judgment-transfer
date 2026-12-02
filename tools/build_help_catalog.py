@@ -51,10 +51,12 @@ QA_EVIDENCE = [
     (("Q06",), "evaluation/finale-recheck.md#L5-L9", "Sam’s receipt and the $1 test", "サムさんの領収書と1ドル差の検証"),
     (("Q02", "Q04", "Q12", "Q14", "Q15", "Q29"), "docs/architecture.md#L21-L27",
      "How an approved version is applied", "承認された版を案件に適用する仕組み"),
-    (("Q09", "Q10", "Q11", "Q17"), "evaluation/finale-recheck.md#L11-L26",
+    (("Q04", "Q09", "Q10", "Q11", "Q17"), "evaluation/finale-recheck.md#L11-L26",
      "Case-by-case results and test conditions", "案件別の結果と検証条件"),
     (("Q13", "Q16"), "docs/architecture.md#L29-L39", "Cloud components and service configuration", "クラウド構成と設定"),
     (("Q18",), "evaluation/EVALUATION_REPORT.md#L5-L21", "Original three-way evaluation", "3方式の評価結果"),
+    (("Q19",), "app/web/handoff/owner.js#L12-L22", "How the owner sends a case and compares the returned answer",
+     "案件を後任に渡し、返された回答を照合する手順"),
     (("Q21",), "docs/screenshots/README.md#L32-L38", "Contractor invoice demonstration", "業務委託の請求照合の実演"),
     (("Q25", "Q27", "Q28"), "tests/test_contrast_question.py#L61-L84",
      "Two invoices before and after approval", "請求書2件で承認の前後を確認するテスト"),
@@ -67,8 +69,28 @@ QA_EVIDENCE = [
 # help, keeping the original questions searchable and their citations unchanged.
 PRODUCT_WORDING = {
     "Q01": {
-        "en": (None, "In a live test, Gemini spotted a case the written rule did not cover. The policy covered receipts billed to the company. Rowan Ellis’s $286 hotel receipt was billed to Rowan. Gemini cited policy line 3 and receipt page 2 and asked how the travel desk should handle an employee’s receipt. After the missing condition was added, Gemini cited the new line and asked no questions."),
-        "ja": ("Geminiは手順書に書かれていない判断条件をどう見つけますか。", None),
+        "en": (None,
+               "In a live review, the only request was to check Rowan Ellis’s $286 hotel claim before it reached the expense manager. "
+               "Gemini cited policy line 3, which covers company-addressed receipts, and receipt page 2, which shows Rowan as the addressee. "
+               "It asked how to handle that exception. "
+               "A second workspace used the same claim and a policy with one sentence added. "
+               "Gemini cited the new condition and returned no questions."),
+        "ja": ("Geminiは手順書に書かれていない判断条件をどう見つけますか。",
+               "「上長に回す前に宿泊費申請の書類を確認する」とだけ依頼しました。"
+               "Geminiは、会社宛ての領収書を扱う規程3行目と、宛名がローワンさん本人になっている286ドルの領収書2ページ目を示し、本人宛てならどう扱うかを質問しました。"
+               "別の作業画面で同じ申請書を使い、規程に条件を1文加えると、その行を引用し、質問は0件になりました。"),
+    },
+    "Q02": {
+        "en": (None,
+               "JT helps someone taking over a job decide when they can proceed and when to ask an experienced colleague. "
+               "For example, an expense reviewer may need to know whether an employee-addressed receipt can go to the manager. "
+               "The task owner explains the conditions, a designated person approves them, and the next reviewer can check the conditions and their source. "
+               "The manager still approves spending."),
+        "ja": (None,
+               "後任が、そのつど経験者に聞いていた判断を引き継ぐための仕組みです。"
+               "たとえば、本人宛ての領収書を上長に回してよいか迷う場合、経験者が受け付ける条件を説明し、指定された承認者がその版を承認します。"
+               "後任は次の申請で条件と根拠を確認できます。"
+               "支出を承認するのは上長です。"),
     },
     "Q03": {
         "en": ("When does Gemini read the files, and when am I viewing saved results?",
@@ -76,12 +98,39 @@ PRODUCT_WORDING = {
         "ja": ("Geminiがその場で資料を読む操作と、保存済みの結果を確認する操作はどれですか。",
                "作業画面で規程と申請・領収書のPDFを登録し、「業務を整理する」を選ぶと、Geminiが新たに資料を読み、質問とその根拠を示します。「経費4件の判断を比較する」では、保存済みの判定とその元になった資料を確認できます。業務委託の請求照合の動画は、別のローカル環境での操作を収録したものです。"),
     },
+    "Q04": {
+        "en": (None,
+               "JT shows which decisions change when an experienced person explains an exception. "
+               "Gemini brings the relevant passages together and asks about the gap. "
+               "Once the explanation is approved, JT applies the original and revised rules to the same confirmed facts. "
+               "In the four-claim comparison only Sam moved to manager review. "
+               "Jordan still needed a receipt, and Taylor’s changed stay still needed a manager’s decision."),
+        "ja": (None,
+               "JTでは、経験者が例外の扱いを説明したことで、どの案件の判断が変わったかを確かめられます。"
+               "Geminiが資料の該当箇所を示し、判断に足りない条件を尋ねます。"
+               "説明が承認されたら、同じ案件に変更前後の条件を適用できます。"
+               "経費4件ではサムさんだけが上長の確認に進み、ジョーダンさんは領収書待ち、テイラーさんの日程変更は上長の判断待ちのままでした。"),
+    },
     "Q07": {
         "en": ("Was Gemini prompted to look at the name on the receipt?",
                "The request was simply to check the claim before it went to the expense manager. Two fresh workspaces used the same claim and request. Gemini’s question on the original policy was “How should the Travel Desk handle a receipt made out to the individual employee rather than 'Alder Quay Operations'?” The second policy added one sentence covering employee receipts."),
     },
     "Q10": {
         "en": ("What changed when the clarified rule was applied to the same claims?", None),
+    },
+    "Q13": {
+        "en": (None,
+               "Follow a single claim. "
+               "Cloud Run accepts the upload and stores the original in private Cloud Storage. "
+               "Cloud Tasks queues the review. "
+               "A Cloud Run worker sends the material to Gemini 3.5 Flash on Vertex AI and checks the cited locations. "
+               "Once a person approves the conditions and confirms the facts, the rule engine applies that version. "
+               "Firestore Native saves the new case state and its execution receipt together."),
+        "ja": (None,
+               "1件の申請を例にすると、Cloud Runが登録を受け付け、原本を非公開のCloud Storageに保存します。"
+               "Cloud Tasksが読解依頼を受け付け、Cloud RunのワーカーがVertex AI上のGemini 3.5 Flashに資料を渡して、返された引用箇所を照合します。"
+               "人が条件を承認し、案件の事実を確定すると、ルールエンジンがその版を適用します。"
+               "Firestore Nativeは案件の新しい状態と実行記録を同時に保存します。"),
     },
     "Q15": {
         "en": ("How does JT prevent conflicting records when a request is retried?", None),
@@ -92,20 +141,51 @@ PRODUCT_WORDING = {
     "Q18": {
         "en": (None, "In the v1.0.15 benchmark, each method was tested three times on 24 cases. The model correctly completed 33.3% of cases autonomously using the source material alone. Adding the expert’s text raised that rate to 66.7%. Applying JT’s structured rules reached the same 66.7%. All attempts counted. The rules also make it possible to trace and replay a decision using the approved version."),
     },
+    "Q19": {
+        "en": (None,
+               "The owner sends an unfamiliar case file and a link to the response page. "
+               "Before seeing JT’s result, the next reviewer uses the supplied facts, approved conditions and cited passages to choose an action and explain why. "
+               "They return the response file. JT compares their choice with the approved rule. "
+               "The owner reads the reason to see whether both people relied on the same detail."),
+        "ja": (None,
+               "引き継ぎ元は、後任が初めて見る案件のファイルと回答ページのリンクを渡します。"
+               "後任はJTの判定を見る前に、案件の事実、承認済み条件、引用箇所を読み、回答ページで次の対応と理由を入力し、保存した回答ファイルを返します。"
+               "JTが選ばれた対応を承認済み条件による判定と照合します。"
+               "引き継ぎ元は、後任がどこに着目したかを理由から確認できます。"),
+    },
     "Q21": {
         "en": ("How can JT be used outside employee expenses?",
                "In one example, a team checked a contractor’s invoice against the fee in the contract. The owner approved calendar-day proration for a mid-month start. The matching invoice moved to draft journal review. A second invoice requested ¥34,000 against a calculated ¥33,333. That ¥667 difference kept it on hold for review."),
     },
     "Q24": {
         "en": ("What workflow is a good pilot, and how can a team measure the benefit?",
-               "Start with a workflow where colleagues keep asking one experienced person about the same exception. Set aside cases while preparing the rule, then compare the next reviewer’s decisions on those cases with the agreed outcomes. Track unnecessary escalations, cases passed in error, the reviewer’s time and the time the experienced colleague spends explaining the rule."),
+               "Start where similar cases have led to different decisions or the same exception keeps going back to one person. "
+               "Agree on reference decisions and reasons with the owner. Set aside cases before writing the rule. "
+               "Compare the current handover with JT on comparable cases each successor has not seen. "
+               "Count cases passed in error and unnecessary escalations separately. "
+               "Record both the successor’s time and the experienced colleague’s time."),
+        "ja": (None,
+               "似た案件で判断が分かれた業務や、同じ例外のたびに一人の経験者に確認している業務から始めます。"
+               "担当者と各案件の判定・理由を決め、一部は条件を作る前に取り分けます。"
+               "現在の引き継ぎ方法とJTで、後任が初めて見る同程度の難しさの案件を扱い、結果を比べます。"
+               "誤って先に進めた件数、不要な照会の件数を分けて数え、後任の確認時間と経験者の対応時間も記録します。"),
     },
     "Q27": {
         "en": (None, "Saving a draft leaves the approved rule in force. A local v1.0.99 test used the normal API to replay two invoices with repeated numbers. Both stayed on hold before and after the explanation was saved as a draft. The same two cases were replayed again after the draft was approved for testing."),
     },
     "Q31": {
-        "en": ("How can I check Sam’s result and try a fresh reading?", None),
-        "ja": ("サムさんの判定と根拠を確認し、自分でも資料の読解を試すには？", None),
+        "en": ("How can I check Sam’s result and try a fresh reading?",
+               "In the four-claim comparison, select Sam Rivera, then “Open claim and hotel receipt (PDF)”. "
+               "Page 1 is his claim and page 2 is the hotel receipt. "
+               "The comparison also shows the owner’s explanation. "
+               "To get a new Gemini reading, start a workspace, upload the procedure and claim PDF, and select “Organize the work”. "
+               "Check the cited line and page against the originals."),
+        "ja": ("サムさんの判定と根拠を確認し、自分でも資料の読解を試すには？",
+               "「経費4件の判断を比較する」でサム・リベラさんを選び、「申請書とホテルの領収書を開く」を押します。"
+               "PDFの1ページ目が申請書、2ページ目が領収書です。"
+               "比較画面では担当者の説明も読めます。"
+               "Geminiに新たに読ませるには、作業画面で規程と申請・領収書のPDFを登録し、「業務を整理する」を選びます。"
+               "示された行とページを原本に照らして確認してください。"),
     },
     "Q32": {
         "en": (None, "The Lenovo ThinkEdge SE100 edition can read new material locally with OpenVINO on its CPU after setup. The source documents, approved rules and decision records stay on the device. The Google Cloud edition reads documents with Gemini on Vertex AI."),

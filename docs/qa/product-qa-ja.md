@@ -31,7 +31,7 @@ JTの操作、承認した条件の使い方、判断結果の確かめ方を260
 
 ### [Q02 · JTは、誰のどんな判断を引き継ぐための仕組みですか。](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q02#ask-jt)
 
-手順書だけでは決められず、後任が経験者に聞いていた判断を引き継ぐための仕組みです。業務担当者が「どの条件なら例外を認めるか」を説明し、Geminiが条件案にまとめます。指定された承認者がその版を承認すると、JTは確認済みの案件情報に適用します。経費の支出を承認するのは上長です。
+後任が、そのつど経験者に聞いていた判断を引き継ぐための仕組みです。たとえば、本人宛ての領収書を上長に回してよいか迷う場合、経験者が受け付ける条件を説明し、指定された承認者がその版を承認します。後任は次の申請で条件と根拠を確認できます。支出を承認するのは上長です。
 
 **根拠** [承認された版を案件に適用する仕組み](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27)
 
@@ -39,9 +39,9 @@ JTの操作、承認した条件の使い方、判断結果の確かめ方を260
 
 ### [Q04 · 文書に答えるAIや既存のルールエンジンに、JTは何を加えますか。](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q04#ask-jt)
 
-経験者が例外の扱いを説明した結果、後任がどの案件を先に進められるようになったかを検証できます。後任は根拠の原文と人が承認した版を開き、同じ案件に説明前後の条件を適用できます。どの判断が変わり、どこに人の確認が残るかが分かります。
+JTでは、経験者が例外の扱いを説明したことで、どの案件の判断が変わったかを確かめられます。Geminiが資料の該当箇所を示し、判断に足りない条件を尋ねます。説明が承認されたら、同じ案件に変更前後の条件を適用できます。経費4件ではサムさんだけが上長の確認に進み、ジョーダンさんは領収書待ち、テイラーさんの日程変更は上長の判断待ちのままでした。
 
-**根拠** [承認された版を案件に適用する仕組み](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27)
+**根拠** [承認された版を案件に適用する仕組み](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27) · [案件別の結果と検証条件](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L11-L26)
 
 <a id="q21"></a>
 
@@ -65,7 +65,7 @@ JTの操作、承認した条件の使い方、判断結果の確かめ方を260
 
 ### [Q24 · どのような現場で試し、導入効果を何で測りますか。](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q24#ask-jt)
 
-同じ例外が起きるたびに特定の経験者に確認している業務チームから始めます。条件を作る際に使わなかった案件を後任に任せ、事前に合意した判定と照合します。不要な照会だけでなく、誤って先に進めた件数、後任の確認時間、経験者の説明にかかった時間も測ります。
+似た案件で判断が分かれた業務や、同じ例外のたびに一人の経験者に確認している業務から始めます。担当者と各案件の判定・理由を決め、一部は条件を作る前に取り分けます。現在の引き継ぎ方法とJTで、後任が初めて見る同程度の難しさの案件を扱い、結果を比べます。誤って先に進めた件数、不要な照会の件数を分けて数え、後任の確認時間と経験者の対応時間も記録します。
 
 **根拠** [質問と回答 · Q24](jury-qa-ja.md#q24)
 
@@ -485,7 +485,7 @@ MP4は10 MiB以下、再生時間が0秒より長く60秒以下で、映像ト�
 
 ### [Q01 · Geminiは手順書に書かれていない判断条件をどう見つけますか。](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q01#ask-jt)
 
-実機では、領収書を規程と照合し、扱いが書かれていないケースを特定しました。規程3行目は会社宛の領収書だけを扱い、領収書2ページ目の宛名は、286ドルを支払ったローワンさん本人でした。Geminiはこの2か所を示して本人宛ならどう扱うかを尋ねました。規程に条件を一文加えると、その行を引用し、質問は0件になりました。
+「上長に回す前に宿泊費申請の書類を確認する」とだけ依頼しました。Geminiは、会社宛ての領収書を扱う規程3行目と、宛名がローワンさん本人になっている286ドルの領収書2ページ目を示し、本人宛てならどう扱うかを質問しました。別の作業画面で同じ申請書を使い、規程に条件を1文加えると、その行を引用し、質問は0件になりました。
 
 **根拠** [ローワンさんの2件の読解記録](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/rowan-review.json#L1-L75) · [元の出張旅費規程（3行目）](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/rowan-review.json#L11-L15) · [ローワンさんの領収書（2ページ目）](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/AQ-4176.pdf)
 
@@ -777,9 +777,9 @@ JTは承認依頼、元の版、案の内容、根拠資料の版を現在の状
 
 ### [Q19 · 後任に判断のポイントが伝わったか、どう確かめられますか。](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q19#ask-jt)
 
-後任は、新しい案件について、JTの判定を見る前に次の対応を選び、その理由を書きます。手元には案件の事実、承認済みの手順、根拠の引用箇所があります。JTが後任の選んだ対応と承認済み条件による判定を照合します。引き継ぎ元は、結論が一致したかに加え、理由を原資料と見比べ、同じ条件に着目したかを確認できます。
+引き継ぎ元は、後任が初めて見る案件のファイルと回答ページのリンクを渡します。後任はJTの判定を見る前に、案件の事実、承認済み条件、引用箇所を読み、回答ページで次の対応と理由を入力し、保存した回答ファイルを返します。JTが選ばれた対応を承認済み条件による判定と照合します。引き継ぎ元は、後任がどこに着目したかを理由から確認できます。
 
-**根拠** [質問と回答 · Q19](jury-qa-ja.md#q19)
+**根拠** [案件を後任に渡し、返された回答を照合する手順](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/web/handoff/owner.js#L12-L22)
 
 <a id="q25"></a>
 
@@ -1017,9 +1017,9 @@ Jordanさんの添付を予約確認書だけの資料に差し替え、条件�
 
 ### [Q31 · サムさんの判定と根拠を確認し、自分でも資料の読解を試すには？](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q31#ask-jt)
 
-公開画面の「経費4件の判断を比較する」でサムさんを選ぶと、元の領収書と担当者の説明を確認できます。新たに読解を試すには、新しい作業画面で規程と申請・領収書のPDFを登録し、「業務を整理する」を実行します。公開のサンプル資料を使い、出た質問と、根拠として示された原文を照合できます。
+「経費4件の判断を比較する」でサム・リベラさんを選び、「申請書とホテルの領収書を開く」を押します。PDFの1ページ目が申請書、2ページ目が領収書です。比較画面では担当者の説明も読めます。Geminiに新たに読ませるには、作業画面で規程と申請・領収書のPDFを登録し、「業務を整理する」を選びます。示された行とページを原本に照らして確認してください。
 
-**根拠** [各実演の確認方法](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/distribution.md#L22-L31)
+**根拠** [各実演の確認方法](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/distribution.md#L22-L31) · [サムさんの元の領収書（2ページ目）](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/web/samples/receipts/USD-261002.pdf)
 
 <a id="k001"></a>
 
@@ -2097,7 +2097,7 @@ Geminiの役目は、判断条件を作る前に資料を読み、担当者に�
 
 ### [Q13 · Google Cloudの各サービスは、何を担当していますか。](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q13#ask-jt)
 
-Cloud Run上で、作業画面、資料の読解を処理するプログラム、承認済み条件を適用するルールエンジンが動きます。原本は非公開のCloud Storageに保存し、Cloud Tasksが読解依頼を受け付け、処理担当に渡します。Vertex AI上のGemini 3.5 Flashが資料を読み、判断条件の案を作ります。FirestoreのNativeモードに、承認した版、案件の状態、実行記録を保存します。
+1件の申請を例にすると、Cloud Runが登録を受け付け、原本を非公開のCloud Storageに保存します。Cloud Tasksが読解依頼を受け付け、Cloud RunのワーカーがVertex AI上のGemini 3.5 Flashに資料を渡して、返された引用箇所を照合します。人が条件を承認し、案件の事実を確定すると、ルールエンジンがその版を適用します。Firestore Nativeは案件の新しい状態と実行記録を同時に保存します。
 
 **根拠** [クラウド構成と設定](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L29-L39)
 

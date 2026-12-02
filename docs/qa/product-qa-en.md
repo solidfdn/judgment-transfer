@@ -31,7 +31,7 @@ Explore 260 questions about using JT, applying approved rules and checking the r
 
 ### [Q02 · Whose judgment does JT help pass on?](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q02#ask-jt)
 
-It helps an experienced colleague pass an unwritten decision on to the next reviewer. The task owner explains when an exception is acceptable. Gemini helps draft the rule. A designated person approves it, and JT applies that version to confirmed case facts. In the expense workflow, the manager still decides whether to approve spending.
+JT helps someone taking over a job decide when they can proceed and when to ask an experienced colleague. For example, an expense reviewer may need to know whether an employee-addressed receipt can go to the manager. The task owner explains the conditions, a designated person approves them, and the next reviewer can check the conditions and their source. The manager still approves spending.
 
 **Sources** [How an approved version is applied](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27)
 
@@ -39,9 +39,9 @@ It helps an experienced colleague pass an unwritten decision on to the next revi
 
 ### [Q04 · Why use JT alongside a document assistant or a rules engine?](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q04#ask-jt)
 
-JT lets the next reviewer test what changed after an expert explained an exception. They can open the cited passage, see which version a person approved, and test the original and revised rules on the same cases. That shows which cases can move forward and which still need a person.
+JT shows which decisions change when an experienced person explains an exception. Gemini brings the relevant passages together and asks about the gap. Once the explanation is approved, JT applies the original and revised rules to the same confirmed facts. In the four-claim comparison only Sam moved to manager review. Jordan still needed a receipt, and Taylor’s changed stay still needed a manager’s decision.
 
-**Sources** [How an approved version is applied](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27)
+**Sources** [How an approved version is applied](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L21-L27) · [Case-by-case results and test conditions](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/evaluation/finale-recheck.md#L11-L26)
 
 <a id="q21"></a>
 
@@ -65,7 +65,7 @@ Start with one recurring decision, its source documents, a few cases and someone
 
 ### [Q24 · What workflow is a good pilot, and how can a team measure the benefit?](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q24#ask-jt)
 
-Start with a workflow where colleagues keep asking one experienced person about the same exception. Set aside cases while preparing the rule, then compare the next reviewer’s decisions on those cases with the agreed outcomes. Track unnecessary escalations, cases passed in error, the reviewer’s time and the time the experienced colleague spends explaining the rule.
+Start where similar cases have led to different decisions or the same exception keeps going back to one person. Agree on reference decisions and reasons with the owner. Set aside cases before writing the rule. Compare the current handover with JT on comparable cases each successor has not seen. Count cases passed in error and unnecessary escalations separately. Record both the successor’s time and the experienced colleague’s time.
 
 **Sources** [Question and answer · Q24](jury-qa-en.md#q24)
 
@@ -485,7 +485,7 @@ The workspace rejects .xlsx and .xls workbooks. Export the relevant cells with t
 
 ### [Q01 · Can Gemini find a decision rule that the procedure never states?](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q01#ask-jt)
 
-In a live test, Gemini spotted a case the written rule did not cover. The policy covered receipts billed to the company. Rowan Ellis’s \$286 hotel receipt was billed to Rowan. Gemini cited policy line 3 and receipt page 2 and asked how the travel desk should handle an employee’s receipt. After the missing condition was added, Gemini cited the new line and asked no questions.
+In a live review, the only request was to check Rowan Ellis’s \$286 hotel claim before it reached the expense manager. Gemini cited policy line 3, which covers company-addressed receipts, and receipt page 2, which shows Rowan as the addressee. It asked how to handle that exception. A second workspace used the same claim and a policy with one sentence added. Gemini cited the new condition and returned no questions.
 
 **Sources** [Rowan’s two review records](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/rowan-review.json#L1-L75) · [Original travel procedure, line 3](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/rowan-review.json#L11-L15) · [Rowan’s original receipt, page 2](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/AQ-4176.pdf)
 
@@ -777,9 +777,9 @@ JT copies the chosen historical version into a new next version and records whic
 
 ### [Q19 · How can the team check what the next reviewer understood?](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q19#ask-jt)
 
-The next reviewer decides a fresh case and gives a reason before seeing JT’s result. They receive the case facts, the approved procedure and its cited passages. JT compares their chosen action with the action the approved rule gives for that case. The task owner reads their reason alongside the source to see whether they relied on the same condition.
+The owner sends an unfamiliar case file and a link to the response page. Before seeing JT’s result, the next reviewer uses the supplied facts, approved conditions and cited passages to choose an action and explain why. They return the response file. JT compares their choice with the approved rule. The owner reads the reason to see whether both people relied on the same detail.
 
-**Sources** [Question and answer · Q19](jury-qa-en.md#q19)
+**Sources** [How the owner sends a case and compares the returned answer](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/web/handoff/owner.js#L12-L22)
 
 <a id="q25"></a>
 
@@ -1017,9 +1017,9 @@ Taylor Brooks: Before the clarification: Changed stay requires review, After the
 
 ### [Q31 · How can I check Sam’s result and try a fresh reading?](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q31#ask-jt)
 
-Open the four-claim comparison, choose Sam and inspect the receipt and the owner’s explanation. To test a fresh reading, open a new workspace, upload the procedure and claim PDF, then choose “Organize the work.” The public starter kits include files you can use. Compare the question with the source passages it cites.
+In the four-claim comparison, select Sam Rivera, then “Open claim and hotel receipt (PDF)”. Page 1 is his claim and page 2 is the hotel receipt. The comparison also shows the owner’s explanation. To get a new Gemini reading, start a workspace, upload the procedure and claim PDF, and select “Organize the work”. Check the cited line and page against the originals.
 
-**Sources** [Where to inspect each demonstration](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/distribution.md#L22-L31)
+**Sources** [Where to inspect each demonstration](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/distribution.md#L22-L31) · [Sam’s original receipt, page 2](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/app/web/samples/receipts/USD-261002.pdf)
 
 <a id="k001"></a>
 
@@ -2085,7 +2085,7 @@ One person’s view does not automatically become the team rule. First identify 
 
 ### [Q13 · How do the Google Cloud services work together?](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q13#ask-jt)
 
-Cloud Run hosts the workspace, review worker and rule engine. Cloud Storage holds the original files in a private bucket. Cloud Tasks queues the review. Gemini 3.5 Flash on Vertex AI reads the material and helps draft the conditions. Firestore in Native mode records approved versions, case states and execution receipts.
+Follow a single claim. Cloud Run accepts the upload and stores the original in private Cloud Storage. Cloud Tasks queues the review. A Cloud Run worker sends the material to Gemini 3.5 Flash on Vertex AI and checks the cited locations. Once a person approves the conditions and confirms the facts, the rule engine applies that version. Firestore Native saves the new case state and its execution receipt together.
 
 **Sources** [Cloud components and service configuration](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L29-L39)
 

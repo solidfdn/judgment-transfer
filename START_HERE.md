@@ -9,6 +9,8 @@
 | Have Gemini review a new file | [Open a workspace](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en#workbench) and follow the steps below. |
 | Try another job with documents supplied | [Choose a starter kit](https://judgment-transfer-unql76xapq-an.a.run.app/help/starter-kits?lang=en). Invoice routing and meeting-room key return each include procedures, cases and the owner’s explanation. |
 
+To read the evidence using a keyboard, press Tab when Help opens and choose **Skip to content**. Open **Browse questions by topic**, choose a topic and a question, then select its source. **Back to the answer** returns to the question.
+
 ## Work with your own materials
 
 1. Under **What decision does your team need to make?**, describe the task and the outcome. Select **Upload file** to add the procedure. You can also enter the owner’s account under **How the task owner decides** and select **Add explanation**.

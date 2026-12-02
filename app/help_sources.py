@@ -12,7 +12,7 @@ CATALOG = STORE / "index.json"
 REVISION = "235425cad2a3669573c23bae12e4ce6b784effdc"
 PREFIX = f"https://github.com/solidfdn/judgment-transfer/blob/{REVISION}/"
 
-# Include the originals a reader needs to inspect the three common examples.
+# Original files that readers can inspect alongside a question.
 ADDITIONAL_SOURCES = {
     "Q01": [
         ("docs/qa/rowan-review.json#L11-L15", "Original travel procedure, line 3", "元の出張旅費規程（3行目）"),
@@ -21,6 +21,9 @@ ADDITIONAL_SOURCES = {
     "Q06": [
         ("app/web/samples/receipts/USD-261002.pdf", "Sam’s original receipt, page 2", "サムさんの元の領収書（2ページ目）"),
         ("docs/screenshots/06-changed-amount-en.jpg", "Document review of the changed amount", "金額変更後の読解結果"),
+    ],
+    "Q31": [
+        ("app/web/samples/receipts/USD-261002.pdf", "Sam’s original receipt, page 2", "サムさんの元の領収書（2ページ目）"),
     ],
 }
 

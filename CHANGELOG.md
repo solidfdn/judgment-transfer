@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.106 — 2 December 2026 (JST)
+
+- Trace an expense decision from the original documents to the approved condition and the result for the next reviewer. The bilingual guides include the policy before and after the clarification and both recorded reviews.
+- Find the relevant help answer when comparing JT with a document assistant or looking for the original receipt.
+
 ## 1.0.105 — 2 December 2026 (JST)
 
 - Find answers by task, including uploading documents, approving conditions and comparing decisions.

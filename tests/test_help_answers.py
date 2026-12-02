@@ -54,6 +54,39 @@ class PublicHelp(unittest.TestCase):
                 passage = next(item["ja"] for item in self.catalog["entries"] if item["id"] == key)
                 self.assertEqual(match["answer"], passage["answer"])
 
+    def test_comparing_jt_to_a_document_assistant_returns_only_the_published_jt_workflow(self):
+        for lang, question in (
+            ("en", "How is JT different from NotebookLM?"),
+            ("en", "How do NotebookLM and Judgment Transfer differ?"),
+            ("en", "Why would my team use JT instead of NotebookLM to ask questions about a procedure?"),
+            ("ja", "NotebookLMとJTは何が違うの？"),
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(answer(question, lang)["matches"], answer("Q04", lang)["matches"])
+        for lang, question in (
+            ("en", "How much does NotebookLM cost?"),
+            ("ja", "NotebookLMの料金はいくらですか？"),
+            ("en", "How do I export an audio file in NotebookLM?"),
+            ("en", "How does JT compare to NotebookLM on accuracy?"),
+            ("ja", "NotebookLMとJTの価格の違いは？"),
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(answer(question, lang)["status"], "unavailable")
+
+    def test_opening_an_original_receipt_distinguishes_navigation_from_case_questions(self):
+        for lang, question, expected in (
+            ("en", "How does someone using the app for the first time find the original receipt?", "Q31"),
+            ("ja", "初めて使います。領収書の原本はどこで開けますか？", "Q31"),
+            ("en", "Where can I find the original receipt in my own workspace the first time?", "K100"),
+            ("ja", "初めて使います。私の作業画面に登録した領収書の原本はどこで開けますか？", "K100"),
+            ("en", "Where can I inspect Sam's original evidence?", "K018"),
+            ("ja", "ジェイミーの領収書の本人と会社の支払額はいくらですか？", "Q11"),
+            ("en", "Was Gemini told in advance to check who Rowan's receipt was addressed to?", "Q07"),
+            ("ja", "ローワンの宿泊申請で、規程の抜けに気づいた手がかりはどこですか？", "Q01"),
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(answer(question, lang)["matches"], answer(expected, lang)["matches"])
+
     def test_oral_paraphrases_disambiguate_product_use_sources_and_rule_changes(self):
         cases = {
             "Q01": ("Geminiは未記載の条件に気づけたのか", "Can Gemini detect a missing decision condition?",

@@ -21,7 +21,9 @@ These 32 questions cover reading documents, approving conditions, comparing case
 
 ### Q01. Can Gemini find a decision rule that the procedure never states?
 
-**In a live test, Gemini spotted a case the written rule did not cover.** The policy covered receipts billed to the company. Rowan Ellis’s $286 hotel receipt was billed to Rowan. Gemini cited policy line 3 and receipt page 2 and asked how the travel desk should handle an employee’s receipt. After the missing condition was added, Gemini cited the new line and asked no questions.
+**Gemini identified an exception and asked the owner how to handle it.** The submitted task was simply to review a hotel claim before sending it to the expense manager. The policy’s third line covered receipts billed to the company. Page 2 of Rowan Ellis’s $286 claim showed a receipt billed to Rowan. Gemini cited both places and asked what to do. In a second workspace, the same claim was submitted with one sentence added to the policy. Gemini cited the new condition and returned no questions.
+
+[Original procedure](rowan-travel-procedure-original.txt) · [Procedure with one sentence added](rowan-travel-procedure-clarified.txt) · [Rowan’s claim and receipt](AQ-4176.pdf) · [Both review records](rowan-review.json)
 
 [Open the answer and its sources in JT](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q01#ask-jt)
 
@@ -29,7 +31,7 @@ These 32 questions cover reading documents, approving conditions, comparing case
 
 ### Q02. Whose judgment does JT help pass on?
 
-**It helps an experienced colleague pass an unwritten decision on to the next reviewer.** The task owner explains when an exception is acceptable. Gemini helps draft the rule. A designated person approves it, and JT applies that version to confirmed case facts. In the expense workflow, the manager still decides whether to approve spending.
+**It helps a person taking over a job make a decision that used to require a call to an experienced colleague.** For example, an expense reviewer needs to know whether a receipt made out to an employee can go to the manager. The task owner explains when it can, a designated approver confirms the conditions, and the next reviewer can check both the rule and its source. The manager keeps authority to approve the expense.
 
 [Open the answer and its sources in JT](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q02#ask-jt)
 
@@ -45,7 +47,9 @@ These 32 questions cover reading documents, approving conditions, comparing case
 
 ### Q04. Why use JT alongside a document assistant or a rules engine?
 
-**JT lets the next reviewer test what changed after an expert explained an exception.** They can open the cited passage, see which version a person approved, and test the original and revised rules on the same cases. That shows which cases can move forward and which still need a person.
+**The team can see exactly which decisions change when a person explains an exception.** Gemini connects a passage in the procedure to the case document and asks the owner about the gap. Once the owner’s explanation is approved, JT applies both rule versions to the same confirmed facts. In the four-claim comparison, only Sam moved to manager review. Jordan still needed a receipt, and Taylor’s changed stay still needed a manager’s decision.
+
+[Compare the four claims](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#2)
 
 [Open the answer and its sources in JT](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q04#ask-jt)
 
@@ -74,8 +78,6 @@ These 32 questions cover reading documents, approving conditions, comparing case
 ### Q07. Was Gemini prompted to look at the name on the receipt?
 
 **The request was simply to check the claim before it went to the expense manager.** Two fresh workspaces used the same claim and request. Gemini’s question on the original policy was “How should the Travel Desk handle a receipt made out to the individual employee rather than 'Alder Quay Operations'?” The second policy added one sentence covering employee receipts.
-Company receipts only: Questions: 1, What Gemini cited: Policy line 3 and page 2 of Rowan Ellis’s claim PDF
-Employee receipts covered: Questions: 0, What Gemini cited: Policy line 3 and the new employee-receipt clause on line 6
 
 [Open the answer and its sources in JT](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q07#ask-jt)
 
@@ -145,7 +147,9 @@ The $286 comparison uses SOLIFAN’s first-review outputs and Vertex AI traces f
 
 ### Q13. How do the Google Cloud services work together?
 
-**Cloud Run hosts the workspace, review worker and rule engine.** Cloud Storage holds the original files in a private bucket. Cloud Tasks queues the review. Gemini 3.5 Flash on Vertex AI reads the material and helps draft the conditions. Firestore in Native mode records approved versions, case states and execution receipts.
+**You can follow one claim from its original receipt to the decision record.** Cloud Run accepts the upload and stores the original in private Cloud Storage. Cloud Tasks queues the review. A Cloud Run worker sends the material to Gemini 3.5 Flash on Vertex AI and checks the cited locations. Once a person approves the conditions and confirms the case facts, the rule engine applies that version. Firestore Native saves the new case state and its execution receipt together.
+
+[How a review runs](../architecture.md) · [Review worker](../../app/review_jobs.py) · [Approved-rule engine](../../app/approved_execution.py)
 
 [Open the answer and its sources in JT](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q13#ask-jt)
 
@@ -197,7 +201,9 @@ The $286 comparison uses SOLIFAN’s first-review outputs and Vertex AI traces f
 
 ### Q19. How can the team check what the next reviewer understood?
 
-**The next reviewer decides a fresh case and gives a reason before seeing JT’s result.** They receive the case facts, the approved procedure and its cited passages. JT compares their chosen action with the action the approved rule gives for that case. The task owner reads their reason alongside the source to see whether they relied on the same condition.
+**Give the next reviewer an unfamiliar case and let them choose the next action before seeing JT’s result.** The owner sends a case file and a link to the response page. The recipient uses the supplied facts, approved conditions and cited passages, selects an action, explains why, and returns the response file. JT compares the chosen action with the approved rule. The owner reads the reason to see whether both people relied on the same detail.
+
+[Handover request and response](../../app/web/handoff/owner.js)
 
 [Open the answer and its sources in JT](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q19#ask-jt)
 
@@ -220,7 +226,6 @@ The timing and token-cost estimates come from SOLIFAN’s live review records, 2
 ### Q21. How can JT be used outside employee expenses?
 
 **In one example, a team checked a contractor’s invoice against the fee in the contract.** The owner approved calendar-day proration for a mid-month start. The matching invoice moved to draft journal review. A second invoice requested ¥34,000 against a calculated ¥33,333. That ¥667 difference kept it on hold for review.
-¥90,000 × 15 ÷ 30 = ¥45,000
 
 [Open the answer and its sources in JT](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q21#ask-jt)
 
@@ -246,7 +251,7 @@ The timing and token-cost estimates come from SOLIFAN’s live review records, 2
 
 ### Q24. What workflow is a good pilot, and how can a team measure the benefit?
 
-**Start with a workflow where colleagues keep asking one experienced person about the same exception.** Set aside cases while preparing the rule, then compare the next reviewer’s decisions on those cases with the agreed outcomes. Track unnecessary escalations, cases passed in error, the reviewer’s time and the time the experienced colleague spends explaining the rule.
+**Start where two similar cases led to different decisions, or where the same exception keeps going back to one experienced person.** Agree with the task owner on the correct actions and reasons for a set of cases. Set some aside before writing the rule. Ask successors to decide those cases using the current handover process, then assess the revised process on comparable unseen cases. Count cases passed in error and unnecessary escalations separately. Record how much time the reviewers and the owner each spend. This lets a team judge whether a faster handover also preserves the decisions that matter.
 
 [Open the answer and its sources in JT](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q24#ask-jt)
 
@@ -310,7 +315,9 @@ The timing and token-cost estimates come from SOLIFAN’s live review records, 2
 
 ### Q31. How can I check Sam’s result and try a fresh reading?
 
-**Open the four-claim comparison, choose Sam and inspect the receipt and the owner’s explanation.** To test a fresh reading, open a new workspace, upload the procedure and claim PDF, then choose “Organize the work.” The public starter kits include files you can use. Compare the question with the source passages it cites.
+**To inspect a saved decision, open Sam in the four-claim comparison. To get a new reading, start a workspace and upload the policy and claim PDF.** Select “Organize the work” and check the cited policy line and receipt page against the originals. To try the separate Rowan comparison, use the same task and claim in two new workspaces, changing only the procedure supplied in Q01.
+
+[Sam’s saved result](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#2) · [Sam’s policy](../../app/web/samples/expense_policy.txt) · [Sam’s claim and receipt](../../app/web/samples/receipts/USD-261002.pdf) · [Start a new workspace](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en#workbench) · [Rowan’s inputs](#q01)
 
 [Open the answer and its sources in JT](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q31#ask-jt)
 

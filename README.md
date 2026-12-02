@@ -1,10 +1,18 @@
 # Judgment Transfer — by SOLIFAN
 
-[日本語](README_ja.md) · [Open Judgment Transfer](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en) · [Explore the recorded expense cases](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en) · [Contractor invoices](#contractor-invoices) · [Lenovo ThinkEdge SE100 edition](platforms/thinkedge-se100/README_en.md) · [Help by topic](https://judgment-transfer-unql76xapq-an.a.run.app/help/questions?lang=en) · [Product Q&A in this repository](docs/qa/product-qa-en.md)
+[日本語](README_ja.md)
 
 **How does the next person know when to proceed and when to ask?** A procedure may say how to check a hotel receipt and still leave out what to do when it is addressed to the employee. Judgment Transfer helps a task owner make that judgment explicit. Gemini reads the source material, points to the gap and proposes conditions. A person approves a version. The team can then see exactly which decisions change when those conditions are applied to the same cases.
 
-**On premises with Lenovo ThinkEdge SE100.** The SE100 edition reads new material locally with OpenVINO on the CPU and stores approvals, originals and decisions on the device. [English guide and screens](platforms/thinkedge-se100/README_en.md) · [On-device architecture](platforms/thinkedge-se100/ARCHITECTURE.md) · [Device verification](platforms/thinkedge-se100/VERIFICATION.md)
+[Watch the English demo (3:59)](https://drive.google.com/file/d/1z53xQyP8T3pYBsWoVjkbaXM0YK1THop2/view?usp=sharing) · [Try the live workspace](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en) · [Inspect the evidence](#what-the-evidence-shows)
+
+## What the evidence shows
+
+| Question | What happened | Open the evidence |
+|---|---|---|
+| Can Gemini find an exception that the procedure leaves unstated? | We asked Gemini to check Rowan Ellis’s hotel claim before it went to the expense manager. It cited policy line 3 (company receipts) and receipt page 2 (billed to Rowan), then asked how to handle the gap. With the same claim in a fresh workspace and one sentence added to the policy, the question count fell from one to zero. | [Original policy](docs/qa/rowan-travel-procedure-original.txt) · [Revised policy](docs/qa/rowan-travel-procedure-clarified.txt) · [Claim and receipt](docs/qa/AQ-4176.pdf) · [Both review records](docs/qa/rowan-review.json) |
+| Whose decision changed after the owner clarified the rule? | Of the same four claims, only Sam’s moved from hold to ready for manager review. Of two additional claims held back when the rule was written, one passed the document check and one went back for correction. | [Before and after](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#2) · [Six-claim recheck](evaluation/finale-recheck.md) |
+| Could Gemini detect a change in the receipt itself? | In a separate reading test, the claim stayed at $348 and the employee payment on the receipt changed to $349. Gemini flagged the $1 discrepancy and cited policy line 8. | [Original claim and receipt](app/web/samples/receipts/USD-261002.pdf) · [Changed-amount review](docs/screenshots/06-changed-amount-en.jpg) |
 
 ## How JT handles an expense claim
 
@@ -14,11 +22,11 @@ In a new workspace, the task owner adds the expense policy as a text file and th
 
 ![The policy and supporting PDF uploaded in the workspace before material review](docs/screenshots/00-uploaded-documents.jpg)
 
-Sam Rivera claims **$348**. His hotel receipt shows that he paid the full amount, but it is in his own name. Line 10 of the expense policy leaves that case open. Gemini cites the line and asks when a receipt in the employee’s name can be accepted. [Read the policy at line 10](app/web/samples/expense_policy.txt#L10) · [See Sam’s claim and receipt (PDF)](app/web/samples/receipts/USD-261002.pdf)
+Sam Rivera claims **$348**. His hotel receipt shows that he paid the full amount, but it is in his own name. Line 10 of this demo policy explicitly tells the reviewer to ask the owner how to handle an employee-addressed receipt. Gemini cites that line and asks which conditions would make Sam’s receipt acceptable. [Read the policy at line 10](app/web/samples/expense_policy.txt#L10) · [See Sam’s claim and receipt (PDF)](app/web/samples/receipts/USD-261002.pdf)
 
 ![Gemini’s recorded question about Sam’s receipt, the cited policy passage and the task owner’s answer](docs/screenshots/01-missing-rule.jpg)
 
-The owner confirms that the addressee and guest must match the claimant, the stay dates must match the approved dates, and the employee’s payment must be stated and marked paid. JT records the approver, time and version. In a separate reading check, changing the employee-paid amount on the receipt from $348 to $349 prompted Gemini to flag the **$1 discrepancy** with the claim. [Approval record](docs/screenshots/02-approved-guidance.jpg) · [See the $1 check](docs/screenshots/06-changed-amount-en.jpg)
+The owner confirms that the addressee and guest must match the claimant, the stay dates must match the approved dates, and the employee’s payment must be stated and marked paid. JT records the approver, time and version. [Approval record](docs/screenshots/02-approved-guidance.jpg)
 
 ### What changed for the same four claims?
 
@@ -69,4 +77,16 @@ flowchart TD
 
 A new workflow supplies its own fields, conditions and actions to the same engine. A team can start with one task, have its owner approve the conditions, and test them on additional cases before handing the work to someone else. [Workflow contract](app/contracts/jt_contracts.schema.json)
 
-[Operation and local setup](START_HERE.md) · [Application source](app/) · [Tests](tests/) · [Original evaluation](evaluation/EVALUATION_REPORT.md) · [SOLIFAN](https://www.solid-fdn.co.jp/en/)
+[Questions about the demonstration (English PDF)](docs/qa/JT_Singapore_Jury_QA_EN.pdf) · [Read the questions and follow their sources](docs/qa/jury-qa-en.md)
+
+## Capacity and a first pilot
+
+In a v1.0.84 load test, all 50 simultaneous material reviews completed and passed source-reference checks. The 95th-percentile completion time for the review stage was about 68 seconds. [What the load test measured](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q23#ask-jt)
+
+For a pilot, pick a recurring exception that reviewers take to the same experienced colleague. Use cases on which reviewers disagreed to clarify the rule, and set cases aside for the next reviewer. Compare their decisions with the agreed outcomes. Count cases passed in error and unnecessary escalations, and record time spent by both the reviewer and the colleague explaining the exception. [Pilot measures](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q24#ask-jt)
+
+## On-premises deployment
+
+The Lenovo ThinkEdge SE100 edition reads new material locally with OpenVINO on the CPU and stores approvals, originals and decisions on the device. [English guide and screens](platforms/thinkedge-se100/README_en.md) · [On-device architecture](platforms/thinkedge-se100/ARCHITECTURE.md) · [Device verification](platforms/thinkedge-se100/VERIFICATION.md)
+
+[Help by topic](https://judgment-transfer-unql76xapq-an.a.run.app/help/questions?lang=en) · [Product Q&A](docs/qa/product-qa-en.md) · [Operation and local setup](START_HERE.md) · [Application source](app/) · [Tests](tests/) · [Original evaluation](evaluation/EVALUATION_REPORT.md) · [SOLIFAN](https://www.solid-fdn.co.jp/en/)
