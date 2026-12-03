@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.107 — 3 December 2026 (JST)
+
+- Dictate a question in Japanese or English in Ask JT. Choose the spoken language, record the question, then review and edit the transcript before asking.
+- Cloud Speech-to-Text recognizes short questions using JT vocabulary. The application discards the recording after transcription.
+
 ## 1.0.106 — 2 December 2026 (JST)
 
 - Trace an expense decision from the original documents to the approved condition and the result for the next reviewer. The bilingual guides include the policy before and after the clarification and both recorded reviews.

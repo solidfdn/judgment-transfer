@@ -226,6 +226,8 @@ def create_app(repo=None, adapter=None, blobs=None, testing=False):
     def evaluation_page():return render_template('jt_workspace.html', evaluation=True)
     from help_center import register as register_help
     register_help(app)
+    from help_voice import register as register_help_voice
+    register_help_voice(app, repo)
     @app.get('/review/', strict_slashes=False)
     def review_archive():
         query = urlencode(list(request.args.items(multi=True)))

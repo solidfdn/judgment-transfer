@@ -1,5 +1,5 @@
 {
-  "app_version": "1.0.106",
+  "app_version": "1.0.107",
   "baseline_spec": {
     "path": "baseline/Judgment_Transfer_Development_Spec_v1.0_20261010.docx",
     "sha256": "8585fe58d7fdf3511771c0214e960ee7c4091209f7cf60ab5826ca984fb82e07"
@@ -36,9 +36,9 @@
     "protocol": "APPROVED_RULE_ENGINE_V1"
   },
   "distribution_revision": {
-    "application_code_sha256": "2cf6874c8893055b80b1f6cabc5ae22b47597f553a39b2fbc34f88d23b37809b",
-    "scope": "Bilingual decision evidence, first-reviewer help, original-receipt navigation, and presentation questions with recorded tests.",
-    "source_commit": "87bbc1e8afce84ca2edb612a463ae6aca7e04bc6"
+    "application_code_sha256": "73e8c03bf2983abc46de4e76dd3779b86764a54ba3f9f2086728d6c433c62498",
+    "scope": "Japanese and English voice entry for Ask JT with editable transcripts and bounded short recordings.",
+    "source_commit": "df6dd9d84a6f2271e4933ddb301e5059932d9b6c"
   },
   "fixed": {
     "approval": "explicit human approval, immutable versions, CAS",
@@ -84,7 +84,7 @@
     "report": "evaluation/EVALUATION_REPORT.md"
   },
   "owner": "SOLIFAN",
-  "package_version": "1.0.106",
+  "package_version": "1.0.107",
   "product": "Judgment Transfer",
   "spec_version": "1.0"
 }

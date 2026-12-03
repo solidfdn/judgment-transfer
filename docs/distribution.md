@@ -2,9 +2,9 @@
 
 | What you are checking | Version or location |
 |---|---|
-| Application source in this checkout | **1.0.106** |
-| Repository documentation and tools | **1.0.106** |
-| Application SHA-256 | `2cf6874c8893055b80b1f6cabc5ae22b47597f553a39b2fbc34f88d23b37809b` |
+| Application source in this checkout | **1.0.107** |
+| Repository documentation and tools | **1.0.107** |
+| Application SHA-256 | `73e8c03bf2983abc46de4e76dd3779b86764a54ba3f9f2086728d6c433c62498` |
 | Running public service | [Cloud Run health and version](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/health) |
 
 ## Verify a checkout
@@ -18,6 +18,12 @@ bash jt verify
 Compare the hash above with the public service’s `code_hash` and its `package_version`. The running service reports the hash supplied at deployment. A local simulation started without that setting reports `local-unpackaged`.
 
 To reproduce the digest independently, take the SHA-256 of each file under `app/` (excluding Python bytecode caches), encode the mapping of repository-relative paths to lowercase hexadecimal hashes as UTF-8 JSON with sorted keys and comma/colon separators without spaces, then take its SHA-256. The [distribution manifest](../package-manifest.json) lists the file hashes. It excludes itself and the self-contained installers in `releases/`.
+
+## Release Ask JT voice input
+
+The public Cloud Run release uses the runtime service account to call Speech-to-Text V2. Enable the Speech-to-Text API for the deployment project and give the runtime identity the Speech Client role. The application uses the selected regional endpoint for both English and Japanese.
+
+Stage the reviewed commit with `JT_DEPLOY_PHASE=stage JT_SPEECH_LOCATION=REGION bash tools/deploy_help.sh 1.0.107 COMMIT SHA256`. The script prints the tagged candidate URL and keeps public traffic on the current revision. Test Japanese and English recordings on the candidate, confirm that each transcript is editable, and submit a question. To promote the tested revision, run the same command with `JT_DEPLOY_PHASE=promote`, keeping the region, commit and hash identical.
 
 ## Reproduce a workflow
 

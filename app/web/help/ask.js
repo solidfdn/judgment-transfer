@@ -27,6 +27,12 @@
     history.replaceState(history.state, '', here);
   }
 
+  function fillSuggestedQuestion(text) {
+    query.value = text;
+    query.setCustomValidity('');
+    query.dataset.suggestedQuestion = text;
+  }
+
   function editQuestion() {
     query.focus();
     query.setSelectionRange(query.value.length, query.value.length);
@@ -154,6 +160,7 @@
 
   async function ask(params, previousChoices) {
     document.dispatchEvent(new Event('jt:help-asking'));
+    if (params.q) query.dataset.suggestedQuestion = params.q;
     if (pending) pending.abort();
     const controller = new AbortController();
     pending = controller;
@@ -183,7 +190,7 @@
       } else if (previousChoices && data.status === 'answered') {
         result.append(action(copy.edit, editQuestion));
       }
-      if (params.id && !query.value && data.status === 'answered') query.value = data.matches[0].question;
+      if (params.id && !query.value && data.status === 'answered') fillSuggestedQuestion(data.matches[0].question);
       result.hidden = false;
       const active = document.activeElement;
       if ((active === initiator && controls.contains(active)) || (active === document.body && !initiator.isConnected)) {
@@ -216,7 +223,10 @@
     if (new URL(location.href).searchParams.has('answer')) selectAnswer(null);
   }
   document.addEventListener('jt:help-case-edit', cancelPending);
-  query.addEventListener('input', cancelPending);
+  query.addEventListener('input', () => {
+    delete query.dataset.suggestedQuestion;
+    cancelPending();
+  });
 
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -225,7 +235,7 @@
   });
   for (const button of controls.querySelectorAll('[data-example]')) {
     button.addEventListener('click', () => {
-      query.value = button.textContent;
+      fillSuggestedQuestion(button.textContent);
       ask({id: button.dataset.example});
     });
   }
@@ -240,7 +250,7 @@
       // response after the form. Neither transition overrides scroll history.
       controls.prepend(result);
       render(data);
-      query.value = data.matches[0].question;
+      fillSuggestedQuestion(data.matches[0].question);
       result.hidden = false;
       document.getElementById('ask-initial')?.remove();
     } else {

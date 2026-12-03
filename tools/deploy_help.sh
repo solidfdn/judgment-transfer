@@ -5,9 +5,15 @@ umask 077
 # Use the committed release, even when the working tree has local edits.
 repo=$(git -C "${JT_DEPLOY_CHECKOUT:-$PWD}" rev-parse --show-toplevel)
 case ${1:-} in
-  1.0.105|1.0.106) release_version=$1; shift ;;
-  *) echo 'Supply a supported release version: 1.0.105 or 1.0.106.' >&2; exit 2 ;;
+  1.0.105|1.0.106|1.0.107) release_version=$1; shift ;;
+  *) echo 'Supply a supported release version: 1.0.105, 1.0.106 or 1.0.107.' >&2; exit 2 ;;
 esac
+if [[ "$release_version" == "1.0.107" ]]; then
+  case ${JT_DEPLOY_PHASE:-} in
+    stage|promote) ;;
+    *) echo 'Set JT_DEPLOY_PHASE=stage to test the candidate, then promote after testing its voice input.' >&2; exit 2 ;;
+  esac
+fi
 if (( $# > 2 )); then echo 'Usage: bash tools/deploy_help.sh VERSION GIT_COMMIT APPLICATION_SHA256' >&2; exit 2; fi
 release_commit=${1:-${JT_RELEASE_COMMIT:-}}
 release_digest=${2:-${JT_RELEASE_DIGEST:-}}
@@ -45,6 +51,7 @@ VERSION = os.environ['JT_RELEASE_VERSION']
 BASELINES = {
     '1.0.105': ('1.0.104', '64a6b187421c0a3b8c367997b5e3c972a904dad4c0aa16ccb4f9d45c336f341a'),
     '1.0.106': ('1.0.105', 'b4a916e82639141fa6ecaf01958c6557048b4ac5d01ccd4e4d1db3e7c0791684'),
+    '1.0.107': ('1.0.106', '2cf6874c8893055b80b1f6cabc5ae22b47597f553a39b2fbc34f88d23b37809b'),
 }
 
 
@@ -53,6 +60,13 @@ def release_tag(version, digest):
 
 
 OLD_VERSION, OLD_HASH = BASELINES[VERSION]
+PHASE = os.environ.get('JT_DEPLOY_PHASE') if VERSION == '1.0.107' else 'release'
+VOICE_ENV = {}
+if VERSION == '1.0.107':
+    location = os.environ.get('JT_SPEECH_LOCATION', 'us')
+    if not re.fullmatch(r'[a-z][a-z0-9-]{0,38}', location) or location == 'global':
+        raise ValueError('Supply a Chirp 3 regional location.')
+    VOICE_ENV = {'JT_ASK_VOICE_ENABLED': '1', 'JT_SPEECH_LOCATION': location}
 OLD_TAG = release_tag(OLD_VERSION, OLD_HASH)
 OLD_REVISION = SERVICE + '-' + OLD_TAG
 FIXED = 'TRAFFIC_TARGET_ALLOCATION_TYPE_REVISION'
@@ -111,12 +125,12 @@ def stable_env(container):
     return {e['name']:e for e in entries if e['name'] not in ('JT_CODE_HASH','JT_REVIEW_WORKER_URL')}
 
 
-def runtime_config(name):
+def runtime_config(name, exclude=()):
     spec = revision(name)['spec']
     require(len(spec['containers']) == 1, 'Unexpected container layout.')
     container = spec['containers'][0]
     container.pop('image')
-    container['env'] = stable_env(container)
+    container['env'] = {key: value for key, value in stable_env(container).items() if key not in exclude}
     return spec
 
 
@@ -251,6 +265,9 @@ def check_navigation(url, lang):
             and page.forms.get('scenario-form') == '/api/v1/help/scenarios'
             and page.ids['ask-jt'] < page.ids['ask-form'] < page.ids['what-if'] < page.ids['scenario-form'],
             f'{lang}: localized Ask and scenario forms are missing or out of order.')
+    if VOICE_ENV:
+        require({'ask-voice', 'ask-voice-toggle', 'ask-voice-language', 'ask-voice-cancel',
+                 'ask-voice-status'}.issubset(page.ids), f'{lang}: Ask JT voice controls are missing.')
     links = list(page.local_links(help_url))
     require(any(link.path.rstrip('/') == '/help/questions' and
                 urllib.parse.parse_qs(link.query).get('lang') == [lang] and page.targets[pos] == '_self'
@@ -346,7 +363,7 @@ def smoke(url, digest, reference):
         shared = check_question_browse(url, lang)
         def ask(question):
             return read_json(url + '/api/v1/help/answer?' + urllib.parse.urlencode({'lang':lang, 'q':question}))
-        if VERSION == '1.0.106':
+        if VERSION in ('1.0.106', '1.0.107'):
             check_release_answers(url, lang, ask)
         sample = '手順書に書かれていない判断条件を本当に見つけられるのか' if lang == 'ja' else 'Can Gemini find a decision rule that the procedure never states?'
         rowan = ask(sample)
@@ -410,6 +427,7 @@ reference = demo(old_url)
 rowan = Path('docs/qa/rowan-review.json').read_bytes()
 require(hashlib.sha256(rowan).hexdigest() == ROWAN_DIGEST, 'The original Rowan evidence could not be verified.')
 if not tagged(initial, tag):
+    require(PHASE != 'promote', 'Stage and verify this exact candidate before promoting.')
     require(serving == OLD_REVISION, 'Unexpected route before staging.')
     latest = initial.get('latestCreatedRevision','').rsplit('/',1)[-1]
     ready = initial.get('latestReadyRevision','').rsplit('/',1)[-1]
@@ -460,6 +478,9 @@ RUN d=$(mktemp -d) && JT_MODE=MOCK JT_STORE=local JT_BUCKET= JT_DATA="$d" python
     container['image'] = built_image
     env['JT_CODE_HASH']['value'] = digest
     env['JT_REVIEW_WORKER_URL']['value'] = candidate_url + WORKER_PATH
+    for name, value in VOICE_ENV.items():
+        env[name] = {'name': name, 'value': value}
+    container['env'] = list(env.values())
     template['revision'] = candidate
     traffic = copy.deepcopy(s['traffic'])
     traffic.append({'type':FIXED, 'revision':candidate, 'tag':tag, 'percent':0})
@@ -474,9 +495,19 @@ target = tagged(s,tag)
 require(target.get('uri') == candidate_url and target.get('revision','').rsplit('/',1)[-1] == candidate,
         'Candidate tag does not resolve to the intended revision.')
 resolved_image = check_revision(candidate,digest,candidate_url)
-require(runtime_config(candidate) == runtime_config(OLD_REVISION), 'Candidate changed unrelated runtime settings.')
+require(runtime_config(candidate, VOICE_ENV) == runtime_config(OLD_REVISION, VOICE_ENV),
+        'Candidate changed unrelated runtime settings.')
+if VOICE_ENV:
+    candidate_env = stable_env(revision(candidate)['spec']['containers'][0])
+    require(all(candidate_env.get(k, {}).get('value') == v for k, v in VOICE_ENV.items()),
+            'Candidate speech configuration differs from the reviewed settings.')
 if built_image is not None:
     require(resolved_image == built_image, 'Candidate differs from the immutable build output.')
+if PHASE == 'stage':
+    smoke(candidate_url,digest,reference)
+    require(active(state()) == serving, 'Traffic changed during candidate checks.')
+    print('Candidate verified:', candidate_url, 'Serving:', serving, flush=True)
+    raise SystemExit(0)
 if serving == OLD_REVISION:
     smoke(candidate_url,digest,reference)
     switch(OLD_REVISION,candidate)
