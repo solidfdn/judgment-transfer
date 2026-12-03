@@ -75,6 +75,8 @@ REGISTRY = f'{REGION}-docker.pkg.dev/{PROJECT}/cloud-run-source-deploy/{SERVICE}
 API = 'https://run.googleapis.com/v2/'
 RESOURCE = f'projects/{PROJECT}/locations/{REGION}/services/{SERVICE}'
 CLOUD = ['--project', PROJECT, '--region', REGION]
+FIRST_VOICE_IMAGE = REGISTRY + '@sha256:3d6bc6f01d977a4423b1a30d6122d65eda4aad6a866181c4a7c299a0e0ebd695'
+FIRST_VOICE_HASH = '73e8c03bf2983abc46de4e76dd3779b86764a54ba3f9f2086728d6c433c62498'
 ROWAN_DIGEST = '1622f3e4b215e2b3bc06b23454f9217400dd581260b3da4f1f0370e651755fb9'
 
 
@@ -434,6 +436,8 @@ RUN d=$(mktemp -d) && JT_MODE=MOCK JT_STORE=local JT_BUCKET= JT_DATA="$d" python
 
 manifest = json.loads(Path('package-manifest.json').read_text())
 digest = os.environ['JT_EXPECTED_DIGEST']
+require(not VOICE_ENV or digest != FIRST_VOICE_HASH,
+        'Use the reviewed .107 application digest with the final speech vocabulary.')
 require(manifest.get('app_version') == VERSION and manifest.get('code_hash') == digest and
         manifest.get('previous_code_hash') in (OLD_HASH, digest), f'Expected the reviewed {VERSION} release based on {OLD_VERSION}.')
 require(hashlib.sha256(Path('Dockerfile').read_bytes()).hexdigest() ==
@@ -459,39 +463,50 @@ base_image = check_revision(OLD_REVISION, OLD_HASH, old_url)
 reference = demo(old_url)
 rowan = Path('docs/qa/rowan-review.json').read_bytes()
 require(hashlib.sha256(rowan).hexdigest() == ROWAN_DIGEST, 'The original Rowan evidence could not be verified.')
-# The original 1.0.107 candidate used the unqualified code tag and the Tokyo
-# speech endpoint. Keep it tagged and reuse its already-built immutable image.
-legacy = tagged(initial, code_tag) if VOICE_ENV else {}
-reusable_image = None
-if legacy:
-    legacy_revision = SERVICE + '-' + code_tag
-    legacy_url = tag_url(code_tag)
-    require(not legacy.get('percent') and legacy.get('uri') == legacy_url
-            and legacy.get('revision', '').rsplit('/', 1)[-1] == legacy_revision,
-            'Original speech candidate is not the expected zero-traffic revision.')
-    check_health(legacy_url, VERSION, digest)
-    reusable_image = check_revision(legacy_revision, digest, legacy_url)
-    legacy_env = stable_env(revision(legacy_revision)['spec']['containers'][0])
-    require(legacy_env.get('JT_ASK_VOICE_ENABLED', {}).get('value') == '1' and
-            legacy_env.get('JT_SPEECH_LOCATION', {}).get('value') == 'asia-northeast1' and
-            runtime_config(legacy_revision, VOICE_ENV) == runtime_config(OLD_REVISION, VOICE_ENV),
-            'Original speech candidate differs from the reviewed Tokyo configuration.')
+def voice_predecessor(service):
+    # The first speech revision was tested at zero traffic. Its US candidate
+    # shares the immutable image with its Tokyo counterpart.
+    first_tag = release_tag(VERSION, FIRST_VOICE_HASH)
+    previous_tag = first_tag + '-us'
+    previous = tagged(service, previous_tag)
+    if not previous:
+        return OLD_REVISION, OLD_HASH, old_url, None
+    previous_revision = SERVICE + '-' + previous_tag
+    previous_url = tag_url(previous_tag)
+    require(not previous.get('percent') and previous.get('uri') == previous_url and
+            previous.get('revision', '').rsplit('/', 1)[-1] == previous_revision,
+            'The prior US speech tag is not the reviewed zero-traffic candidate.')
+    check_health(previous_url, VERSION, FIRST_VOICE_HASH)
+    previous_image = check_revision(previous_revision, FIRST_VOICE_HASH, previous_url)
+    require(previous_image == FIRST_VOICE_IMAGE, 'The prior US speech image digest differs from its verified build.')
+    previous_env = stable_env(revision(previous_revision)['spec']['containers'][0])
+    require(previous_env.get('JT_ASK_VOICE_ENABLED', {}).get('value') == '1' and
+            previous_env.get('JT_SPEECH_LOCATION', {}).get('value') == 'us' and
+            runtime_config(previous_revision, VOICE_ENV) == runtime_config(OLD_REVISION, VOICE_ENV),
+            'The prior US speech candidate differs from its reviewed runtime configuration.')
+    original = tagged(service, first_tag)
+    original_revision = SERVICE + '-' + first_tag
+    require(original.get('uri') == tag_url(first_tag) and not original.get('percent') and
+            original.get('revision', '').rsplit('/', 1)[-1] == original_revision and
+            check_revision(original_revision, FIRST_VOICE_HASH, tag_url(first_tag)) == previous_image,
+            'The prior US speech candidate does not use the verified original image.')
+    return previous_revision, FIRST_VOICE_HASH, previous_url, previous_image
+
+
 if not tagged(initial, tag):
     require(PHASE != 'promote', 'Stage and verify this exact candidate before promoting.')
     require(serving == OLD_REVISION, 'Unexpected route before staging.')
+    predecessor, predecessor_hash, predecessor_url, previous_image = (
+        voice_predecessor(initial) if VOICE_ENV else (OLD_REVISION, OLD_HASH, old_url, None))
     latest = initial.get('latestCreatedRevision','').rsplit('/',1)[-1]
     ready = initial.get('latestReadyRevision','').rsplit('/',1)[-1]
-    predecessor = legacy_revision if reusable_image else OLD_REVISION
     require(latest == predecessor and ready == predecessor,
             'Another revision is staged. Inspect it before deployment.')
     prior_container = run_api(RESOURCE + '/revisions/' + predecessor)['containers'][0]
-    if reusable_image:
-        require(prior_container.get('image') == reusable_image,
-                'Original speech candidate references an unexpected image.')
-        built_image = reusable_image
-        print('Reusing verified candidate image:', built_image, flush=True)
-    else:
-        built_image = build_image(base_image, tag)
+    if previous_image:
+        require(prior_container.get('image') == previous_image,
+                'The previous speech revision does not reference the verified image.')
+    built_image = build_image(base_image, tag)
     s = state()
     require(s['etag'] == initial['etag'] and active(s) == OLD_REVISION,
             'Service changed during build. No revision staged.')
@@ -502,9 +517,9 @@ if not tagged(initial, tag):
     container = template['containers'][0]
     env = {entry['name']: entry for entry in container.get('env', [])}
     binding = (env.get('JT_CODE_HASH',{}).get('value'),env.get('JT_REVIEW_WORKER_URL',{}).get('value'))
-    expected_binding = (digest, legacy_url + WORKER_PATH) if reusable_image else (OLD_HASH, old_url + WORKER_PATH)
+    expected_binding = (predecessor_hash, predecessor_url + WORKER_PATH)
     require(binding == expected_binding and stable_env(container) == stable_env(prior_container)
-            and (not reusable_image or container.get('image') == reusable_image),
+            and (not previous_image or container.get('image') == previous_image),
             'Template bindings or unrelated environment differ from the verified runtime.')
     container['image'] = built_image
     env['JT_CODE_HASH']['value'] = digest
@@ -517,7 +532,7 @@ if not tagged(initial, tag):
     traffic.append({'type':FIXED, 'revision':candidate, 'tag':tag, 'percent':0})
     patch_service(s,'template,traffic',{'template':template,'traffic':traffic})
 else:
-    built_image = reusable_image
+    built_image = None
 s = state()
 require(s.get('latestCreatedRevision','').rsplit('/',1)[-1] == candidate and
         s.get('latestReadyRevision','').rsplit('/',1)[-1] == candidate, 'Candidate is not latest and ready.')

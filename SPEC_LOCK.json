@@ -36,7 +36,7 @@
     "protocol": "APPROVED_RULE_ENGINE_V1"
   },
   "distribution_revision": {
-    "application_code_sha256": "73e8c03bf2983abc46de4e76dd3779b86764a54ba3f9f2086728d6c433c62498",
+    "application_code_sha256": "783cffde009d99338828a6c9abd53a8ade264ef41d3ab4df7cbf7dc45fecab9a",
     "scope": "Japanese and English voice entry for Ask JT with editable transcripts and bounded short recordings.",
     "source_commit": "df6dd9d84a6f2271e4933ddb301e5059932d9b6c"
   },

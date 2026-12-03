@@ -111,6 +111,8 @@ def recognize(pcm, lang):
     endpoint = (f'https://{location}-speech.googleapis.com/v2/projects/{config.PROJECT}'
                 f'/locations/{location}/recognizers/_:recognize')
     phrases = ['Judgment Transfer', 'Ask JT', 'Gemini', 'SOLIFAN']
+    if lang == 'en':
+        phrases.extend(['Sam', 'Sam Rivera', "Sam's receipt"])
     payload = {
         'config': {
             'model': 'chirp_3', 'languageCodes': [LOCALES[lang]],

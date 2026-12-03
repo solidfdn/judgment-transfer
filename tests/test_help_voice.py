@@ -114,8 +114,11 @@ class HelpVoice(unittest.TestCase):
             self.assertEqual((options['languageCodes'], options['model']), (['ja-JP'], 'chirp_3'))
             phrases = options['adaptation']['phraseSets'][0]['inlinePhraseSet']['phrases']
             self.assertIn({'value': 'Judgment Transfer'}, phrases)
+            self.assertNotIn({'value': "Sam's receipt"}, phrases)
             response.json.return_value = {}
             with self.assertRaises(JTError) as error:
                 recognize(b'pcm', 'en')
             self.assertEqual(error.exception.status, 422)
-            self.assertEqual(client.post.call_args.kwargs['json']['config']['languageCodes'], ['en-US'])
+            english = client.post.call_args.kwargs['json']['config']
+            self.assertEqual(english['languageCodes'], ['en-US'])
+            self.assertIn({'value': "Sam's receipt"}, english['adaptation']['phraseSets'][0]['inlinePhraseSet']['phrases'])
