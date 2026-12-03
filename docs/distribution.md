@@ -23,7 +23,7 @@ To reproduce the digest independently, take the SHA-256 of each file under `app/
 
 The public Cloud Run release uses the runtime service account to call Speech-to-Text V2. Enable the Speech-to-Text API for the deployment project and give the runtime identity the Speech Client role. The application uses the selected regional endpoint for both English and Japanese.
 
-Stage the reviewed commit with `JT_DEPLOY_PHASE=stage JT_SPEECH_LOCATION=REGION bash tools/deploy_help.sh 1.0.107 COMMIT SHA256`. The script prints the tagged candidate URL and keeps public traffic on the current revision. Test Japanese and English recordings on the candidate, confirm that each transcript is editable, and submit a question. To promote the tested revision, run the same command with `JT_DEPLOY_PHASE=promote`, keeping the region, commit and hash identical.
+Stage the reviewed commit with `JT_DEPLOY_PHASE=stage JT_SPEECH_LOCATION=REGION bash tools/deploy_help.sh 1.0.107 COMMIT SHA256`. The script adds the speech region to the candidate tag and keeps public traffic on the current revision. If the original 1.0.107 Tokyo candidate is staged at zero traffic, the new tagged revision reuses that verified image with the selected Speech endpoint and its own queue-worker URL. Test Japanese and English recordings on the candidate, confirm that each transcript is editable, and submit a question. To promote the tested revision, run the same command with `JT_DEPLOY_PHASE=promote`, keeping the region, commit and hash identical.
 
 ## Reproduce a workflow
 

@@ -401,40 +401,7 @@ def smoke(url, digest, reference):
     print('Verified bilingual questions, evidence, scenario catalog and saved expense records at', url, flush=True)
 
 
-manifest = json.loads(Path('package-manifest.json').read_text())
-digest = os.environ['JT_EXPECTED_DIGEST']
-require(manifest.get('app_version') == VERSION and manifest.get('code_hash') == digest and
-        manifest.get('previous_code_hash') in (OLD_HASH, digest), f'Expected the reviewed {VERSION} release based on {OLD_VERSION}.')
-require(hashlib.sha256(Path('Dockerfile').read_bytes()).hexdigest() ==
-        'cbf1f12bc86bedcc469ef835f1e8a42433c6a6571d1327727d8d37f11a8046e0' and
-        hashlib.sha256(Path('requirements.lock').read_bytes()).hexdigest() ==
-        '2d64f9b4f7529fc975c2e2c4d5c3e3298617849b8bd8d28c07e892b22bd8ddeb',
-        'Runtime dependencies changed; use a reviewed full build.')
-initial = state()
-serving = active(initial)
-tag = release_tag(VERSION, digest)
-candidate = SERVICE + '-' + tag
-require(serving in (OLD_REVISION, candidate), f'Serving revision is not the known {OLD_REVISION} or this release candidate.')
-candidate_url, old_url = tag_url(tag), tag_url(OLD_TAG)
-old_service = tagged(initial, OLD_TAG)
-require(old_service.get('uri') == old_url and old_service.get('revision','').rsplit('/',1)[-1] == OLD_REVISION,
-        'The previous revision tag differs from its known baseline.')
-check_health(old_url, OLD_VERSION, OLD_HASH)
-if serving == OLD_REVISION:
-    check_health(BASE, OLD_VERSION, OLD_HASH)
-base_image = check_revision(OLD_REVISION, OLD_HASH, old_url)
-reference = demo(old_url)
-rowan = Path('docs/qa/rowan-review.json').read_bytes()
-require(hashlib.sha256(rowan).hexdigest() == ROWAN_DIGEST, 'The original Rowan evidence could not be verified.')
-if not tagged(initial, tag):
-    require(PHASE != 'promote', 'Stage and verify this exact candidate before promoting.')
-    require(serving == OLD_REVISION, 'Unexpected route before staging.')
-    latest = initial.get('latestCreatedRevision','').rsplit('/',1)[-1]
-    ready = initial.get('latestReadyRevision','').rsplit('/',1)[-1]
-    require(latest == OLD_REVISION and ready == OLD_REVISION,
-            'Another revision is staged. Inspect it before deployment.')
-    prior_container = run_api(RESOURCE + '/revisions/' + OLD_REVISION)['containers'][0]
-
+def build_image(base_image, tag):
     # Keep the verified baseline runtime, replace the app tree including removed files, restore its UID.
     context = Path('../build')
     context.mkdir()
@@ -462,7 +429,69 @@ RUN d=$(mktemp -d) && JT_MODE=MOCK JT_STORE=local JT_BUCKET= JT_DATA="$d" python
     results = [r for r in built.get('results',{}).get('images',[]) if r.get('name') == image]
     require(built.get('status') == 'SUCCESS' and len(results) == 1 and
             re.fullmatch(r'sha256:[a-f0-9]{64}',results[0].get('digest','')), 'No immutable build output.')
-    built_image = REGISTRY + '@' + results[0]['digest']
+    return REGISTRY + '@' + results[0]['digest']
+
+
+manifest = json.loads(Path('package-manifest.json').read_text())
+digest = os.environ['JT_EXPECTED_DIGEST']
+require(manifest.get('app_version') == VERSION and manifest.get('code_hash') == digest and
+        manifest.get('previous_code_hash') in (OLD_HASH, digest), f'Expected the reviewed {VERSION} release based on {OLD_VERSION}.')
+require(hashlib.sha256(Path('Dockerfile').read_bytes()).hexdigest() ==
+        'cbf1f12bc86bedcc469ef835f1e8a42433c6a6571d1327727d8d37f11a8046e0' and
+        hashlib.sha256(Path('requirements.lock').read_bytes()).hexdigest() ==
+        '2d64f9b4f7529fc975c2e2c4d5c3e3298617849b8bd8d28c07e892b22bd8ddeb',
+        'Runtime dependencies changed; use a reviewed full build.')
+initial = state()
+serving = active(initial)
+code_tag = release_tag(VERSION, digest)
+tag = code_tag + '-' + location if VOICE_ENV else code_tag
+candidate = SERVICE + '-' + tag
+require(len(candidate) <= 63 and not tag.endswith('-'), 'Invalid region-qualified revision name.')
+require(serving in (OLD_REVISION, candidate), f'Serving revision is not the known {OLD_REVISION} or this release candidate.')
+candidate_url, old_url = tag_url(tag), tag_url(OLD_TAG)
+old_service = tagged(initial, OLD_TAG)
+require(old_service.get('uri') == old_url and old_service.get('revision','').rsplit('/',1)[-1] == OLD_REVISION,
+        'The previous revision tag differs from its known baseline.')
+check_health(old_url, OLD_VERSION, OLD_HASH)
+if serving == OLD_REVISION:
+    check_health(BASE, OLD_VERSION, OLD_HASH)
+base_image = check_revision(OLD_REVISION, OLD_HASH, old_url)
+reference = demo(old_url)
+rowan = Path('docs/qa/rowan-review.json').read_bytes()
+require(hashlib.sha256(rowan).hexdigest() == ROWAN_DIGEST, 'The original Rowan evidence could not be verified.')
+# The original 1.0.107 candidate used the unqualified code tag and the Tokyo
+# speech endpoint. Keep it tagged and reuse its already-built immutable image.
+legacy = tagged(initial, code_tag) if VOICE_ENV else {}
+reusable_image = None
+if legacy:
+    legacy_revision = SERVICE + '-' + code_tag
+    legacy_url = tag_url(code_tag)
+    require(not legacy.get('percent') and legacy.get('uri') == legacy_url
+            and legacy.get('revision', '').rsplit('/', 1)[-1] == legacy_revision,
+            'Original speech candidate is not the expected zero-traffic revision.')
+    check_health(legacy_url, VERSION, digest)
+    reusable_image = check_revision(legacy_revision, digest, legacy_url)
+    legacy_env = stable_env(revision(legacy_revision)['spec']['containers'][0])
+    require(legacy_env.get('JT_ASK_VOICE_ENABLED', {}).get('value') == '1' and
+            legacy_env.get('JT_SPEECH_LOCATION', {}).get('value') == 'asia-northeast1' and
+            runtime_config(legacy_revision, VOICE_ENV) == runtime_config(OLD_REVISION, VOICE_ENV),
+            'Original speech candidate differs from the reviewed Tokyo configuration.')
+if not tagged(initial, tag):
+    require(PHASE != 'promote', 'Stage and verify this exact candidate before promoting.')
+    require(serving == OLD_REVISION, 'Unexpected route before staging.')
+    latest = initial.get('latestCreatedRevision','').rsplit('/',1)[-1]
+    ready = initial.get('latestReadyRevision','').rsplit('/',1)[-1]
+    predecessor = legacy_revision if reusable_image else OLD_REVISION
+    require(latest == predecessor and ready == predecessor,
+            'Another revision is staged. Inspect it before deployment.')
+    prior_container = run_api(RESOURCE + '/revisions/' + predecessor)['containers'][0]
+    if reusable_image:
+        require(prior_container.get('image') == reusable_image,
+                'Original speech candidate references an unexpected image.')
+        built_image = reusable_image
+        print('Reusing verified candidate image:', built_image, flush=True)
+    else:
+        built_image = build_image(base_image, tag)
     s = state()
     require(s['etag'] == initial['etag'] and active(s) == OLD_REVISION,
             'Service changed during build. No revision staged.')
@@ -473,7 +502,9 @@ RUN d=$(mktemp -d) && JT_MODE=MOCK JT_STORE=local JT_BUCKET= JT_DATA="$d" python
     container = template['containers'][0]
     env = {entry['name']: entry for entry in container.get('env', [])}
     binding = (env.get('JT_CODE_HASH',{}).get('value'),env.get('JT_REVIEW_WORKER_URL',{}).get('value'))
-    require(binding == (OLD_HASH, old_url + WORKER_PATH) and stable_env(container) == stable_env(prior_container),
+    expected_binding = (digest, legacy_url + WORKER_PATH) if reusable_image else (OLD_HASH, old_url + WORKER_PATH)
+    require(binding == expected_binding and stable_env(container) == stable_env(prior_container)
+            and (not reusable_image or container.get('image') == reusable_image),
             'Template bindings or unrelated environment differ from the verified runtime.')
     container['image'] = built_image
     env['JT_CODE_HASH']['value'] = digest
@@ -486,7 +517,7 @@ RUN d=$(mktemp -d) && JT_MODE=MOCK JT_STORE=local JT_BUCKET= JT_DATA="$d" python
     traffic.append({'type':FIXED, 'revision':candidate, 'tag':tag, 'percent':0})
     patch_service(s,'template,traffic',{'template':template,'traffic':traffic})
 else:
-    built_image = None
+    built_image = reusable_image
 s = state()
 require(s.get('latestCreatedRevision','').rsplit('/',1)[-1] == candidate and
         s.get('latestReadyRevision','').rsplit('/',1)[-1] == candidate, 'Candidate is not latest and ready.')
