@@ -2,7 +2,9 @@
 
 [English](START_HERE.md) · [製品概要](README_ja.md)
 
-シンガポールでのGrand Finale終了後、JTの実機は個別にご案内しています。ご覧になりたい方は、[ソリファンまでお気軽にご連絡ください](https://www.solid-fdn.co.jp/#contact)。ご案内を受けた方は、お知らせしたリンクを開き、利用登録したGoogleアカウントでログインしてください。
+Google Cloud AI Builder Cup 2026の終了に伴い、現在、Judgment Transferの実機は閲覧を制限しています。実機をご覧になりたい方には個別にご案内いたします。気兼ねなく[ソリファンまでご連絡ください](https://www.solid-fdn.co.jp/#contact)。
+
+ご案内を受けた方は、お知らせしたリンクを開き、利用登録したGoogleアカウントでログインしてください。
 
 | 試したいこと | 開く場所 |
 |---|---|

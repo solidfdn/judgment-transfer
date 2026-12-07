@@ -3,7 +3,7 @@
 | What you are checking | Version or location |
 |---|---|
 | Application source in this checkout | **1.0.107** |
-| Repository documentation and tools | **1.0.107+docs.2** |
+| Repository documentation and tools | **1.0.107+docs.3** |
 | Application SHA-256 | `783cffde009d99338828a6c9abd53a8ade264ef41d3ab4df7cbf7dc45fecab9a` |
 | Hosted demonstrations | [Arrange access with SOLIFAN](https://www.solid-fdn.co.jp/en/#contact) |
 

@@ -6,7 +6,7 @@
 
 [英語の実演動画を見る（3分59秒）](https://drive.google.com/file/d/1z53xQyP8T3pYBsWoVjkbaXM0YK1THop2/view?usp=sharing) · [原票と検証結果を見る](#原票と検証結果)
 
-シンガポールでのGrand Finale終了後、JTの実機は個別にご案内しています。ご覧になりたい方は、[ソリファンまでお気軽にご連絡ください](https://www.solid-fdn.co.jp/#contact)。
+Google Cloud AI Builder Cup 2026の終了に伴い、現在、Judgment Transferの実機は閲覧を制限しています。実機をご覧になりたい方には個別にご案内いたします。気兼ねなく[ソリファンまでご連絡ください](https://www.solid-fdn.co.jp/#contact)。
 
 ## 原票と検証結果
 

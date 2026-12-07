@@ -6,7 +6,7 @@
 
 [Watch the English demo (3:59)](https://drive.google.com/file/d/1z53xQyP8T3pYBsWoVjkbaXM0YK1THop2/view?usp=sharing) · [Inspect the evidence](#what-the-evidence-shows)
 
-Following the Grand Finale in Singapore, SOLIFAN arranges live demonstrations individually. To see JT in operation, please [contact SOLIFAN](https://www.solid-fdn.co.jp/en/#contact).
+Access to the live Judgment Transfer application is restricted following the conclusion of the Google Cloud AI Builder Cup 2026. If you would like to see it in operation, please [contact SOLIFAN](https://www.solid-fdn.co.jp/en/#contact) to arrange an individual demonstration.
 
 ## What the evidence shows
 

@@ -11,23 +11,18 @@ from help_answers import answer as help_answer
 from help_topic_groups import SECTIONS, section_ids
 
 FIXTURES = ("help_catalog", "help_edge_topics", "help_supplement")
-HELP_BASE = "https://judgment-transfer-unql76xapq-an.a.run.app/help/"
 
 
 TEXT = {
     "en": {
         "title": "Judgment Transfer | Product Q&A",
-        "intro": "Explore {count} questions about using JT, applying approved rules and checking the results. Select a question to see its answer and supporting material in JT.",
-        "browse": "Browse questions by topic in JT",
-        "ask": "Ask JT a question",
+        "intro": "Explore {count} questions about using JT, applying approved rules and checking the results. Each answer includes its sources.",
         "contents": "Contents",
         "sources": "Sources",
     },
     "ja": {
         "title": "Judgment Transfer｜製品Q&A",
-        "intro": "JTの操作、承認した条件の使い方、判断結果の確かめ方を{count}問にまとめました。質問を選ぶと、JTで回答と根拠を確認できます。",
-        "browse": "JTで質問をテーマから探す",
-        "ask": "JTに質問する",
+        "intro": "JTの操作、承認した条件の使い方、判断結果の確かめ方を{count}問にまとめました。各回答には根拠となる資料を添えています。",
         "contents": "目次",
         "sources": "根拠",
     },
@@ -64,8 +59,6 @@ def render(entries, lang):
         f"# {ui['title']}", "",
         "[English](product-qa-en.md) · [日本語](product-qa-ja.md)", "",
         ui["intro"].format(count=len(entries)), "",
-        f"[{ui['browse']}]({HELP_BASE}questions?lang={lang}) · "
-        f"[{ui['ask']}]({HELP_BASE}?lang={lang}#ask-jt)", "",
         f"## {ui['contents']}", "",
     ]
     sections = []
@@ -82,8 +75,6 @@ def render(entries, lang):
             item = entries[key][lang]
             published = help_answer(key, lang)["matches"][0]["sources"]
             primary = [source for source in published if not source["is_qa_guide"]]
-            # The repository guide also works before or between Cloud Run releases.
-            # Cite original evidence here; headings open the corresponding answer in JT.
             sources = " · ".join(
                 f"[{md_text(source['label'])}]({source['url']})" for source in primary
             )
@@ -95,7 +86,7 @@ def render(entries, lang):
                 raise ValueError(f"Missing sources for {lang}/{key}")
             answer = "\n\n".join(md_text(line) for line in item["answer"].splitlines())
             lines.extend([
-                "", f'<a id="{key.lower()}"></a>', "", f"### [{key} · {md_text(item['question'])}]({HELP_BASE}?lang={lang}&answer={key}#ask-jt)",
+                "", f'<a id="{key.lower()}"></a>', "", f"### {key} · {md_text(item['question'])}",
                 "", answer, "", f"**{ui['sources']}** {sources}",
             ])
     return "\n".join(lines) + "\n"

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.107+docs.3 — 7 December 2026 (JST)
+
+- The bilingual Q&A guides now link directly to answers and supporting materials in the repository. To see the hosted application, contact SOLIFAN for an individual demonstration.
+
 ## 1.0.107+docs.2 — 7 December 2026 (JST)
 
 - Document Google sign-in for invited users, authenticated review delivery and the release checks for both services.

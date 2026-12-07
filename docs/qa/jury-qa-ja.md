@@ -2,9 +2,9 @@
 
 [English](jury-qa-en.md) · [日本語](jury-qa-ja.md)
 
-資料の読み取り、条件の承認、案件の前後比較、判断の根拠を32の質問から調べられます。各回答のリンクを開くと、JTで元の資料や記録を確認できます。
+資料の読み取り、条件の承認、案件の前後比較、判断の根拠を32の質問から調べられます。各回答には、元の資料や記録へのリンクがあります。
 
-[全260問をテーマから探す](https://judgment-transfer-unql76xapq-an.a.run.app/help/questions?lang=ja)
+[全260問をテーマから探す](product-qa-ja.md)
 
 - [業務の引き継ぎ](#q01)
 - [原資料をどう読み取るか](#q05)
@@ -25,7 +25,7 @@
 
 [元の規程](rowan-travel-procedure-original.txt) · [1文を加えた規程](rowan-travel-procedure-clarified.txt) · [ローワンさんの申請書と領収書](AQ-4176.pdf) · [2回の読解記録](rowan-review.json)
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q01#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q01)
 
 <a id="q02"></a>
 
@@ -33,7 +33,7 @@
 
 **後任が、そのつど経験者に聞いていた判断を引き継ぐための仕組みです。** たとえば、経費の確認を引き継いだ人が、本人宛ての領収書を上長に回してよいか迷うことがあります。経験者が受け付ける条件を説明し、指定された承認者がその版を承認します。後任は次の申請で、条件とその根拠を確認できます。支出を承認するのは上長です。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q02#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q02)
 
 <a id="q03"></a>
 
@@ -41,7 +41,7 @@
 
 **作業画面で規程と申請・領収書のPDFを登録し、「業務を整理する」を選ぶと、Geminiが新たに資料を読み、質問とその根拠を示します。**「経費4件の判断を比較する」では、保存済みの判定とその元になった資料を確認できます。業務委託の請求照合の動画は、別のローカル環境での操作を収録したものです。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q03#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q03)
 
 <a id="q04"></a>
 
@@ -49,11 +49,11 @@
 
 **経験者の説明を加えたことで、どの案件の判断が変わったかを確かめられます。** Geminiは規程と案件資料の該当箇所を示し、判断に足りない条件を担当者に尋ねます。説明が承認されたら、同じ案件に変更前後の条件を適用できます。経費4件では、上長の確認に進めるようになったのはサムさんだけです。ジョーダンさんは領収書の提出待ち、テイラーさんの日程変更は引き続き上長の判断待ちです。
 
-[経費4件の判断を比較する](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=ja#2)
+[経費4件の判断を比較する](../screenshots/02-verify-change.jpg)
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q04#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q04)
 
-[JTの公開画面](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=ja) · [公開実装](../../README_ja.md)
+[公開実装](../../README_ja.md)
 
 ## 原資料をどう読み取るか
 
@@ -63,7 +63,7 @@
 
 **テキスト、文字を選択できるPDF、画像、短い動画を登録できます。**業務資料は最大5ファイル、合計20 MiBです。PDFは10ページまで、MP4動画は60秒までです。画像だけのスキャンPDFは、該当ページをPNGまたはJPEGにして登録します。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q05#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q05)
 
 <a id="q06"></a>
 
@@ -71,7 +71,7 @@
 
 **申請額は348ドルです。PDFの2ページ目には、宛名と宿泊者がサムさんで、本人が348ドルを支払ったことが記載されています。**サムさんの実演用規程では、10行目に「本人宛なら担当者に確認する」と明記されています。別の読解検証で、申請額を348ドルのまま、領収書の本人支払額だけを349ドルに変えると、Geminiは1ドルの差を指摘し、訂正の根拠として規程8行目を示しました。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q06#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q06)
 
 <a id="q07"></a>
 
@@ -79,7 +79,7 @@
 
 **宛名には触れず、「上長に回す前に宿泊費申請の書類を確認してください」とだけ依頼しました。**同じ申請書と依頼文を使い、各版を新規画面で1回ずつ実行しました。元の規程での質問は「会社宛ではなく従業員個人宛の領収書を、出張担当者はどう扱えばよいですか」です（日本語訳）。もう一方の規程には本人宛の条件を一文加えました。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q07#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q07)
 
 | 規程にある条件 | 質問数 | Geminiが示した根拠 |
 | --- | --- | --- |
@@ -92,9 +92,9 @@
 
 **あります。引用は、担当者が読み取りの正しさを原本で確かめる手掛かりです。**JTは資料の版と引用箇所を照合します。担当者はPDFの該当ページや動画の該当場面で「誰が支払ったか」などを確かめ、案件情報を確定します。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q08#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q08)
 
-[ローワンさんの読解記録](rowan-review.json) · [元の規程・10行目](../../app/web/samples/expense_policy.txt#L10) · [サムさんの領収書・2ページ目](https://judgment-transfer-unql76xapq-an.a.run.app/assets/samples/receipts/USD-261002.pdf#page=2) · [1ドル差の読解結果](../../docs/screenshots/06-changed-amount.jpg) · [対応形式と上限](https://judgment-transfer-unql76xapq-an.a.run.app/help/materials?lang=ja) · [申請書・領収書の原本](AQ-4176.pdf)
+[ローワンさんの読解記録](rowan-review.json) · [元の規程・10行目](../../app/web/samples/expense_policy.txt#L10) · [サムさんの領収書・2ページ目](../../app/web/samples/receipts/USD-261002.pdf#page=2) · [1ドル差の読解結果](../../docs/screenshots/06-changed-amount.jpg) · [対応形式と上限](product-qa-ja.md#q05) · [申請書・領収書の原本](AQ-4176.pdf)
 
 286ドルの比較は、2026年12月2日の初回読解の出力とVertex AIの呼び出し記録に基づきます。
 
@@ -106,7 +106,7 @@
 
 **領収書の宛名と宿泊者がどちらも申請者本人であれば、本人宛でも受け付けられると説明しました。**そのうえで、宿泊日程が承認済みの日程と一致し、領収書に本人の支払額と支払済みであることが明記され、申請額と一致する必要があります。日程変更の可否は上長が判断します。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q09#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q09)
 
 <a id="q10"></a>
 
@@ -114,7 +114,7 @@
 
 **新たに進んだのはサムさんだけです。書類確認を終え、上長の承認に回せる申請は4件中1件から2件になりました。**
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q10#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q10)
 
 | 申請者 | 条件を補う前 | 条件を補った後 |
 | --- | --- | --- |
@@ -129,7 +129,7 @@
 
 **ケイシーさんの276ドルは書類確認が完了し、ジェイミーさんの424ドルは金額の訂正に戻りました。**ジェイミーさんの本人支払額は264ドルで、会社の前払いが160ドルありました。宿泊代の総額は申請額と一致しても、本人が支払った額とは一致しません。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q11#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q11)
 
 <a id="q12"></a>
 
@@ -137,9 +137,9 @@
 
 **承認済みの条件を適用するために必要な案件情報が欠けていれば、保留して人の確認に戻します。**同じ優先順位の条件が異なる処理を求める場合も保留します。一方、金額の不一致が確認でき、訂正に戻す条件が承認済みなら、その条件を適用します。理由は判定記録で確認できます。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q12#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q12)
 
-[4件の前後比較](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=ja#2) · [追加2件の判定](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=ja#3) · [6件の再検証記録](../../evaluation/finale-recheck.md)
+[4件の前後比較](../screenshots/02-verify-change.jpg) · [追加2件の判定](../screenshots/03-new-cases-handover.jpg) · [6件の再検証記録](../../evaluation/finale-recheck.md)
 
 ## Google Cloud上の承認と実行
 
@@ -151,7 +151,7 @@
 
 [資料の確認から判定までの構成](../architecture.md) · [読解処理の実装](../../app/review_jobs.py) · [承認済み条件の実行処理](../../app/approved_execution.py)
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q13#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q13)
 
 <a id="q14"></a>
 
@@ -159,7 +159,7 @@
 
 **承認者は、どの版の条件案を承認するのかを確認します。**業務担当者が根拠を確認し、指定した承認者に専用リンクを渡せます。JTは承認者・日時・版を記録し、案件の処理を確定する前に資料を識別するハッシュ値と版を照合します。根拠が変われば改めて確認します。承認済みの旧版を指定して比較することもできます。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q14#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q14)
 
 <a id="q15"></a>
 
@@ -167,7 +167,7 @@
 
 **同じ識別キーで同じ資料の登録を再送した場合、最初の受付記録を返せます。**承認済みの処理を確定する前には、案件の現在の状態も照合します。新しい状態と実行記録はFirestoreの一つのトランザクションで保存します。後から結果を開けば、適用した条件と根拠資料の版までたどれます。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q15#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q15)
 
 <a id="q16"></a>
 
@@ -175,9 +175,9 @@
 
 **原本は非公開で、作業画面へのアクセスは作成時のブラウザーセッションにひも付きます。**承認用リンクの対象は特定の条件案です。Google Cloud版では、Vertex AIのモデルの利用先をグローバルに設定しています。顧客の実データを扱う前に、本人確認と権限、保存期間、処理を許可する地域を顧客と定めます。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q16#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q16)
 
-[技術構成](../../docs/architecture.md) · [承認の手順](https://judgment-transfer-unql76xapq-an.a.run.app/help/approval?lang=ja) · [承認済み条件の実装](../../app/approved_execution.py)
+[技術構成](../../docs/architecture.md) · [承認の手順](product-qa-ja.md#k102) · [承認済み条件の実装](../../app/approved_execution.py)
 
 ## 検証で確かめたこと
 
@@ -187,7 +187,7 @@
 
 **経費申請6件に対してルールを延べ10回適用し、すべて参照用の判定結果と一致したという意味です。**v1.0.98で、同じ4件の補足前・補足後と、追加2件を再検証しました。記録済みの担当者説明と人が確認した案件情報を使い、検証用に承認しました。この10回の条件適用でモデルの呼び出しは0回です。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q17#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q17)
 
 <a id="q18"></a>
 
@@ -195,7 +195,7 @@
 
 **初期の比較試験では、人手を要さず正しく完了した割合は両方式で同じでした。**v1.0.15で異なる24案件を各方式につき3回ずつ実行しました。資料のみは33.3％、担当者の説明文を加えると66.7％、JTの構造化条件でも66.7％でした。失敗も分母に含めています。承認済み条件では、どの根拠で判定したかをたどり、同じ条件で再実行できます。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q18#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q18)
 
 <a id="q19"></a>
 
@@ -205,7 +205,7 @@
 
 [引き継ぎ依頼と回答を照合する実装](../../app/web/handoff/owner.js)
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q19#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q19)
 
 <a id="q20"></a>
 
@@ -213,7 +213,7 @@
 
 **286ドルの申請を使った2回の読解で、モデル利用料の推計は合計0.0482米ドルでした。**読解を依頼して完了を確認するまでの時間は、それぞれ9.58秒と9.60秒です。金額はこの2回の入出力トークンから算出し、サーバーや保存などの費用は別です。確認済みの案件情報に承認済みの条件を適用する際、モデルは呼び出しません。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q20#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q20)
 
 [6件の再検証記録](../../evaluation/finale-recheck.md) · [3方式の比較試験](../../evaluation/EVALUATION_REPORT.md) · [後任の回答と照合](../../app/web/handoff/owner.js)
 
@@ -227,7 +227,7 @@
 
 **業務委託者の請求書を契約書の報酬額と突き合わせ、月の途中で開始した初月分を確認しました。**担当者が暦日による日割りを承認すると、一致した請求は仕訳案の確認に進みました。もう1件は計算額33,333円に対して請求額34,000円で、差額667円があるため担当者の確認待ちになりました。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q21#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q21)
 
 90,000円 × 15日 ÷ 30日 ＝ 45,000円
 
@@ -237,7 +237,7 @@
 
 **繰り返し発生する判断を一つ選び、原資料、数件の案件、条件を説明できる業務担当者をそろえます。**業務ごとの確認項目と許される処理を定め、共通のルールエンジンで試します。公開版には、請求書を経理の承認に回せるかを試す資料一式があります。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q22#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q22)
 
 <a id="q23"></a>
 
@@ -245,7 +245,7 @@
 
 **Cloud Tasksが読解依頼を受け付け、担当者は同じブラウザーから受付記録を開いて結果を確認できます。**v1.0.84で資料の読解を50件同時に依頼した検証では、全件が完了し、すべての出典照合が通りました。完了時間の95パーセンタイルは約68秒です。この数値は当該負荷での資料読解を測ったものです。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q23#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q23)
 
 <a id="q24"></a>
 
@@ -253,9 +253,9 @@
 
 **似た案件で判断が分かれた現場や、同じ例外のたびに一人の経験者に確認している現場から始めます。** 業務担当者と各案件の扱いと理由を決め、一部は条件を作る前に取り分けます。まず現在の引き継ぎ方法で後任に案件を任せ、次に同程度の難しさの未使用案件をJTで引き継いで比べます。誤って先に進めた件数と、不要な照会の件数は分けて数えます。後任の確認時間と経験者の対応時間も記録すれば、時間を短縮しながら必要な判断を保てたかを確かめられます。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q24#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q24)
 
-[請求書と契約書の照合画面](../../docs/screenshots/07-invoice-on-hold-ja.jpg) · [請求書の承認回付用資料](https://judgment-transfer-unql76xapq-an.a.run.app/help/starter-kits/invoice-routing?lang=ja) · [50件の同時読解記録](https://www.solid-fdn.co.jp/readinessops/judgment-transfer-development.html)
+[請求書と契約書の照合画面](../../docs/screenshots/07-invoice-on-hold-ja.jpg) · [請求書の承認回付用資料](../../app/fixtures/invoice_routing) · [50件の同時読解記録](https://www.solid-fdn.co.jp/readinessops/judgment-transfer-development.html)
 
 ## 似た2件で対応が分かれるとき
 
@@ -265,7 +265,7 @@
 
 **はい。JTが当初同じ判断をした2件を選び、同じ担当者が実際には対応を分けたことを記録します。**Geminiが案件情報から確認すべき違いを選び、JTがその点について質問を表示します。たとえば同じ請求書番号でも、前回と別の納品を確認できたかが違えば、その違いが判断に影響したかを担当者に聞けます。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q25#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q25)
 
 <a id="q26"></a>
 
@@ -273,7 +273,7 @@
 
 **「ほかにどの資料や情報を見て判断しましたか」と尋ねます。**担当者が納品書や連絡事項を別途確認していた可能性があります。まず、実際に何を見て対応を分けたかを確かめ、その根拠を条件案に使えます。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q26#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q26)
 
 <a id="q27"></a>
 
@@ -281,7 +281,7 @@
 
 **下書きの段階では、それまでに承認された条件が有効です。**v1.0.99の通常APIを使ったローカル検証で、請求書番号が重複した2件を再処理しました。説明を保存する前も、下書き保存後も、両方が保留でした。その後、検証用に条件を承認し、同じ2件をもう一度処理しました。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q27#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q27)
 
 <a id="q28"></a>
 
@@ -289,7 +289,7 @@
 
 **以前の請求とは別の納品を確認できた1件だけが、承認待ちに進みました。**どちらも取引先と納品は確認済みで、分割請求の契約があり、請求書番号は重複していました。前回と同じ納品を指すもう1件は保留のままです。支払うかどうかは経理が決めます。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q28#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q28)
 
 [2件を比べる実装](../../app/contrast_question.py) · [請求書の承認テスト](../../tests/test_contrast_question.py) · [承認済み条件の実装](../../app/approved_execution.py)
 
@@ -301,7 +301,7 @@
 
 **先に進めるかは、確認済みの案件情報が承認された条件を満たすかで決まります。**サムさんの名前がはっきり読めても、それだけで書類確認は完了しません。宿泊日程、宿泊者、支払状況、本人支払額も照合します。適用する版・案件情報・開始時の状態が同じなら、次の対応も同じです。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q29#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q29)
 
 <a id="q30"></a>
 
@@ -309,7 +309,7 @@
 
 **あります。本人支払184.75ドルと会社前払75.25ドルの合計は260ドルです。**最終領収書の総額が220ドルなら、申請額と本人支払額が一致していても40ドルの差が残ります。この入力では公開版の経費ルールは書類確認を完了しました。ローカルの改善候補では、原資料で支払者が2者だけで調整額もないと確認できた場合に保留できました。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q30#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q30)
 
 <a id="q31"></a>
 
@@ -317,9 +317,9 @@
 
 **記録済みの判断は、経費4件の比較画面でサムさんを選ぶと確認できます。新たに読み取るには、作業画面を開いて規程と申請・領収書のPDFを登録します。** 「業務を整理する」を選び、表示された規程の行と領収書のページを原本に照らして確認してください。ローワンさんの例も試す場合は、Q01の原資料を使います。2つの新しい作業画面で、依頼文と申請書を同じにして、規程だけを入れ替えます。
 
-[サムさんを含む4件の判定](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=ja#2) · [サムさんの規程](../../app/web/samples/expense_policy.txt) · [申請書と領収書](../../app/web/samples/receipts/USD-261002.pdf) · [新しい作業を始める](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=ja#workbench) · [ローワンさんの原資料](#q01)
+[サムさんを含む4件の判定](../screenshots/02-verify-change.jpg) · [サムさんの規程](../../app/web/samples/expense_policy.txt) · [申請書と領収書](../../app/web/samples/receipts/USD-261002.pdf) · [新しい作業を始める手順](../../START_HERE_ja.md#自分の資料で試す) · [ローワンさんの原資料](#q01)
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q31#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q31)
 
 <a id="q32"></a>
 
@@ -327,6 +327,6 @@
 
 **Lenovo ThinkEdge SE100版では、導入後、OpenVINOを使って端末のCPU上で新しい資料を読み取れます。**原本・承認済みの条件・判断記録は端末内に保存されます。Google Cloud版では、Vertex AI上のGeminiが資料を読み取ります。
 
-[回答と根拠をJTで開く](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=ja&answer=Q32#ask-jt)
+[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q32)
 
-[技術構成](../../docs/architecture.md) · [4件の前後比較](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=ja#2) · [機器内で動くJT](../../platforms/thinkedge-se100/README_ja.md)
+[技術構成](../../docs/architecture.md) · [4件の前後比較](../screenshots/02-verify-change.jpg) · [機器内で動くJT](../../platforms/thinkedge-se100/README_ja.md)
