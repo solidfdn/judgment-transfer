@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.107+docs.1 — 7 December 2026 (JST)
+
+- Live demonstrations are arranged individually through SOLIFAN following the Singapore Grand Finale. The project and setup guides link to the video, source documents and recorded comparisons.
+
 ## 1.0.107 — 3 December 2026 (JST)
 
 - Dictate a question in Japanese or English in Ask JT. Choose the spoken language, record the question, then review and edit the transcript before asking.

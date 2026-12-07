@@ -4,14 +4,16 @@
 
 **How does the next person know when to proceed and when to ask?** A procedure may say how to check a hotel receipt and still leave out what to do when it is addressed to the employee. Judgment Transfer helps a task owner make that judgment explicit. Gemini reads the source material, points to the gap and proposes conditions. A person approves a version. The team can then see exactly which decisions change when those conditions are applied to the same cases.
 
-[Watch the English demo (3:59)](https://drive.google.com/file/d/1z53xQyP8T3pYBsWoVjkbaXM0YK1THop2/view?usp=sharing) · [Try the live workspace](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en) · [Inspect the evidence](#what-the-evidence-shows)
+[Watch the English demo (3:59)](https://drive.google.com/file/d/1z53xQyP8T3pYBsWoVjkbaXM0YK1THop2/view?usp=sharing) · [Inspect the evidence](#what-the-evidence-shows)
+
+Following the Grand Finale in Singapore, SOLIFAN arranges live demonstrations individually. To see JT in operation, please [contact SOLIFAN](https://www.solid-fdn.co.jp/en/#contact).
 
 ## What the evidence shows
 
 | Question | What happened | Open the evidence |
 |---|---|---|
 | Can Gemini find an exception that the procedure leaves unstated? | We asked Gemini to check Rowan Ellis’s hotel claim before it went to the expense manager. It cited policy line 3 (company receipts) and receipt page 2 (billed to Rowan), then asked how to handle the gap. With the same claim in a fresh workspace and one sentence added to the policy, the question count fell from one to zero. | [Original policy](docs/qa/rowan-travel-procedure-original.txt) · [Revised policy](docs/qa/rowan-travel-procedure-clarified.txt) · [Claim and receipt](docs/qa/AQ-4176.pdf) · [Both review records](docs/qa/rowan-review.json) |
-| Whose decision changed after the owner clarified the rule? | Of the same four claims, only Sam’s moved from hold to ready for manager review. Of two additional claims held back when the rule was written, one passed the document check and one went back for correction. | [Before and after](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#2) · [Six-claim recheck](evaluation/finale-recheck.md) |
+| Whose decision changed after the owner clarified the rule? | Of the same four claims, only Sam’s moved from hold to ready for manager review. Of two additional claims held back when the rule was written, one passed the document check and one went back for correction. | [Before and after](docs/screenshots/02-verify-change.jpg) · [Six-claim recheck](evaluation/finale-recheck.md) |
 | Could Gemini detect a change in the receipt itself? | In a separate reading test, the claim stayed at $348 and the employee payment on the receipt changed to $349. Gemini flagged the $1 discrepancy and cited policy line 8. | [Original claim and receipt](app/web/samples/receipts/USD-261002.pdf) · [Changed-amount review](docs/screenshots/06-changed-amount-en.jpg) |
 
 ## How JT handles an expense claim
@@ -41,9 +43,9 @@ Sam’s claim is the only one that moves. Document checks are complete for **two
 | Jordan Chen | Receipt required | Receipt required |
 | Taylor Brooks | Changed stay requires a manager’s decision | Still requires the manager’s decision |
 
-Jordan’s replacement attachment is a booking confirmation. JT checked it separately against both rule versions. On two further claims held back when the rule was set, Casey Lee’s **$276** passed. Jamie Patel claimed **$424**. The receipt shows **$264** paid by Jamie and **$160** prepaid by the company, so the claim went back for correction. [Compare the four claims](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#2) · [Try the two additional cases](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#3)
+Jordan’s replacement attachment is a booking confirmation. JT checked it separately against both rule versions. On two further claims held back when the rule was set, Casey Lee’s **$276** passed. Jamie Patel claimed **$424**. The receipt shows **$264** paid by Jamie and **$160** prepaid by the company, so the claim went back for correction. [Compare the four claims](docs/screenshots/02-verify-change.jpg) · [Review the two additional cases](evaluation/finale-recheck.md)
 
-The v1.0.98 recheck used the approved explanation and confirmed case facts. The new run matched the published example on **all 10 decisions** across four claims before clarification, the same four afterward, and two new claims. The walkthrough displays saved results. To have Gemini read new material, start a workspace and upload a file. [How the 10 decisions were checked](evaluation/finale-recheck.md) · [Start with your own material](https://judgment-transfer-unql76xapq-an.a.run.app/?lang=en#workbench)
+The v1.0.98 recheck used the approved explanation and confirmed case facts. The new run matched the published example on **all 10 decisions** across four claims before clarification, the same four afterward, and two new claims. [How the 10 decisions were checked](evaluation/finale-recheck.md) · [How to upload materials](START_HERE.md)
 
 ### Contractor invoices
 
@@ -51,7 +53,7 @@ A contractor started mid-month. The agreement gives a monthly fee but leaves the
 
 ![The contractor invoice and agreement match at ¥45,000, and the record is ready for draft journal review](docs/screenshots/04-contractor-invoice-en.jpg)
 
-To try a different job in the public application, the invoice-routing starter kit includes instructions, case files and a task owner’s explanation for checking whether an invoice is ready to go to Finance for approval. [Open the invoice-routing kit](https://judgment-transfer-unql76xapq-an.a.run.app/help/starter-kits/invoice-routing?lang=en) · [Browse all walkthrough screenshots](docs/screenshots/README.md)
+The invoice-routing example includes a procedure, case files and the task owner’s explanation of when to send an invoice to Finance for approval. [Invoice-routing source materials](app/fixtures/invoice_routing/) · [Browse all walkthrough screenshots](docs/screenshots/README.md)
 
 ## Architecture
 
@@ -73,7 +75,7 @@ flowchart TD
     class FILES,QUEUE,GEMINI,DB service
 ```
 
-[Ask about Judgment Transfer](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en#ask-jt) from the workspace. Look up how approvals work, see why a case was held, or change the facts in a practice case to compare the two decisions. The answer links to the version of the source it cites. The Python/Flask backend checks approvals and evidence versions before a case can advance. Firestore retains versions, approvals and execution history. [Architecture and code map](docs/architecture.md) · [Release verification](docs/distribution.md) · [SOLIFAN’s development notes](https://www.solid-fdn.co.jp/en/readinessops/judgment-transfer-development.html)
+Open Ask JT from the workspace. Look up how approvals work, see why a case was held, or change the facts in a practice case to compare the two decisions. The answer links to the version of the source it cites. The Python/Flask backend checks approvals and evidence versions before a case can advance. Firestore retains versions, approvals and execution history. [Architecture and code map](docs/architecture.md) · [Release verification](docs/distribution.md) · [SOLIFAN’s development notes](https://www.solid-fdn.co.jp/en/readinessops/judgment-transfer-development.html)
 
 A new workflow supplies its own fields, conditions and actions to the same engine. A team can start with one task, have its owner approve the conditions, and test them on additional cases before handing the work to someone else. [Workflow contract](app/contracts/jt_contracts.schema.json)
 
@@ -81,12 +83,12 @@ A new workflow supplies its own fields, conditions and actions to the same engin
 
 ## Capacity and a first pilot
 
-In a v1.0.84 load test, all 50 simultaneous material reviews completed and passed source-reference checks. The 95th-percentile completion time for the review stage was about 68 seconds. [What the load test measured](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q23#ask-jt)
+In a v1.0.84 load test, all 50 simultaneous material reviews completed and passed source-reference checks. The 95th-percentile completion time for the review stage was about 68 seconds. [What the load test measured](docs/qa/jury-qa-en.md#q23)
 
-For a pilot, pick a recurring exception that reviewers take to the same experienced colleague. Use cases on which reviewers disagreed to clarify the rule, and set cases aside for the next reviewer. Compare their decisions with the agreed outcomes. Count cases passed in error and unnecessary escalations, and record time spent by both the reviewer and the colleague explaining the exception. [Pilot measures](https://judgment-transfer-unql76xapq-an.a.run.app/help/?lang=en&answer=Q24#ask-jt)
+For a pilot, pick a recurring exception that reviewers take to the same experienced colleague. Use cases on which reviewers disagreed to clarify the rule, and set cases aside for the next reviewer. Compare their decisions with the agreed outcomes. Count cases passed in error and unnecessary escalations, and record time spent by both the reviewer and the colleague explaining the exception. [Pilot measures](docs/qa/jury-qa-en.md#q24)
 
 ## On-premises deployment
 
 The Lenovo ThinkEdge SE100 edition reads new material locally with OpenVINO on the CPU and stores approvals, originals and decisions on the device. [English guide and screens](platforms/thinkedge-se100/README_en.md) · [On-device architecture](platforms/thinkedge-se100/ARCHITECTURE.md) · [Device verification](platforms/thinkedge-se100/VERIFICATION.md)
 
-[Help by topic](https://judgment-transfer-unql76xapq-an.a.run.app/help/questions?lang=en) · [Product Q&A](docs/qa/product-qa-en.md) · [Operation and local setup](START_HERE.md) · [Application source](app/) · [Tests](tests/) · [Original evaluation](evaluation/EVALUATION_REPORT.md) · [SOLIFAN](https://www.solid-fdn.co.jp/en/)
+[Product Q&A](docs/qa/product-qa-en.md) · [Operation and local setup](START_HERE.md) · [Application source](app/) · [Tests](tests/) · [Original evaluation](evaluation/EVALUATION_REPORT.md) · [SOLIFAN](https://www.solid-fdn.co.jp/en/)

@@ -12,7 +12,7 @@ The owner uploaded the expense policy (`expense_policy.txt`) and Sam Rivera’s 
 
 The receipt lists Sam’s payment. The policy says when a company-addressed receipt is acceptable, but leaves employee-addressed receipts to the task owner. Gemini asks about that gap and points to line 10. After the owner clarifies the rule, the approval record shows who approved version 1 and when.
 
-[Gemini’s question and policy excerpt](01-missing-rule.jpg) · [The approved version](02-approved-guidance.jpg) · [Open the policy and receipt in the public walkthrough](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#1)
+[Gemini’s question and policy excerpt](01-missing-rule.jpg) · [The approved version](02-approved-guidance.jpg) · [Expense policy](../../app/web/samples/expense_policy.txt) · [Receipt](../../app/web/samples/receipts/USD-261002.pdf)
 
 To test whether the actual file contents mattered, the team changed one receipt field. The claim stayed at **$348** and the receipt’s employee-paid amount became **$349**. This detail from the recording pairs the payment lines with Gemini’s question and its citation of policy line 8.
 
@@ -27,7 +27,7 @@ Sam’s original **$348** claim moved from hold to manager review. Three other c
 | [The same four claims](02-verify-change.jpg) | Document checks complete rose from one to two. Sam’s record gives the reason and next action. |
 | [Jamie’s correction](03-new-cases-handover.jpg) | The claim is $424. The employee paid $264, and the company prepaid $160. The record cites line 8. |
 
-[Compare the original four](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#2) · [Try the two additional claims](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=en#3)
+[Four original claims and two additional cases](../../evaluation/finale-recheck.md)
 
 ## What happens with a contractor invoice?
 

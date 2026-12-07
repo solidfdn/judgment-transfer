@@ -12,7 +12,7 @@
 
 領収書にはSamの支払いが記載されています。一方、規程には会社宛ての領収書を受け付ける条件はあっても、社員本人宛ての場合の扱いは書かれていません。Geminiは規程の10行目を示して担当者に質問します。担当者がこの条件を補い、承認すると、承認者・日時・版が記録されます。
 
-[規程の該当箇所とGeminiの質問](01-missing-rule.jpg) · [承認された版](02-approved-guidance.jpg) · [公開版で規程と領収書を見る](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=ja#1)
+[規程の該当箇所とGeminiの質問](01-missing-rule.jpg) · [承認された版](02-approved-guidance.jpg) · [規程](../../app/web/samples/expense_policy.txt) · [領収書](../../app/web/samples/receipts/USD-261002.pdf)
 
 ファイルの中身を読み分けられるかも確認しました。申請額を**348ドル**のままにして、領収書の本人支払額だけを**349ドル**に変更しています。動画のこの場面では、支払明細と、Geminiが規程の8行目を根拠に金額の相違を確認した箇所を並べています。
 
@@ -27,7 +27,7 @@
 | [同じ4件の比較](02-verify-change.jpg) | 書類確認が済んだ件数は1件から2件に。Samの記録には判断が変わった理由と、次に誰が対応するかが残ります。 |
 | [Jamieの差し戻し](03-new-cases-handover.jpg) | 申請額は424ドル。本人支払額264ドルと会社前払額160ドルの内訳、根拠とした規程の8行目を確認できます。 |
 
-[公開版で同じ4件を比較する](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=ja#2) · [追加の2件を確認する](https://judgment-transfer-unql76xapq-an.a.run.app/assets/demo/index.html?lang=ja#3)
+[4件の補足前後と追加2件の判定記録](../../evaluation/finale-recheck.md)
 
 ## 業務委託の請求書では、何を確かめるか
 

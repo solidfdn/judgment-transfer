@@ -24,7 +24,7 @@ The `C_JT_RULES` path evaluates the confirmed facts and frozen starting state ag
 
 Before committing an action, the application checks approval, source versions and case-state freshness. Firestore writes the new case state and its execution receipt in one transaction. Traces are stored separately. Actions in the practice workspace update its case records. Business approval and payment remain with the organization’s responsible people.
 
-For the published expense comparison, the rule engine applied both versions to the same four cases, then applied the revised version to two additional cases. The public viewer reads the saved results. A new review starts from the materials supplied in the workspace. [View the published comparison](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/demo/expense) · [Rule engine](../app/approved_execution.py) · [Comparison checks](../app/comparison.py)
+For the published expense comparison, the rule engine applied both versions to the same four cases, then applied the revised version to two additional cases. The comparison view reads the saved results. A new review starts from the materials supplied in the workspace. [Review the case-by-case comparison](../evaluation/finale-recheck.json) · [Rule engine](../app/approved_execution.py) · [Comparison checks](../app/comparison.py)
 
 ## Live service configuration
 

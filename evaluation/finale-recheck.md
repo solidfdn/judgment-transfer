@@ -6,7 +6,7 @@
 
 Sam Rivera claimed **$348** for a hotel stay. Page 2 of his receipt names Sam as both guest and addressee. Line 10 of the policy asks the owner to supply the missing acceptance conditions for an employee-addressed receipt. The material review identified that gap and showed both source locations. In a separate document-reading test, the employee payment was changed to **$349** while the claim stayed at **$348**. Gemini identified the **$1 difference** between the two documents and pointed to line 8 of the policy for the correction rule.
 
-[Policy, line 10](../app/fixtures/expense_review_usd139/source_sop.txt#L10) · [Original claim and receipt, page 2](https://judgment-transfer-unql76xapq-an.a.run.app/assets/samples/receipts/USD-261002.pdf#page=2) · [Recorded result of the $1 test](../docs/screenshots/06-changed-amount-en.jpg)
+[Policy, line 10](../app/fixtures/expense_review_usd139/source_sop.txt#L10) · [Original claim and receipt, page 2](../app/web/samples/receipts/USD-261002.pdf#page=2) · [Recorded result of the $1 test](../docs/screenshots/06-changed-amount-en.jpg)
 
 ## What the approved conditions did
 
@@ -25,4 +25,4 @@ The November 28 workspace test on v1.0.98 reused the recorded owner guidance and
 
 The public exhibit was first recorded on v1.0.39. Eight displayed actions come from the original runs. For Jordan, the exhibit replays both rule versions against a revised attachment that contains only a booking confirmation. The original preparation recorded two model attempts. The ten rule actions required no model calls.
 
-[Public comparison record](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/demo/expense) · [Case-by-case recheck](finale-recheck.json) · [Revised booking attachment handling](../app/expense_demo_replay.py)
+[Recorded four-claim comparison](../docs/screenshots/02-verify-change.jpg) · [Case-by-case recheck](finale-recheck.json) · [Revised booking attachment handling](../app/expense_demo_replay.py)
