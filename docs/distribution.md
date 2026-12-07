@@ -3,7 +3,7 @@
 | What you are checking | Version or location |
 |---|---|
 | Application source in this checkout | **1.0.107** |
-| Repository documentation and tools | **1.0.107+docs.1** |
+| Repository documentation and tools | **1.0.107+docs.2** |
 | Application SHA-256 | `783cffde009d99338828a6c9abd53a8ade264ef41d3ab4df7cbf7dc45fecab9a` |
 | Hosted demonstrations | [Arrange access with SOLIFAN](https://www.solid-fdn.co.jp/en/#contact) |
 
@@ -19,11 +19,17 @@ With authorized access, compare the hash above with `code_hash` and `package_ver
 
 To reproduce the digest independently, take the SHA-256 of each file under `app/` (excluding Python bytecode caches), encode the mapping of repository-relative paths to lowercase hexadecimal hashes as UTF-8 JSON with sorted keys and comma/colon separators without spaces, then take its SHA-256. The [distribution manifest](../package-manifest.json) lists the file hashes. It excludes itself and the self-contained installers in `releases/`.
 
-## Release Ask JT voice input
+## Updating the hosted installation
+
+For a release, keep the IAP-protected workspace and IAM-protected review worker on matching immutable images, application hashes and versions. Coordinate the signed worker target in both services with the queue’s destination host override and OIDC audience. Allow already queued tasks signed for the previous configuration to finish before changing their delivery target. [Hosted architecture](architecture.md#live-service-configuration)
+
+Verify the version and hash through an authorized session. Submit a material review from that session and check that its receipt reaches completion through Cloud Tasks. The voice-release procedure below documents the event configuration. Its anonymous health and candidate checks predate the hosted access controls.
+
+## Event release of Ask JT voice input
 
 The Cloud Run release uses the runtime service account to call Speech-to-Text V2. Enable the Speech-to-Text API for the deployment project and give the runtime identity the Speech Client role. The application uses the selected regional endpoint for both English and Japanese.
 
-Stage the reviewed commit with `JT_DEPLOY_PHASE=stage JT_SPEECH_LOCATION=REGION bash tools/deploy_help.sh 1.0.107 COMMIT SHA256`. The script adds the speech region to the candidate tag and keeps service traffic on the current revision. If an earlier speech candidate is staged, the script checks its immutable image and zero-traffic tag before building the reviewed source on the verified 1.0.106 runtime. Each candidate has its own queue-worker URL. Test Japanese and English recordings on the candidate, confirm that each transcript is editable, and submit a question. To promote the tested revision, run the same command with `JT_DEPLOY_PHASE=promote`, keeping the region, commit and hash identical.
+For the event release, the team staged the reviewed commit with `JT_DEPLOY_PHASE=stage JT_SPEECH_LOCATION=REGION bash tools/deploy_help.sh 1.0.107 COMMIT SHA256`. The script added the speech region to the candidate tag and kept service traffic on the current revision. Each candidate used its own queue-worker URL. The release checks covered Japanese and English recordings, editable transcripts and question submission. The promotion command used `JT_DEPLOY_PHASE=promote` with the same region, commit and hash.
 
 ## Reproduce a workflow
 

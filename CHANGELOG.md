@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.107+docs.2 — 7 December 2026 (JST)
+
+- Document Google sign-in for invited users, authenticated review delivery and the release checks for both services.
+
 ## 1.0.107+docs.1 — 7 December 2026 (JST)
 
 - Live demonstrations are arranged individually through SOLIFAN following the Singapore Grand Finale. The project and setup guides link to the video, source documents and recorded comparisons.

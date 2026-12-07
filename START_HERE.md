@@ -2,7 +2,7 @@
 
 [日本語](START_HERE_ja.md) · [Project overview](README.md)
 
-Following the Grand Finale in Singapore, SOLIFAN arranges live demonstrations individually. To see JT in operation, please [contact SOLIFAN](https://www.solid-fdn.co.jp/en/#contact).
+Following the Grand Finale in Singapore, SOLIFAN arranges live demonstrations individually. To see JT in operation, please [contact SOLIFAN](https://www.solid-fdn.co.jp/en/#contact). If you have been invited, open the link you received and sign in with the Google account named in your invitation.
 
 | What would you like to do? | Where to start |
 |---|---|

@@ -28,7 +28,11 @@ For the published expense comparison, the rule engine applied both versions to t
 
 ## Live service configuration
 
-The [container](../Dockerfile) serves the browser interface, API and signed review worker. An installation that runs the live workflow supplies these runtime settings alongside the container.
+The hosted installation runs the same [container image](../Dockerfile) in two Cloud Run services. Identity-Aware Proxy (IAP) protects the browser workspace and its API. Invited users sign in with the Google account granted access. The separate review worker accepts invocations from the Cloud Tasks identity through Cloud Run IAM.
+
+When a user requests a review, the workspace signs the task for its configured worker target and application hash. Cloud Tasks overrides the destination host to deliver the request to the separate worker and attaches an OIDC identity token with the worker service as its audience. The worker checks the application's signed dispatch after Cloud Run authenticates the task. The workspace and worker use the same application version, image digest, application hash, and signed-target configuration. [Review dispatch and signature verification](../app/review_jobs.py)
+
+An installation running the live workflow supplies the following settings.
 
 | Component | Configuration used by the application |
 |---|---|

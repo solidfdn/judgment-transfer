@@ -2,7 +2,7 @@
 
 [English](START_HERE.md) · [製品概要](README_ja.md)
 
-シンガポールでのGrand Finale終了後、JTの実機は個別にご案内しています。ご覧になりたい方は、[ソリファンまでお気軽にご連絡ください](https://www.solid-fdn.co.jp/#contact)。
+シンガポールでのGrand Finale終了後、JTの実機は個別にご案内しています。ご覧になりたい方は、[ソリファンまでお気軽にご連絡ください](https://www.solid-fdn.co.jp/#contact)。ご案内を受けた方は、お知らせしたリンクを開き、利用登録したGoogleアカウントでログインしてください。
 
 | 試したいこと | 開く場所 |
 |---|---|
