@@ -1083,33 +1083,6 @@
       }
     },
     {
-      "id": "Q32",
-      "en": {
-        "question": "Can a team keep its documents on premises?",
-        "answer": "The Lenovo ThinkEdge SE100 edition can read new material locally with OpenVINO on its CPU after setup. The source documents, approved rules and decision records stay on the device. The Google Cloud edition reads documents with Gemini on Vertex AI.",
-        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q32",
-        "sources": [
-          {
-            "label": "Question and answer · Q32",
-            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-en.md#q32"
-          }
-        ],
-        "aliases": []
-      },
-      "ja": {
-        "question": "原資料を社内に置く運用はできますか。",
-        "answer": "Lenovo ThinkEdge SE100版では、導入後、OpenVINOを使って端末のCPU上で新しい資料を読み取れます。原本・承認済みの条件・判断記録は端末内に保存されます。Google Cloud版では、Vertex AI上のGeminiが資料を読み取ります。",
-        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q32",
-        "sources": [
-          {
-            "label": "質問と回答 · Q32",
-            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/qa/jury-qa-ja.md#q32"
-          }
-        ],
-        "aliases": []
-      }
-    },
-    {
       "id": "G01",
       "en": {
         "question": "How do I start a workflow with my own files?",

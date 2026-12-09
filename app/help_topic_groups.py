@@ -14,7 +14,7 @@ SECTIONS = (
     ("keys", "Check a key return", "鍵の返却手順と記録を確認する", "K057-K076"),
     ("invoices", "Route invoices and check contractor fees", "請求書を回付する・業務委託料を照合する", "Q28 E24 K077-K096 K115-K122"),
     ("evidence", "Check test results, time and cost", "検証結果・所要時間・費用を確かめる", "Q17-Q18 Q20 E35-E36 K160-K163 K177-K178 K180-K188"),
-    ("deployment", "Set up JT and manage data and budgets", "JTの稼働環境・データ・予算を管理する", "Q13 Q16 Q32 G03-G06 G09 E27-E31 E43"),
+    ("deployment", "Set up JT and manage data and budgets", "JTの稼働環境・データ・予算を管理する", "Q13 Q16 G03-G06 G09 E27-E29 E43"),
 )
 
 

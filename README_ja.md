@@ -75,8 +75,4 @@ v1.0.98で承認済みの説明と確認済みの案件情報を使って再検�
 
 **現場で引継ぎの効果を確かめる方法。** 同じ例外が起きるたびに経験者への確認が必要な業務を一つ選びます。担当者間で判断が分かれた過去案件を集め、一部で条件を整え、残りを後任に任せます。事前に合意した判定と照合し、誤って先に進めた件数、不要な照会の件数、後任の確認時間、経験者の説明時間を測ります。[導入時の評価方法](docs/qa/jury-qa-ja.md#q24)
 
-## オンプレミスで使う場合
-
-Lenovo ThinkEdge SE100版 `1.0.98-se100.40` は、OpenVINOを使ってCPUで資料を読み取り、原本・承認・判定を機器内に保存します。日本の出張経費精算を題材に、4件の承認前後の判断と、支払明細が後から届いた場合の対応を確かめられます。担当者の説明とヘルプでの質問には、日英の機内音声入力を使えます。[SE100版ガイド](platforms/thinkedge-se100/README_ja.md) · [構成図](platforms/thinkedge-se100/ARCHITECTURE_ja.md) · [検証結果](platforms/thinkedge-se100/VERIFICATION_ja.md)
-
 [操作・ローカル起動ガイド](START_HERE_ja.md) · [アプリケーションソース](app/) · [テスト](tests/) · [初期の評価結果](evaluation/EVALUATION_REPORT.md) · [ソリファン](https://www.solid-fdn.co.jp/)

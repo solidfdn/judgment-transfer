@@ -2,9 +2,9 @@
 
 [English](jury-qa-en.md) · [日本語](jury-qa-ja.md)
 
-These 32 questions cover reading documents, approving conditions, comparing cases and checking the records behind a decision. Each answer links to the relevant documents and records.
+These 31 questions cover reading documents, approving conditions, comparing cases and checking the records behind a decision. Each answer links to the relevant documents and records.
 
-[Browse all 260 questions by topic](product-qa-en.md)
+[Browse all 257 questions by topic](product-qa-en.md)
 
 - [The handover](#q01)
 - [Reading the source documents](#q05)
@@ -321,12 +321,4 @@ The timing and token-cost estimates come from SOLIFAN’s live review records, 2
 
 [Answer and sources in the product Q&A](product-qa-en.md#q31)
 
-<a id="q32"></a>
-
-### Q32. Can a team keep its documents on premises?
-
-**The Lenovo ThinkEdge SE100 edition can read new material locally with OpenVINO on its CPU after setup.** The source documents, approved rules and decision records stay on the device. The Google Cloud edition reads documents with Gemini on Vertex AI.
-
-[Answer and sources in the product Q&A](product-qa-en.md#q32)
-
-[Cloud architecture](../../docs/architecture.md) · [Four-claim comparison](../screenshots/02-verify-change.jpg) · [On-device edition](../../platforms/thinkedge-se100/README_en.md)
+[Cloud architecture](../../docs/architecture.md) · [Four-claim comparison](../screenshots/02-verify-change.jpg)

@@ -36,9 +36,9 @@
     "protocol": "APPROVED_RULE_ENGINE_V1"
   },
   "distribution_revision": {
-    "application_code_sha256": "783cffde009d99338828a6c9abd53a8ade264ef41d3ab4df7cbf7dc45fecab9a",
-    "scope": "Japanese and English voice entry for Ask JT with editable transcripts and bounded short recordings.",
-    "source_commit": "df6dd9d84a6f2271e4933ddb301e5059932d9b6c"
+    "application_code_sha256": "b59c28481b44f2b181c450557c723513e33282ee5daf33b5368dc20c50261ccd",
+    "scope": "Publish the Google Cloud source distribution and its bilingual help.",
+    "source_commit": "8e468ff81d26941341d4fcad46f378f40726718e"
   },
   "fixed": {
     "approval": "explicit human approval, immutable versions, CAS",
@@ -84,7 +84,7 @@
     "report": "evaluation/EVALUATION_REPORT.md"
   },
   "owner": "SOLIFAN",
-  "package_version": "1.0.107+se100.40",
+  "package_version": "1.0.107+docs.4",
   "product": "Judgment Transfer",
   "spec_version": "1.0"
 }

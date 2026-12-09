@@ -1,7 +1,0 @@
-.site-masthead .jt-help-entry { color: #244e95; font-size: .88rem; font-weight: 700; white-space: nowrap; text-underline-offset: .25em; }
-.work-area .jt-workspace-help { display: flex; flex-wrap: wrap; gap: .35rem 1.3rem; margin: 0 0 .9rem; font-size: .88rem; }
-.work-area .jt-workspace-help a { color: #244e95; text-underline-offset: .22em; }
-.work-area .jt-inline-help { display: inline-block; margin: .3rem 0 .7rem; font-size: .88rem; color: #244e95; text-underline-offset: .22em; }
-@media (max-width: 380px) {
-  .site-masthead .jt-help-entry { font-size: .75rem; }
-}

@@ -1,11 +1,8 @@
 # Changelog
 
-## ThinkEdge SE100 1.0.98-se100.40 — 9 December 2026 (JST)
+## 1.0.107+docs.4 — 9 December 2026 (JST)
 
-- Review extracted document facts and draft conditions on the device. Decision history opens one record by default and compares records when selected.
-- Open the Japanese travel expense example, compare two ¥18,600 claims against their original payment documents, and apply the approved conditions to all four cases. Try an additional payment statement or a revised amount with the same conditions.
-- Use local OpenVINO inference to find the supporting policy passage. The Japanese and English Help pages link to evidence and practice scenarios, and local Whisper accepts Japanese and English dictation.
-- Run the SE100 acceptance check after a `.39` update. It checks the running application, original documents, comparison, citations, voice input and Help. The updater restores the previous files when acceptance fails. [SE100 release and verification](platforms/thinkedge-se100/)
+- The public repository and bilingual help cover the Google Cloud edition.
 
 ## 1.0.107+docs.3 — 7 December 2026 (JST)
 
@@ -72,15 +69,6 @@
 ## 1.0.99 — 1 December 2026 (JST)
 
 - A deployment can lift the cumulative per-browser Gemini call limit for repeated document reviews and comparison questions. Existing browser workspaces retain their original identity, files, and usage records. The model budget and the daily limit on model-based judgments continue to apply.
-
-## 1.0.98+docs.4 — 1 December 2026 (JST)
-
-- Document the SE100 offline installation, local media processing, human approval and recovery in Japanese and English. Each guide includes screenshots from the matching workspace language and links to the device results and release tests.
-
-## 1.0.98+docs.3 — 1 December 2026 (JST)
-
-- Publish the [Lenovo ThinkEdge SE100 edition](platforms/thinkedge-se100/) with its `1.0.98-se100.20` source, offline deployment guide and verification record.
-- OpenVINO processes evidence on the device. Reviewers can compare original files, reopen saved case entries and retrieve originals for cases outside a started test.
 
 ## 1.0.98+docs.2 — 29 November 2026 (JST)
 

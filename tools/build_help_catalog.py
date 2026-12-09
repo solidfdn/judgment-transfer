@@ -17,7 +17,7 @@ OUTPUT = ROOT / "app/fixtures/help_catalog.json"
 SOURCE_REVISION = "235425cad2a3669573c23bae12e4ce6b784effdc"
 BLOB_BASE = f"https://github.com/solidfdn/judgment-transfer/blob/{SOURCE_REVISION}/"
 LANGUAGES = ("en", "ja")
-QA_IDS = [f"Q{number:02d}" for number in range(1, 33)]
+QA_IDS = [f"Q{number:02d}" for number in range(1, 32)]
 
 
 @lru_cache(maxsize=None)
@@ -187,10 +187,6 @@ PRODUCT_WORDING = {
                "Geminiに新たに読ませるには、作業画面で規程と申請・領収書のPDFを登録し、「業務を整理する」を選びます。"
                "示された行とページを原本に照らして確認してください。"),
     },
-    "Q32": {
-        "en": (None, "The Lenovo ThinkEdge SE100 edition can read new material locally with OpenVINO on its CPU after setup. The source documents, approved rules and decision records stay on the device. The Google Cloud edition reads documents with Gemini on Vertex AI."),
-        "ja": (None, "Lenovo ThinkEdge SE100版では、導入後、OpenVINOを使って端末のCPU上で新しい資料を読み取れます。原本・承認済みの条件・判断記録は端末内に保存されます。Google Cloud版では、Vertex AI上のGeminiが資料を読み取ります。"),
-    },
 }
 
 
@@ -201,6 +197,8 @@ def qa_answers(language):
     result = {}
     for anchor, section in zip(sections[1::2], sections[2::2]):
         identifier = anchor.upper()
+        if identifier not in QA_IDS:
+            continue
         heading, _, body = section.strip().partition("\n")
         prefix = f"### {identifier}. "
         if not heading.startswith(prefix) or not body.strip().startswith("**"):
@@ -260,7 +258,7 @@ def qa_answers(language):
             "aliases": [original_question] if question else [],
         }
     if list(result) != QA_IDS:
-        raise ValueError(f"Expected Q01 through Q32 in order in {path}")
+        raise ValueError(f"Expected {QA_IDS[0]} through {QA_IDS[-1]} in order in {path}")
     return result
 
 

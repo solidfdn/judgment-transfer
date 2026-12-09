@@ -2,7 +2,7 @@
 
 [English](product-qa-en.md) · [日本語](product-qa-ja.md)
 
-JTの操作、承認した条件の使い方、判断結果の確かめ方を260問にまとめました。各回答には根拠となる資料を添えています。
+JTの操作、承認した条件の使い方、判断結果の確かめ方を257問にまとめました。各回答には根拠となる資料を添えています。
 
 ## 目次
 
@@ -18,7 +18,7 @@ JTの操作、承認した条件の使い方、判断結果の確かめ方を260
 - [鍵の返却手順と記録を確認する](#keys) (20)
 - [請求書を回付する・業務委託料を照合する](#invoices) (30)
 - [検証結果・所要時間・費用を確かめる](#evidence) (20)
-- [JTの稼働環境・データ・予算を管理する](#deployment) (14)
+- [JTの稼働環境・データ・予算を管理する](#deployment) (11)
 <a id="jury"></a>
 
 <a id="basics"></a>
@@ -2107,14 +2107,6 @@ Geminiの役目は、判断条件を作る前に資料を読み、担当者に�
 
 **根拠** [クラウド構成と設定](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L29-L39)
 
-<a id="q32"></a>
-
-### Q32 · 原資料を社内に置く運用はできますか。
-
-Lenovo ThinkEdge SE100版では、導入後、OpenVINOを使って端末のCPU上で新しい資料を読み取れます。原本・承認済みの条件・判断記録は端末内に保存されます。Google Cloud版では、Vertex AI上のGeminiが資料を読み取ります。
-
-**根拠** [質問と回答 · Q32](jury-qa-ja.md#q32)
-
 <a id="g03"></a>
 
 ### G03 · ローカルでシミュレーションを起動するには？
@@ -2178,22 +2170,6 @@ Python 3.12の仮想環境にrequirements.lockの依存関係を入れてから�
 Cloud版は原資料を非公開で保管し、モデルにはVertex AIのグローバルロケーションを使います。顧客資料の利用前に、許可する処理地域、保存期間、アクセス条件を合意する必要があります。非公開設定だけで国内限定処理を保証するものではありません。
 
 **根拠** [原資料の閲覧範囲と処理場所](jury-qa-ja.md#L136-L138)
-
-<a id="e30"></a>
-
-### E30 · SE100は新しい資料を91ミリ秒で読解できたのですか。
-
-91ミリ秒はSamさんの保存済み申請額を取得した時間、94ミリ秒は保留理由の取得時間です。各1回、装置内サービスの応答を測りました。別のCPU推論テストではモデル読込が2.3秒、回答生成が16.5秒でした。
-
-**根拠** [VERIFICATION.md · 9–20](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L9-L20)
-
-<a id="e31"></a>
-
-### E31 · SE100版で、録画の指示と文書の手順が食い違った事例はありますか。
-
-装置向けの検証では、手順書2行目と動画の1.00～1.75秒を根拠として表示し、条件案の自動作成を止めました。確認者が録画にある例外を選んで承認した後、該当案件は確認のため保留になりました。
-
-**根拠** [VERIFICATION.md · 22–34](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L22-L34)
 
 <a id="e43"></a>
 

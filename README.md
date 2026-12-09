@@ -87,8 +87,4 @@ In a v1.0.84 load test, all 50 simultaneous material reviews completed and passe
 
 For a pilot, pick a recurring exception that reviewers take to the same experienced colleague. Use cases on which reviewers disagreed to clarify the rule, and set cases aside for the next reviewer. Compare their decisions with the agreed outcomes. Count cases passed in error and unnecessary escalations, and record time spent by both the reviewer and the colleague explaining the exception. [Pilot measures](docs/qa/jury-qa-en.md#q24)
 
-## On-premises deployment
-
-The Lenovo ThinkEdge SE100 edition `1.0.98-se100.40` reads material locally with OpenVINO on the CPU and stores originals, approvals and decisions on the device. The Japanese travel demo compares four claims using the original and approved conditions, and lets the reviewer test a newly supplied payment statement. Workspace explanations and Help questions can be dictated in Japanese or English on the device. [SE100 guide](platforms/thinkedge-se100/README_en.md) · [On-device architecture](platforms/thinkedge-se100/ARCHITECTURE.md) · [Verification](platforms/thinkedge-se100/VERIFICATION.md)
-
 [Product Q&A](docs/qa/product-qa-en.md) · [Operation and local setup](START_HERE.md) · [Application source](app/) · [Tests](tests/) · [Original evaluation](evaluation/EVALUATION_REPORT.md) · [SOLIFAN](https://www.solid-fdn.co.jp/en/)

@@ -997,68 +997,6 @@
       }
     },
     {
-      "id": "E30",
-      "en": {
-        "question": "Did the SE100 really read a new document in 91 milliseconds?",
-        "answer": "The 91 ms result retrieved Sam's saved claim amount; 94 ms retrieved the reason for his hold. Both are single local service-response measurements. A separate CPU model test generated an answer in 16.5 seconds after a 2.3-second model load.",
-        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L9-L20",
-        "sources": [
-          {
-            "label": "VERIFICATION.md · 9–20",
-            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L9-L20"
-          }
-        ],
-        "aliases": [
-          "offline inference latency"
-        ]
-      },
-      "ja": {
-        "question": "SE100は新しい資料を91ミリ秒で読解できたのですか。",
-        "answer": "91ミリ秒はSamさんの保存済み申請額を取得した時間、94ミリ秒は保留理由の取得時間です。各1回、装置内サービスの応答を測りました。別のCPU推論テストではモデル読込が2.3秒、回答生成が16.5秒でした。",
-        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L9-L20",
-        "sources": [
-          {
-            "label": "VERIFICATION.md · 9–20",
-            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L9-L20"
-          }
-        ],
-        "aliases": [
-          "オフライン推論の実測時間"
-        ]
-      }
-    },
-    {
-      "id": "E31",
-      "en": {
-        "question": "What happens on the SE100 when a recorded instruction contradicts the written procedure?",
-        "answer": "In the local recording test, JT cited line 2 of the procedure and 1.00–1.75 seconds of the video. It blocked the automatic draft. After a reviewer selected and approved the recorded exception, the affected case was held for review.",
-        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L22-L34",
-        "sources": [
-          {
-            "label": "VERIFICATION.md · 22–34",
-            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L22-L34"
-          }
-        ],
-        "aliases": [
-          "on-device video evidence conflict"
-        ]
-      },
-      "ja": {
-        "question": "SE100版で、録画の指示と文書の手順が食い違った事例はありますか。",
-        "answer": "装置向けの検証では、手順書2行目と動画の1.00～1.75秒を根拠として表示し、条件案の自動作成を止めました。確認者が録画にある例外を選んで承認した後、該当案件は確認のため保留になりました。",
-        "source_url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L22-L34",
-        "sources": [
-          {
-            "label": "VERIFICATION.md · 22–34",
-            "url": "https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L22-L34"
-          }
-        ],
-        "aliases": [
-          "動画と手順書の矛盾"
-        ]
-      }
-    },
-    {
       "id": "E32",
       "en": {
         "question": "My PDF opens but JT asks for another file. What can I change?",

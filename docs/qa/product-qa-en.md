@@ -2,7 +2,7 @@
 
 [English](product-qa-en.md) · [日本語](product-qa-ja.md)
 
-Explore 260 questions about using JT, applying approved rules and checking the results. Each answer includes its sources.
+Explore 257 questions about using JT, applying approved rules and checking the results. Each answer includes its sources.
 
 ## Contents
 
@@ -18,7 +18,7 @@ Explore 260 questions about using JT, applying approved rules and checking the r
 - [Check a key return](#keys) (20)
 - [Route invoices and check contractor fees](#invoices) (30)
 - [Check test results, time and cost](#evidence) (20)
-- [Set up JT and manage data and budgets](#deployment) (14)
+- [Set up JT and manage data and budgets](#deployment) (11)
 <a id="jury"></a>
 
 <a id="basics"></a>
@@ -2095,14 +2095,6 @@ The original files are private. Access to a workspace is tied to the browser ses
 
 **Sources** [Cloud components and service configuration](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/docs/architecture.md#L29-L39)
 
-<a id="q32"></a>
-
-### Q32 · Can a team keep its documents on premises?
-
-The Lenovo ThinkEdge SE100 edition can read new material locally with OpenVINO on its CPU after setup. The source documents, approved rules and decision records stay on the device. The Google Cloud edition reads documents with Gemini on Vertex AI.
-
-**Sources** [Question and answer · Q32](jury-qa-en.md#q32)
-
 <a id="g03"></a>
 
 ### G03 · How do I run the local simulation?
@@ -2166,22 +2158,6 @@ Setting the public-session call limit to zero lifts the per-browser ceilings. Th
 The Cloud edition stores originals privately and uses Vertex AI’s global model location. For customer records, the permitted processing locations, retention and access requirements must be agreed with the customer before deployment. Private storage alone does not establish a country-only processing guarantee.
 
 **Sources** [Access to source documents and processing locations](jury-qa-en.md#L124-L138)
-
-<a id="e30"></a>
-
-### E30 · Did the SE100 really read a new document in 91 milliseconds?
-
-The 91 ms result retrieved Sam's saved claim amount; 94 ms retrieved the reason for his hold. Both are single local service-response measurements. A separate CPU model test generated an answer in 16.5 seconds after a 2.3-second model load.
-
-**Sources** [VERIFICATION.md · 9–20](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L9-L20)
-
-<a id="e31"></a>
-
-### E31 · What happens on the SE100 when a recorded instruction contradicts the written procedure?
-
-In the local recording test, JT cited line 2 of the procedure and 1.00–1.75 seconds of the video. It blocked the automatic draft. After a reviewer selected and approved the recorded exception, the affected case was held for review.
-
-**Sources** [VERIFICATION.md · 22–34](https://github.com/solidfdn/judgment-transfer/blob/235425cad2a3669573c23bae12e4ce6b784effdc/platforms/thinkedge-se100/VERIFICATION.md#L22-L34)
 
 <a id="e43"></a>
 

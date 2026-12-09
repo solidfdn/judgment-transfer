@@ -2,9 +2,9 @@
 
 [English](jury-qa-en.md) · [日本語](jury-qa-ja.md)
 
-資料の読み取り、条件の承認、案件の前後比較、判断の根拠を32の質問から調べられます。各回答には、元の資料や記録へのリンクがあります。
+資料の読み取り、条件の承認、案件の前後比較、判断の根拠を31の質問から調べられます。各回答には、元の資料や記録へのリンクがあります。
 
-[全260問をテーマから探す](product-qa-ja.md)
+[全257問をテーマから探す](product-qa-ja.md)
 
 - [業務の引き継ぎ](#q01)
 - [原資料をどう読み取るか](#q05)
@@ -321,12 +321,4 @@
 
 [製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q31)
 
-<a id="q32"></a>
-
-### Q32. 原資料を社内に置く運用はできますか。
-
-**Lenovo ThinkEdge SE100版では、導入後、OpenVINOを使って端末のCPU上で新しい資料を読み取れます。**原本・承認済みの条件・判断記録は端末内に保存されます。Google Cloud版では、Vertex AI上のGeminiが資料を読み取ります。
-
-[製品Q&Aで回答と根拠を確認する](product-qa-ja.md#q32)
-
-[技術構成](../../docs/architecture.md) · [4件の前後比較](../screenshots/02-verify-change.jpg) · [機器内で動くJT](../../platforms/thinkedge-se100/README_ja.md)
+[技術構成](../../docs/architecture.md) · [4件の前後比較](../screenshots/02-verify-change.jpg)

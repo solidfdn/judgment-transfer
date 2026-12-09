@@ -54,7 +54,6 @@ TOPIC_TERMS = {
     "Q29": ("which inputs must stay fixed for a reproducible decision", "are identical facts and approved rules guaranteed the same next action", "rerun with the same rules facts and starting state", "同じ判断を再現するためにそろえる入力", "同一のルールと事実と開始状態での再実行", "confidence", "model confidence threshold", "deterministic decision", "確信度", "信頼度", "判定の再現性"),
     "Q30": ("two payers", "split payment", "$40 difference", "二者の支払", "40ドル差", "会社前払"),
     "Q31": ("judge walkthrough", "judges try demo", "verify the demo", "審査員が試す", "審査員自身", "デモを確かめる"),
-    "Q32": ("on prem", "on premises", "on device", "offline edition", "edge edition", "thinkedge", "openvino", "オンプレ", "オンプレミス", "社内に置く", "機器内"),
 }
 
 # These concepts express distinctions the published jury guide explicitly demonstrates.
@@ -170,9 +169,6 @@ CONCEPT_EXPRESSIONS = {
     "per_run": r"\b(?:each|apiece|average|individual|per (?:read|call|run))\b|1回あたり|1回当たり|平均|個別|それぞれ",
     "concurrent": r"concurr|simultaneous|at once|at the same time|in parallel|many users|\bload\b|同時|負荷|並列|集中",
     "tail": r"percentile|\bp95\b|slowest|slow.{0,8}5\s*%|遅.{0,9}(?:5\s*%|5パーセント)|95.{0,4}(?:%|パーセンタイル)",
-    "edge": r"se100|thinkedge|openvino|オンプレ|on.prem|on.device|\bedge\b|エッジ",
-    "local": r"cloud|offline|local|office|on.site|model|documents?|cpu|社内|ローカル|クラウド|機器内|データ|オフライン",
-    "millis": r"milliseconds?|\b\d+\s*m(?:s|sec)\b|ミリ秒",
     "queue": r"queue|queu(?:ed|ing)|dispatch|enqueue|キュー|順番待ち|非同期",
     "replace": r"chang|revis|replac|amend|edit|差し替|変更|更新|改訂|入れ替|変え|新しく(?:な|し)",
     "active_job": r"midway|while.{0,15}(?:running|read|process)|before.{0,14}finish|in.progress|still (?:running|processing)|進行中|処理中|読解中|途中",
@@ -204,8 +200,6 @@ CONCEPT_EXPRESSIONS = {
     "source_of_rule": r"where.{0,20}(?:rule|answer).{0,14}(?:come|originate)|who.{0,12}(?:decide|supply|provide)|何を根拠に.{0,12}決め|誰.{0,8}(?:決め|決定)|条件をどこから",
     "chatbot": r"chatbot|chat bot|chatgpt|document assistant|document chat|チャット(?:ボット|ai)|文書対話",
     "alternative": r"compar|instead|rather than|better than|just use|different|why.{0,24}(?:use|need|choose)|違い|代わり|比較|で十分|でよい|でいい",
-    "onsite": r"on.premis|stay.{0,18}(?:office|company|site)|(?:cannot|can't|never|mustn.t|not).{0,16}(?:leave|outside)|社外.{0,8}(?:出せ|出さ|出な|持ち出)|社内.{0,8}(?:限定|完結|とどめ|留め)",
-    "data": r"documents?|data|originals?|files?|資料|原本|ファイル|データ|文書",
     "pixel": r"pixels?|megapixels?|画素|ピクセル",
     "image": r"image|png|jpeg|jpg|photo|画像|写真",
     "rollback": r"roll.{0,8}back|revert|restore.{0,12}(?:rule|version)|ロールバック|巻き戻|戻[しすせ]",
@@ -228,7 +222,7 @@ SEMANTIC_INTENTS = (
     ("K182", "approval rule charge_approval"), ("K186", "ai rule execution infer_role"),
     ("K188", "staff conflict"), ("K183", "benchmark ten measure"),
     ("K181", "tail duration rowan"), ("Q23", "concurrent tail"),
-    ("Q04", "chatbot alternative"), ("Q32", "onsite data"), ("K125", "image pixel"),
+    ("Q04", "chatbot alternative"), ("K125", "image pixel"),
     ("K152", "rollback rule_version"), ("E14", "missing zero"), ("K148", "state record atomic"),
     ("G02", "processing resume"), ("Q21", "contractor dispute"), ("Q01", "rule gap find"), ("Q07", "instruction terms person_billed"),
     ("Q08", "cite meaning"), ("Q06", "sam one_dollar"), ("Q06", "claim_doc terms unchanged differ"), ("K178", "rowan payer terms"),
@@ -238,7 +232,7 @@ SEMANTIC_INTENTS = (
     ("Q27", "note save immediate"), ("Q14", "evidence replace approval previous"),
     ("Q20", "rowan read money total_runs"), ("Q20", "rule changes read money total_runs"), ("K180", "read money per_run rowan"),
     ("Q23", "concurrent read"), ("Q23", "tail duration"),
-    ("Q32", "edge local"), ("E30", "edge millis"), ("K143", "same_priority conflict"),
+    ("K143", "same_priority conflict"),
     ("K144", "same_priority agree"), ("K100", "original open cite"),
     ("E32", "pdf scan"), ("K123", "pdf password"), ("K126", "video duration"),
     ("K179", "excel upload"), ("Q13", "original where upload"), ("G05", "queue read"),
@@ -268,8 +262,6 @@ def _documented_relation(query, entries, known):
         selected.discard("Q20")
     if "K183" in selected:
         selected.discard("Q17")
-    if "E30" in selected:
-        selected.discard("Q32")
     if "K121" in selected:
         selected.discard("Q21")
     if "K180" in selected:

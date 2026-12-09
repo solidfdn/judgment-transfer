@@ -1,6 +1,0 @@
-.help-source { max-width: 54rem; }
-.help-source h1 { font-size: clamp(1.45rem, 4vw, 2rem); line-height: 1.35; overflow-wrap: anywhere; }
-.help-source h2 { margin-top: 1.5rem; }
-.help-source p { white-space: pre-line; overflow-wrap: anywhere; }
-.help-source pre { padding: 1rem; border: 1px solid var(--help-line); border-radius: .6rem; background: var(--help-pale); white-space: pre-wrap; overflow-wrap: anywhere; font: .9rem/1.65 ui-monospace, monospace; }
-.help-source-back { margin-top: 2rem; }

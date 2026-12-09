@@ -3,8 +3,8 @@
 | What you are checking | Version or location |
 |---|---|
 | Application source in this checkout | **1.0.107** |
-| Repository distribution | **1.0.107+se100.40** |
-| Application SHA-256 | `783cffde009d99338828a6c9abd53a8ade264ef41d3ab4df7cbf7dc45fecab9a` |
+| Repository distribution | **1.0.107+docs.4** |
+| Application SHA-256 | `b59c28481b44f2b181c450557c723513e33282ee5daf33b5368dc20c50261ccd` |
 | Hosted demonstrations | [Arrange access with SOLIFAN](https://www.solid-fdn.co.jp/en/#contact) |
 
 ## Verify a checkout
@@ -15,7 +15,7 @@ From the repository root, run the following command with Bash and Python 3. It c
 bash jt verify
 ```
 
-With authorized access, compare the hash above with `code_hash` and `package_version` at `/api/v1/health`. The running service reports the hash supplied at deployment. A local simulation started without that setting reports `local-unpackaged`.
+With authorized access, use `code_hash` and `package_version` at `/api/v1/health` to identify the deployed release. The running service reports the hash supplied at deployment. A local simulation started without that setting reports `local-unpackaged`.
 
 To reproduce the digest independently, take the SHA-256 of each file under `app/` (excluding Python bytecode caches), encode the mapping of repository-relative paths to lowercase hexadecimal hashes as UTF-8 JSON with sorted keys and comma/colon separators without spaces, then take its SHA-256. The [distribution manifest](../package-manifest.json) lists the file hashes. It excludes itself and the self-contained installers in `releases/`.
 
@@ -41,10 +41,6 @@ For the event release, the team staged the reviewed commit with `JT_DEPLOY_PHASE
 | Inspect the recorded contractor invoice comparison | [Local recording frames and captions](screenshots/README.md) |
 
 A fresh local database starts without the published expense record. The hosted walkthrough reads the saved comparison from the running service. For implementation details, including the live material-review queue, see the [architecture guide](architecture.md).
-
-## Lenovo ThinkEdge SE100
-
-The on-device edition is `1.0.98-se100.40`. In `platforms/thinkedge-se100`, run `sha256sum --check --strict PACKAGE.sha256` to verify its GitHub source. [APP.sha256](../platforms/thinkedge-se100/APP.sha256) covers the full device application and the separately prepared dictation files. The SHA-256 of that manifest is the [device code identifier](../platforms/thinkedge-se100/CODE_HASH). See the [Japanese guide](../platforms/thinkedge-se100/README_ja.md) or [English guide](../platforms/thinkedge-se100/README_en.md) for provisioning and version-specific verification.
 
 ## Earlier installations
 
