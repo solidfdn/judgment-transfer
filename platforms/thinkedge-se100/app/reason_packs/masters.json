@@ -1,0 +1,725 @@
+{
+  "pack_id": "masters",
+  "version": "1.0",
+  "scenario": "2027年関西で開催予定の大会に参加する、架空のクラブ会員が年齢区分について相談する。",
+  "scope": "競技別公式要項はハーフマラソン一般、競泳個人。年齢区分のみを取り扱う。生年月日・担当者・クラブ内運用は合成。種別未確定と本人未確認は区別し、リレー等は独自判定しない。",
+  "fields": {
+    "discipline": {
+      "type": "enum",
+      "values": [
+        "HALF_GENERAL",
+        "SWIM_INDIVIDUAL",
+        "UNKNOWN",
+        "SWIM_RELAY",
+        "OTHER"
+      ]
+    },
+    "birth_date": {
+      "type": "date",
+      "nullable": true,
+      "max": "2026-12-17"
+    },
+    "policy_state": {
+      "type": "enum",
+      "values": [
+        "VERIFIED",
+        "CONFLICT",
+        "UNCONFIRMED"
+      ]
+    }
+  },
+  "decision_key_fields": [
+    "action",
+    "band_start"
+  ],
+  "outcomes": {
+    "GUIDE_BAND": {
+      "label": "競技の年齢区分を案内",
+      "owner": "CLUB_DESK"
+    },
+    "ASK_DISCIPLINE": {
+      "label": "競技・種別を本人に確認",
+      "owner": "CLUB_DESK"
+    },
+    "ASK_BIRTH_DATE": {
+      "label": "生年月日を本人に確認",
+      "owner": "CLUB_DESK"
+    },
+    "REFER_OWNER": {
+      "label": "規程・対象範囲を責任者に照会",
+      "owner": "CLUB_OWNER"
+    }
+  },
+  "feasibility": [],
+  "search_domains": {
+    "birth_date": [
+      "1977-03-20",
+      "1977-08-20"
+    ]
+  },
+  "paired_view": {
+    "field": "discipline",
+    "values": [
+      "HALF_GENERAL",
+      "SWIM_INDIVIDUAL"
+    ]
+  },
+  "sources": {
+    "club.process.v1": "架空クラブの承認済み手順1.0。案内は確認済みの規程と条件による。種別または生年月日不明は本人へ一問、規程未確認・矛盾・対象外はクラブ責任者へ。",
+    "masters.wmg2027.half": "https://wmg2027.jp/competition/half-marathon/ ｜ 種別・年齢基準。一般の区分は30+～100+、2027-05-15時点。",
+    "masters.wmg2027.swim": "https://wmg2027.jp/competition/swimming/ ｜ 年齢区分・個人種別。25～29から100～104歳、2027-12-31時点。"
+  },
+  "calendar_search": {
+    "date_field": "birth_date",
+    "group_field": "discipline"
+  },
+  "history": [
+    {
+      "id": "MT-01",
+      "facts": {
+        "discipline": "HALF_GENERAL",
+        "birth_date": "1977-03-20",
+        "policy_state": "VERIFIED"
+      },
+      "observed_key": [
+        "GUIDE_BAND",
+        50
+      ]
+    },
+    {
+      "id": "MT-02",
+      "facts": {
+        "discipline": "SWIM_INDIVIDUAL",
+        "birth_date": "1977-03-20",
+        "policy_state": "VERIFIED"
+      },
+      "observed_key": [
+        "GUIDE_BAND",
+        50
+      ]
+    }
+  ],
+  "slots": {
+    "HALF_GENERAL": {
+      "label": "ハーフマラソン一般の年齢基準日",
+      "choices": {
+        "may": "5月15日時点（大会初日）",
+        "year_end": "12月31日時点（年末）",
+        "published": "その競技個別の要項に定める基準日"
+      },
+      "values": {
+        "may": "2027-05-15",
+        "year_end": "2027-12-31",
+        "published": "2027-05-15"
+      },
+      "markers": {
+        "may": [
+          "5月15日",
+          "五月十五日",
+          "5/15",
+          "05-15",
+          "大会初日",
+          "May 15"
+        ],
+        "year_end": [
+          "年末",
+          "年の終わり",
+          "12月31日",
+          "十二月三十一日",
+          "12/31",
+          "12-31",
+          "12月末",
+          "year-end",
+          "year end",
+          "December 31"
+        ],
+        "published": [
+          "要項",
+          "規程",
+          "規定",
+          "競技別の基準日",
+          "rule for each",
+          "published"
+        ]
+      },
+      "scope_markers": [
+        "ハーフ",
+        "マラソン",
+        "half",
+        "どの種目",
+        "どの競技",
+        "二競技",
+        "両方",
+        "両競技",
+        "どちらも",
+        "すべての種目",
+        "全種目",
+        "一律",
+        "種目別",
+        "競技別",
+        "種目ごと",
+        "競技ごと",
+        "各競技",
+        "種目の要項",
+        "競技の要項",
+        "both sports",
+        "each sport",
+        "every sport",
+        "all events"
+      ]
+    },
+    "SWIM_INDIVIDUAL": {
+      "label": "競泳個人の年齢基準日",
+      "choices": {
+        "may": "5月15日時点（大会初日）",
+        "year_end": "12月31日時点（年末）",
+        "published": "その競技個別の要項に定める基準日"
+      },
+      "values": {
+        "may": "2027-05-15",
+        "year_end": "2027-12-31",
+        "published": "2027-12-31"
+      },
+      "markers": {
+        "may": [
+          "5月15日",
+          "五月十五日",
+          "5/15",
+          "05-15",
+          "大会初日",
+          "May 15"
+        ],
+        "year_end": [
+          "年末",
+          "年の終わり",
+          "12月31日",
+          "十二月三十一日",
+          "12/31",
+          "12-31",
+          "12月末",
+          "year-end",
+          "year end",
+          "December 31"
+        ],
+        "published": [
+          "要項",
+          "規程",
+          "規定",
+          "競技別の基準日",
+          "rule for each",
+          "published"
+        ]
+      },
+      "scope_markers": [
+        "競泳",
+        "水泳",
+        "swim",
+        "どの種目",
+        "どの競技",
+        "二競技",
+        "両方",
+        "両競技",
+        "どちらも",
+        "すべての種目",
+        "全種目",
+        "一律",
+        "種目別",
+        "競技別",
+        "種目ごと",
+        "競技ごと",
+        "各競技",
+        "種目の要項",
+        "競技の要項",
+        "both sports",
+        "each sport",
+        "every sport",
+        "all events"
+      ]
+    }
+  },
+  "templates": [
+    {
+      "id": "POLICY",
+      "when": [
+        [
+          {
+            "field": "policy_state"
+          },
+          "ne",
+          "VERIFIED"
+        ]
+      ],
+      "action": "REFER_OWNER",
+      "reason": "適用要項の確認または責任者照会が必要。",
+      "refs": [
+        "club.process.v1"
+      ]
+    },
+    {
+      "id": "UNKNOWN",
+      "when": [
+        [
+          {
+            "field": "policy_state"
+          },
+          "eq",
+          "VERIFIED"
+        ],
+        [
+          {
+            "field": "discipline"
+          },
+          "eq",
+          "UNKNOWN"
+        ]
+      ],
+      "action": "ASK_DISCIPLINE",
+      "reason": "案内を希望する競技・種別を本人に尋ねる。",
+      "refs": [
+        "club.process.v1"
+      ]
+    },
+    {
+      "id": "SWIM_RELAY",
+      "when": [
+        [
+          {
+            "field": "policy_state"
+          },
+          "eq",
+          "VERIFIED"
+        ],
+        [
+          {
+            "field": "discipline"
+          },
+          "eq",
+          "SWIM_RELAY"
+        ]
+      ],
+      "action": "REFER_OWNER",
+      "reason": "リレー種別は本パックの個人区分の対象外。",
+      "refs": [
+        "club.process.v1"
+      ]
+    },
+    {
+      "id": "OTHER",
+      "when": [
+        [
+          {
+            "field": "policy_state"
+          },
+          "eq",
+          "VERIFIED"
+        ],
+        [
+          {
+            "field": "discipline"
+          },
+          "eq",
+          "OTHER"
+        ]
+      ],
+      "action": "REFER_OWNER",
+      "reason": "この競技は本パックの対象外。",
+      "refs": [
+        "club.process.v1"
+      ]
+    },
+    {
+      "id": "HALF_GENERAL.missing",
+      "when": [
+        [
+          {
+            "field": "policy_state"
+          },
+          "eq",
+          "VERIFIED"
+        ],
+        [
+          {
+            "field": "discipline"
+          },
+          "eq",
+          "HALF_GENERAL"
+        ],
+        [
+          {
+            "field": "birth_date"
+          },
+          "eq",
+          null
+        ]
+      ],
+      "action": "ASK_BIRTH_DATE",
+      "reason": "年齢区分の判定に使う生年月日を本人に尋ねる。",
+      "refs": [
+        "club.process.v1"
+      ]
+    },
+    {
+      "id": "HALF_GENERAL.below",
+      "when": [
+        [
+          {
+            "field": "policy_state"
+          },
+          "eq",
+          "VERIFIED"
+        ],
+        [
+          {
+            "field": "discipline"
+          },
+          "eq",
+          "HALF_GENERAL"
+        ],
+        [
+          {
+            "field": "birth_date"
+          },
+          "ne",
+          null
+        ],
+        [
+          {
+            "age_on": [
+              {
+                "field": "birth_date"
+              },
+              {
+                "binding": "HALF_GENERAL"
+              }
+            ]
+          },
+          "lt",
+          30
+        ]
+      ],
+      "action": "REFER_OWNER",
+      "reason": "確認した基準日時点で対象年齢の下限に達していないため照会。",
+      "refs": [
+        "binding:HALF_GENERAL"
+      ]
+    },
+    {
+      "id": "HALF_GENERAL.band",
+      "when": [
+        [
+          {
+            "field": "policy_state"
+          },
+          "eq",
+          "VERIFIED"
+        ],
+        [
+          {
+            "field": "discipline"
+          },
+          "eq",
+          "HALF_GENERAL"
+        ],
+        [
+          {
+            "field": "birth_date"
+          },
+          "ne",
+          null
+        ],
+        [
+          {
+            "age_on": [
+              {
+                "field": "birth_date"
+              },
+              {
+                "binding": "HALF_GENERAL"
+              }
+            ]
+          },
+          "ge",
+          30
+        ]
+      ],
+      "action": "GUIDE_BAND",
+      "reason": "説明から確認した基準日を使って競技の区分を照合。",
+      "refs": [
+        "binding:HALF_GENERAL"
+      ],
+      "result_fields": {
+        "age": {
+          "age_on": [
+            {
+              "field": "birth_date"
+            },
+            {
+              "binding": "HALF_GENERAL"
+            }
+          ]
+        },
+        "basis_date": {
+          "binding": "HALF_GENERAL"
+        },
+        "band_start": {
+          "band_start": [
+            {
+              "age_on": [
+                {
+                  "field": "birth_date"
+                },
+                {
+                  "binding": "HALF_GENERAL"
+                }
+              ]
+            },
+            [
+              30,
+              35,
+              40,
+              45,
+              50,
+              55,
+              60,
+              65,
+              70,
+              75,
+              80,
+              85,
+              90,
+              95,
+              100
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "SWIM_INDIVIDUAL.missing",
+      "when": [
+        [
+          {
+            "field": "policy_state"
+          },
+          "eq",
+          "VERIFIED"
+        ],
+        [
+          {
+            "field": "discipline"
+          },
+          "eq",
+          "SWIM_INDIVIDUAL"
+        ],
+        [
+          {
+            "field": "birth_date"
+          },
+          "eq",
+          null
+        ]
+      ],
+      "action": "ASK_BIRTH_DATE",
+      "reason": "年齢区分の判定に使う生年月日を本人に尋ねる。",
+      "refs": [
+        "club.process.v1"
+      ]
+    },
+    {
+      "id": "SWIM_INDIVIDUAL.below",
+      "when": [
+        [
+          {
+            "field": "policy_state"
+          },
+          "eq",
+          "VERIFIED"
+        ],
+        [
+          {
+            "field": "discipline"
+          },
+          "eq",
+          "SWIM_INDIVIDUAL"
+        ],
+        [
+          {
+            "field": "birth_date"
+          },
+          "ne",
+          null
+        ],
+        [
+          {
+            "age_on": [
+              {
+                "field": "birth_date"
+              },
+              {
+                "binding": "SWIM_INDIVIDUAL"
+              }
+            ]
+          },
+          "lt",
+          25
+        ]
+      ],
+      "action": "REFER_OWNER",
+      "reason": "確認した基準日時点で対象年齢の下限に達していないため照会。",
+      "refs": [
+        "binding:SWIM_INDIVIDUAL"
+      ]
+    },
+    {
+      "id": "SWIM_INDIVIDUAL.above",
+      "when": [
+        [
+          {
+            "field": "policy_state"
+          },
+          "eq",
+          "VERIFIED"
+        ],
+        [
+          {
+            "field": "discipline"
+          },
+          "eq",
+          "SWIM_INDIVIDUAL"
+        ],
+        [
+          {
+            "field": "birth_date"
+          },
+          "ne",
+          null
+        ],
+        [
+          {
+            "age_on": [
+              {
+                "field": "birth_date"
+              },
+              {
+                "binding": "SWIM_INDIVIDUAL"
+              }
+            ]
+          },
+          "ge",
+          105
+        ]
+      ],
+      "action": "REFER_OWNER",
+      "reason": "公開した種別表の対象範囲を超えるため照会。",
+      "refs": [
+        "binding:SWIM_INDIVIDUAL"
+      ]
+    },
+    {
+      "id": "SWIM_INDIVIDUAL.band",
+      "when": [
+        [
+          {
+            "field": "policy_state"
+          },
+          "eq",
+          "VERIFIED"
+        ],
+        [
+          {
+            "field": "discipline"
+          },
+          "eq",
+          "SWIM_INDIVIDUAL"
+        ],
+        [
+          {
+            "field": "birth_date"
+          },
+          "ne",
+          null
+        ],
+        [
+          {
+            "age_on": [
+              {
+                "field": "birth_date"
+              },
+              {
+                "binding": "SWIM_INDIVIDUAL"
+              }
+            ]
+          },
+          "ge",
+          25
+        ],
+        [
+          {
+            "age_on": [
+              {
+                "field": "birth_date"
+              },
+              {
+                "binding": "SWIM_INDIVIDUAL"
+              }
+            ]
+          },
+          "le",
+          104
+        ]
+      ],
+      "action": "GUIDE_BAND",
+      "reason": "説明から確認した基準日を使って競技の区分を照合。",
+      "refs": [
+        "binding:SWIM_INDIVIDUAL"
+      ],
+      "result_fields": {
+        "age": {
+          "age_on": [
+            {
+              "field": "birth_date"
+            },
+            {
+              "binding": "SWIM_INDIVIDUAL"
+            }
+          ]
+        },
+        "basis_date": {
+          "binding": "SWIM_INDIVIDUAL"
+        },
+        "band_start": {
+          "band_start": [
+            {
+              "age_on": [
+                {
+                  "field": "birth_date"
+                },
+                {
+                  "binding": "SWIM_INDIVIDUAL"
+                }
+              ]
+            },
+            [
+              25,
+              30,
+              35,
+              40,
+              45,
+              50,
+              55,
+              60,
+              65,
+              70,
+              75,
+              80,
+              85,
+              90,
+              95,
+              100
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

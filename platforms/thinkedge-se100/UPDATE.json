@@ -1,0 +1,27 @@
+{
+  "1.0.98-se100.39": {
+    "digest": "83020e91d5a31cd18509af2335125e97e9080c387c475139c78060052c135f47",
+    "files": {
+      "CODE_HASH": {
+        "before": "ba6d0238f98105aeb63deef997ac8705316797f4a12d230bf729b9c447b1bfa2",
+        "after": "ae4d332b22077cd2f00646d0d5b1dec3504472d4597ae605029c9bc2b9374b4a"
+      },
+      "VERSION": {
+        "before": "f822ae217669a94b88a2f9de9f12bbab917c7153ed75c1861877d2bb321332d6",
+        "after": "48afebc0070f1c1fdc58efb02339534a6b1f9de830495b60ae6b4c2e95591334"
+      },
+      "app/templates/jt_domestic_expense.html": {
+        "before": "9f8f29b36884768486ec1ae88a4f27f7c9d29546e838d5d6f3c9a56345e51b6c",
+        "after": "baa78d6cef8a9a37237c6bc7a0be27cf9c7043bd3fa3cd3b75584e9e856707ca"
+      },
+      "app/web/domestic-expense.css": {
+        "before": "3348277441d1e27838e6b65b2d69cf8f4146cbbea6ea6dafc2f329009d083281",
+        "after": "d8185206f7c9f31ee96a88512f8828fdc7772c28f22b3a5c20414b7889c7e8b0"
+      },
+      "app/web/domestic-expense.js": {
+        "before": "82ba046c9b17e5cb1d10fb32e3d9df5b2feff03ad3965524632b756e898817e8",
+        "after": "1fb8f0e3847a548da1ef7ae09704fa23fc4b75da7bd2f0676b6363d55d6db1e5"
+      }
+    }
+  }
+}

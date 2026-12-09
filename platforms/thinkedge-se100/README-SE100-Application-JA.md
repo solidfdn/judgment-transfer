@@ -2,7 +2,7 @@
 
 [English](README-SE100-Application-EN.md) · [日本語トップ](README_ja.md) · [操作・バックアップ](README-SE100-Workspace-JA.md)
 
-対象は `1.0.98-se100.20` です。新規導入では、下記の依存物を一度準備します。稼働中の `.18`・`.19` は「既存環境の更新」から進めます。Linuxの例は、SE100のサービスを所有する一般ユーザーのBashで、ソースの `platforms/thinkedge-se100` ディレクトリから実行します。
+対象は `1.0.98-se100.40` です。新規導入では、下記の依存物を準備します。稼働中の `.39` は「既存環境の更新」から進めます。SE100のサービスを所有する一般ユーザーのBashで、ソースの `platforms/thinkedge-se100` ディレクトリから実行します。
 
 ## 新規導入の準備
 
@@ -13,6 +13,7 @@ SE100はUbuntu Server 24.04 LTS（x86-64）、Python 3.12と `python3.12-venv`�
 | テキスト推論 | OpenVINO GenAI `2026.4.1.0`、Qwen2.5-7B-Instruct INT4のOpenVINOモデル。CPUで実行 |
 | 画像 | Tesseractと日本語・英語の言語データ（`tesseract-ocr`、`tesseract-ocr-jpn`、`tesseract-ocr-eng`） |
 | MP4 | 画像用の一式、FFmpegとffprobe（`ffmpeg`）、OpenVINO版Whisper Small INT8 |
+| 日本語・英語の音声入力 | Whisper BaseのモデルとPython 3.12用の音声処理ライブラリ |
 | 画像・映像の補助説明 | 任意のQwen2.5-VL-7B-Instruct INT4。機内で画像の内容を説明する機能に使用 |
 
 **外部回線を使える準備機**で、同じOS・CPUアーキテクチャ・Python版を使って次を実行します。ホイール（Pythonパッケージの配布ファイル）とモデルはGitHubのソースとは別に用意します。
@@ -36,7 +37,16 @@ python3.12 -m venv "$prep/venv"
   --revision 48494b1aceaf169fc276b912baa876aa0e43e535 --local-dir models/qwen25-vl-media
 ```
 
-ソースディレクトリを `wheels/`・`models/` ごとSE100に転送します。オンラインでSE100自体を準備する場合は、OpenVINO環境と `hf` の導入後、[メディア準備スクリプト](prepare-se100-media.sh)でOSのメディアツールとWhisper・視覚モデルを取得する方法もあります。
+音声入力を使う場合は、同じ準備機でWhisper Baseと配布版のライブラリを用意します。準備スクリプトが `APP.sha256` に記録されたファイルを照合します。
+
+```bash
+"$prep/venv/bin/python" -m pip download --no-deps --only-binary=:all: --require-hashes \
+  -r requirements-se100-voice.lock -d "$prep/voice-wheels"
+"$prep/venv/bin/hf" download ggerganov/whisper.cpp ggml-base.bin --local-dir "$prep/whisper"
+python3.12 prepare-se100-voice.py "$prep/whisper/ggml-base.bin" "$prep/voice-wheels"
+```
+
+ソースディレクトリを `wheels/`・`models/` と、準備した場合は `voice/` ごとSE100へ転送します。オンラインでSE100自体を準備する場合は、OpenVINO環境と `hf` の導入後、[メディア準備スクリプト](prepare-se100-media.sh)でOSのメディアツールとWhisper・視覚モデルを取得できます。
 
 ## 新規配置と初回起動
 
@@ -76,7 +86,7 @@ bash verify-se100.sh
 
 ## 既存環境の更新
 
-稼働中の `.18`・`.19` から直接更新できます。作業を保存し、[バックアップ](README-SE100-Workspace-JA.md#backup)を取ってサービスを再開します。SE100で `systemctl show jt-se100-workspace -p ExecStart --no-pager` を実行し、表示された `launch-workspace.sh` の親ディレクトリを控えます。
+稼働中の `.39` から更新できます。作業を保存し、[バックアップ](README-SE100-Workspace-JA.md#backup)を取ってサービスを再開します。SE100で `systemctl show jt-se100-workspace -p ExecStart --no-pager` を実行し、表示された `launch-workspace.sh` の親ディレクトリを控えます。
 
 **新しく取得したソースディレクトリ**に移動し、下記の `existing` を上で調べた実際の配置先に置き換えます。更新前のディレクトリ名は、現在の版番号と異なることがあります。
 
@@ -86,18 +96,17 @@ bash verify-se100.sh
   existing="/absolute/path/to/existing-installation"
   test -f "$existing/launch-workspace.sh"
   JT_SE100_INSTALL_DIR="$existing" bash apply-se100-update.sh
-  JT_SE100_INSTALL_DIR="$existing" bash verify-se100.sh
 )
 ```
 
-更新処理は元のコード識別値を確認し、対象ファイルを差し替え、標準サービスを再起動します。新しい版の起動確認に失敗した場合は、更新前のファイルとサービスの復旧を試みます。更新していないファイルの全体検証と、更新元のディレクトリ名変更は行いません。更新時のパッケージ整合性の確認には、新しく取得したソースの `PACKAGE.sha256` を使います。
+更新処理は配布ファイルと稼働中の版を照合し、差し替え後にサービスを再起動します。機内AI、音声入力、ヘルプ、4件の判定が通ると `SE100_JT_UPDATE=PASS` を表示します。検証に失敗した場合は更新前のファイルとサービスを復元します。再実行時は配置済みの版を検証します。
 
 ## 既存サービスと並べて試験する
 
 下記は、自動起動を設定せず**新しい場所へ配置した**アプリを、別のソケットと一時データで検証する例です。新規配置の手順で `install-se100-service.sh` を実行する直前まで準備します。
 
 ```bash
-app="$HOME/jt-se100-workspace-1.0.98-se100.20"
+app="$HOME/jt-se100-workspace-1.0.98-se100.40"
 data="$(mktemp -d "$HOME/.jt-se100-acceptance.XXXXXX")"
 sock=/run/jt-se100-acceptance/jt.sock
 sudo systemd-run --unit=jt-se100-acceptance --collect --uid="$(id -un)" \

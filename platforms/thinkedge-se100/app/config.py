@@ -34,9 +34,13 @@ SETTINGS = {'model': MODEL, 'location': LOCATION, 'thinking_level': 'LOW',
             'decision_transport': 'streamGenerateContent', 'decision_schema_location': 'api_only'}
 
 if MODE == 'LOCAL_OV':
-    VERSION += '-se100.20'
+    VERSION = (Path(__file__).resolve().parents[1] / 'VERSION').read_text().strip()
     SETTINGS = {'model': 'OpenVINO Qwen2.5-7B INT4 (CPU)', 'device': 'CPU',
                 'model_window_seconds': 175, 'transport': 'local'}
+
+def case_limit(mode):
+    return 100 if mode == 'LOCAL_OV' else 40
+
 
 def secret():
     value = os.getenv('JT_SESSION_SECRET')

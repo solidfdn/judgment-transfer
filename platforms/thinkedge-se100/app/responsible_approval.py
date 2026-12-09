@@ -26,6 +26,9 @@ def fixed_proposal(service, ws, kind, target):
             raise conflict()
         domain = service.domain(ws, target)
         service.require_approved_materials(ws, domain)
+        if service.adapter.mode == 'LOCAL_OV':
+            from draft_condition_review import require_review
+            require_review(domain)
         return domain
     if not isinstance(target, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}', target):
         raise conflict()
@@ -48,6 +51,9 @@ def fixed_proposal(service, ws, kind, target):
     if evidence:
         service.repo.atomic(evidence.keys, evidence.check)
     domain = copy.deepcopy(service.domain(ws))
+    if service.adapter.mode == 'LOCAL_OV':
+        from draft_condition_review import require_review
+        require_review(domain, change['proposed_rules'])
     replacements = {rule['rule_id'] for rule in change['proposed_rules']}
     domain['rules'] = [rule for rule in domain['rules'] if rule['rule_id'] not in replacements] + change['proposed_rules']
     supplement = service.source(wid, doc['source_id'])
@@ -153,6 +159,9 @@ def preview(service, body):
 def finish(service, body, ctx):
     r, ws = open_request(service, body)
     person = actor(body)
+    if service.adapter.mode == 'LOCAL_OV' and ctx['owner'] == ws['owner']:
+        raise JTError('SEPARATE_APPROVER_REQUIRED',
+                      '指名された責任者のセッションで承認してください。 / Open the link in the designated approver’s session.',403)
     if person['reviewer_name'] != r['approver_name'] or body.get('confirmed') is not True:
         raise JTError('CONFIRMATION_REQUIRED','Confirm the conditions using the designated approver name.', 403)
     delegated = {**ctx, 'owner':ws['owner'], 'operation':r['request_id'],

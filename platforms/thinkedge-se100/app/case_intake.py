@@ -1,6 +1,7 @@
 """Read case evidence separately from shared work instructions and teaching."""
 import copy
 import re
+import config
 import time
 from adapters.evidence import inspect_file
 from core.models import JTError, check, digest, scalar_ok, validate_case
@@ -15,8 +16,8 @@ def editable(ws):
         raise JTError('FROZEN', 'Add case files before the first test. Start a new check for another dataset.', 409)
     if ws['status'] == 'STALE': raise JTError('STALE', 'Review the changed instructions before adding cases.', 409)
 
-MAX_CASE_FILES = 5
-WORKSPACE_BYTES = 20 * 1024 * 1024
+MAX_CASE_FILES = 10
+CASE_BATCH_BYTES = 20 * 1024 * 1024
 READ_LEASE = 360
 ACTIVE_READS = {'STORING', 'QUEUED', 'READING'}
 
@@ -45,11 +46,11 @@ def case_read_scope(form, uploads, ctx, wid, version):
     return ctx
 
 
-def uploaded_sources(uploads, wid, cid, split, scope):
+def uploaded_sources(uploads, wid, cid, split, scope, *, pdf_pages=10):
     sources = {}
     for i, (name, data, mime) in enumerate(uploads):
         sid = ident('case_source', scope, str(i) if i else '')
-        metadata, _ = inspect_file(name, data, mime)
+        metadata, _ = inspect_file(name, data, mime, pdf_pages=pdf_pages)
         sources[source_key(wid, sid)] = {
             **metadata, 'source_id': sid, 'workspace_id': wid, 'case_id': cid,
             'split': split, 'human': False, 'blob_id': digest([wid, sid, metadata['version_hash']]),
@@ -92,10 +93,14 @@ def prepare_case_read(service, form, uploads, ctx, *, asynchronous=False):
     ws = service.workspace(wid, ctx)
     editable(ws)
     domain = service.domain(ws)
-    if len(uploads) > (MAX_CASE_FILES if service.adapter.mode == 'LOCAL_OV' else 1):
-        raise JTError('INPUT_TOO_LARGE', 'Select at most five files for one SE100 case.', 413)
+    local = service.adapter.mode == 'LOCAL_OV'
+    files_limit = MAX_CASE_FILES if local else 1
+    case_limit = config.case_limit(service.adapter.mode)
+    workspace_mib = 100 if local else 20
+    if len(uploads) > files_limit:
+        raise JTError('INPUT_TOO_LARGE', f'Select at most {files_limit} files for one case.', 413)
     total = sum(len(data) for _, data, _ in uploads)
-    if total > WORKSPACE_BYTES:
+    if total > CASE_BATCH_BYTES:
         raise JTError('INPUT_TOO_LARGE', 'Case materials exceed 20 MiB.', 413)
     scope = case_read_scope(form, uploads, ctx, wid, ws['version'])
     did = ident('case_draft', scope)
@@ -109,7 +114,7 @@ def prepare_case_read(service, form, uploads, ctx, *, asynchronous=False):
             raise JTError('INVALID_INPUT', 'Invalid case ID.')
         if split == 'holdout' and not ctx['admin']:
             raise JTError('ADMIN_REQUIRED', 'Evaluation cases require administrator access.', 403)
-    supplied = uploaded_sources(uploads, wid, cid, split, scope)
+    supplied = uploaded_sources(uploads, wid, cid, split, scope, pdf_pages=100 if local else 10)
     previous = service.repo.get(*dk)
     ids = [src['source_id'] for src in supplied.values()] if supplied else previous['source_ids'] if previous else []
     skeys = [source_key(wid, sid) for sid in ids]
@@ -147,9 +152,9 @@ def prepare_case_read(service, form, uploads, ctx, *, asynchronous=False):
                 raise JTError('CASE_FILE_REQUIRED', 'Choose the original case materials.', 409)
             if cid in w['case_ids']:
                 raise JTError('INVALID_INPUT', 'This case ID is already saved.')
-            if (len(w.get('case_draft_ids', [])) >= 40 or len(w['case_ids']) >= 40
-                    or w.get('case_source_bytes', 0) + total > WORKSPACE_BYTES):
-                raise JTError('INPUT_TOO_LARGE', 'Maximum 40 cases and 20 MiB of original files per workspace.', 413)
+            if (len(w.get('case_draft_ids', [])) >= case_limit or len(w['case_ids']) >= case_limit
+                    or w.get('case_source_bytes', 0) + total > workspace_mib * 1024 * 1024):
+                raise JTError('INPUT_TOO_LARGE', f'Maximum {case_limit} cases and {workspace_mib} MiB of original files per workspace.', 413)
             w.setdefault('case_source_ids', []).extend(ids)
             w.setdefault('case_draft_ids', []).append(did)
             w['case_source_bytes'] = w.get('case_source_bytes', 0) + total
@@ -352,7 +357,8 @@ def confirm_case(service, body, ctx):
         if w['version'] != draft['domain_version']: raise JTError('STALE', 'The conditions changed.', 409)
         if values[dk]['status'] != 'DRAFT': raise JTError('VERSION_CONFLICT', 'This case was already confirmed.', 409)
         if case['case_id'] in w['case_ids'] or values[ck]: raise JTError('INVALID_INPUT', 'This case ID is already saved.')
-        if len(w['case_ids']) >= 40: raise JTError('INPUT_TOO_LARGE', 'Maximum 40 cases.', 413)
+        if len(w['case_ids']) >= config.case_limit(service.adapter.mode):
+            raise JTError('INPUT_TOO_LARGE', 'The case limit for this workspace has been reached.', 413)
         for key in source_keys:
             src = values[key]
             if not src or draft['source_hashes'].get(src['source_id']) != src['version_hash']:

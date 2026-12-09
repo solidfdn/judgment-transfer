@@ -59,6 +59,8 @@ def create_app(repo=None, adapter=None, blobs=None, testing=False):
     register_review_jobs(app, service)
     from case_read_jobs import register as register_case_reads
     register_case_reads(app, service)
+    from draft_jobs import register as register_local_drafts
+    register_local_drafts(app, service)
     from recovery111 import Recovery
     recovery=Recovery(service)
     from recovery112 import Recovery as Recovery112
@@ -77,7 +79,7 @@ def create_app(repo=None, adapter=None, blobs=None, testing=False):
         # The task handler verifies its revision-bound signature before opening a job.
         if request.path == '/internal/review-jobs/dispatch' and request.method == 'POST':
             return
-        if request.endpoint in {'home','evaluation_page','review_archive','help_center','help_kit','help_kit_file','help_kit_download','health','local_readiness'} or request.path.startswith('/assets/'):return
+        if request.endpoint in {'home','evaluation_page','review_archive','help_center','help_kit','help_kit_file','help_kit_download','help_answer','help_scenarios','help_source','health','local_readiness','device_draft_check','device_draft_evidence'} or request.path.startswith('/assets/'):return
         supplied=request.headers.get('X-JT-Admin','');actual=os.getenv('JT_ADMIN_SECRET','')
         admin=bool(actual and supplied and hmac.compare_digest(supplied,actual))
         if supplied and not admin:raise JTError('UNAUTHORIZED','Administrator token is not valid.',401)
@@ -239,19 +241,33 @@ def create_app(repo=None, adapter=None, blobs=None, testing=False):
         on_device = adapter.mode == 'LOCAL_OV'
         media = getattr(adapter, 'media', None) if on_device else None
         return render_template('jt_workspace.html', evaluation=False, on_device=on_device,
+                               domestic_cases=domestic_materials()[0]['cases'] if on_device else (),
                                local_images=bool(media and media.image_ready),
-                               local_video=bool(media and media.video_ready))
+                               local_video=bool(media and media.video_ready),
+                               local_voice=bool(voice and voice.ready))
     @app.get('/admin/evaluation/', strict_slashes=False)
     def evaluation_page():return render_template('jt_workspace.html', evaluation=True)
     from help_center import register as register_help
     on_device = adapter.mode == 'LOCAL_OV'
-    register_help(app, on_device=on_device, version=config.VERSION if on_device else None)
+    voice = None
+    if on_device:
+        from local_voice import register as register_voice
+        voice = register_voice(app)
+        from domestic_expense import materials as domestic_materials, register as register_domestic_expense
+        from domestic_expense_workspace import register_workspace_routes
+        register_domestic_expense(app, service, mutation, body)
+        register_workspace_routes(app, service, mutation)
+    register_help(app, on_device=on_device, version=config.VERSION if on_device else None, voice=voice)
+
     @app.get('/review/', strict_slashes=False)
     def review_archive():
         query = urlencode(list(request.args.items(multi=True)))
         return redirect('/assets/review/index.html' + ('?' + query if query else ''))
     @app.get('/api/v1/health')
     def health():return jsonify({'status':'ok','package_version':config.VERSION,'mode':adapter.mode,'model':config.MODEL if adapter.mode=='LIVE' else getattr(adapter,'model','MOCK'),'code_hash':config.CODE_HASH,'request_tier':config.REQUEST_TIER,'max_cost_usd':config.MAX_COST})
+    from device_draft_check import register as register_device_check
+    register_device_check(app, on_device)
+
     @app.get('/api/v1/readiness')
     def local_readiness():
         if adapter.mode != 'LOCAL_OV':
@@ -261,7 +277,7 @@ def create_app(repo=None, adapter=None, blobs=None, testing=False):
         return jsonify(status='ready' if state and model else 'unavailable',
                        checks={'storage': state, 'model_files': model},
                        capabilities={'text': model, 'image': adapter.media.image_ready,
-                                     'video': adapter.media.video_ready}), 200 if state and model else 503
+                                     'video': adapter.media.video_ready, 'voice': voice.ready}), 200 if state and model else 503
     @app.get('/api/v1/recovery111')
     def recovery_status():return jsonify(recovery.status(g.ctx))
     @app.post('/api/v1/recovery111/prepare')
@@ -407,6 +423,23 @@ def create_app(repo=None, adapter=None, blobs=None, testing=False):
 
     @app.get('/api/v1/workspaces/<wid>')
     def workspace_get(wid):return jsonify(service.summary(wid,g.ctx))
+    @app.get('/api/v1/workspaces/<wid>/reason-comparisons')
+    def reason_overview(wid):
+        from reason_comparison import overview
+        return jsonify(overview(service,wid,g.ctx))
+
+    @app.post('/api/v1/workspaces/<wid>/reason-comparisons/read')
+    @mutation
+    def reason_read(wid):
+        from reason_comparison import read_note
+        return read_note(service,wid,body(),g.ctx)
+
+    @app.post('/api/v1/workspaces/<wid>/reason-comparisons')
+    @mutation
+    def reason_compare(wid):
+        from reason_comparison import compare
+        return compare(service,wid,body(),g.ctx)
+
     @app.get('/api/v1/workspaces/<wid>/fresh-checks')
     def fresh_check_history(wid):
         from fresh_check import history

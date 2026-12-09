@@ -98,7 +98,7 @@ window.JTJaWorkflow = {
   "Blank means not supplied. Inferences and unresolved values are left blank.": "資料にない情報は空欄にします。推定値や未解決の値も空欄のままです。",
   "Before any action": "対応する前の状態",
   "Enter the case’s current state. These values are not chosen for you.": "対応する前の状態を記入します。記載がなければ空欄にしてください。",
-  "Save up to 40 cases, then select a small set below for the before-and-after check.": "最大40件を保存できます。説明を追加する前後で比べる案件を下で選んでください。",
+  "Select the saved cases to compare before and after the change.": "補足の前後で比較する案件を選んでください。",
   "Review the facts and starting state": "事実と開始時の状態を確認する",
   "Or enter an example manually": "案件を手入力する",
   "Confirm facts and save case": "事実を確認して保存する",

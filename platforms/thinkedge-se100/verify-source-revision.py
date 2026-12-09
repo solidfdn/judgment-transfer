@@ -19,16 +19,17 @@ with tempfile.TemporaryDirectory(prefix='jt-audit-') as temp:
     adapter = OpenVINOAdapter(repo, blobs, Mock(return_value=(json.dumps({'s':[2,3]}),1)))
     app = create_app(repo, adapter, blobs, testing=True)
     client = app.test_client()
-    csrf = client.get('/api/v1/session').get_json()['csrf']
+    signer = app.test_client()
 
     def call(path, body=None, *, form=None, status=200):
-        headers = {'X-CSRF-Token': csrf, 'X-JT-Language': 'ja', 'Idempotency-Key': uuid4().hex}
+        actor = signer if path == '/approval-requests/confirm' else client
+        headers = {'X-CSRF-Token': actor.get('/api/v1/session').get_json()['csrf'], 'X-JT-Language': 'ja', 'Idempotency-Key': uuid4().hex}
         if form is not None:
-            response = client.post('/api/v1'+path, data=form, headers=headers)
+            response = actor.post('/api/v1'+path, data=form, headers=headers)
         elif body is not None:
-            response = client.post('/api/v1'+path, json=body, headers=headers)
+            response = actor.post('/api/v1'+path, json=body, headers=headers)
         else:
-            response = client.get('/api/v1'+path, headers=headers)
+            response = actor.get('/api/v1'+path, headers=headers)
         assert response.status_code == status, (path, response.status_code, response.get_json())
         return response.get_json() if response.is_json else response.get_data()
 

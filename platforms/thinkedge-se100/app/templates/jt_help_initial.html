@@ -1,0 +1,22 @@
+{% set match = initial_answer.matches[0] %}
+<article id="ask-initial" class="help-ask-result" aria-labelledby="ask-initial-title">
+  <h3 id="ask-initial-title">{{ match.question }}</h3>
+  <p class="help-ask-answer">{{ match.answer }}</p>
+  <h4>{{ ui.ask.sources }}</h4>
+  <ul class="help-ask-sources">
+    {% set evidence = match.sources | rejectattr('is_qa_guide') | list %}
+    {% for source in evidence or match.sources %}
+    <li><a href="{{ source.read_url }}">{{ source.label }}</a>{% if source.location %}<small>{{ source.location }}</small>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  <a class="help-answer-link" href="{{ url_for('help_center', lang=lang, answer=match.id, _anchor='ask-jt') }}">{{ ui.ask.permalink }}</a>
+  <details class="help-ask-decision">
+    <summary>{{ ui.ask.explain }}</summary>
+    <p>{{ ui.ask.outcomes.answered }}</p>
+    <dl>
+      <dt>{{ ui.ask.policy }}</dt><dd>{{ initial_answer.decision.policy_version }}</dd>
+      {% if initial_answer.decision.rule_ids %}<dt>{{ ui.ask.rules }}</dt><dd>{{ initial_answer.decision.rule_ids | join(', ') }}</dd>{% endif %}
+    </dl>
+  </details>
+</article>
+<script type="application/json" id="ask-initial-data">{{ initial_answer | tojson }}</script>

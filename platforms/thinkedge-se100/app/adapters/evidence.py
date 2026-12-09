@@ -18,7 +18,7 @@ class FileInputError(JTError):
         self.file_issue = issue
 
 
-def inspect_file(name, data, declared_mime=None):
+def inspect_file(name, data, declared_mime=None, *, pdf_pages=10):
     extension = Path(name).suffix.lower()
     if extension not in LIMITS: raise FileInputError('format', 'Choose a TXT, text PDF, PNG, JPEG or MP4 file.')
     limit, mime = LIMITS[extension]
@@ -40,7 +40,8 @@ def inspect_file(name, data, declared_mime=None):
             if not data.startswith(b'%PDF-'): raise ValueError('PDF signature')
             reader = PdfReader(io.BytesIO(data))
             if reader.is_encrypted: raise FileInputError('pdf_locked', 'Choose a PDF that opens without a password.')
-            if not 1 <= len(reader.pages) <= 10: raise FileInputError('pdf_pages', 'Choose a PDF containing 1 to 10 pages.')
+            if not 1 <= len(reader.pages) <= pdf_pages:
+                raise FileInputError('pdf_pages', f'Choose a PDF containing 1 to {pdf_pages} pages.')
             text = '\n'.join(page.extract_text() or '' for page in reader.pages)
             if not text.strip(): raise FileInputError('pdf_text', 'Select a PDF with selectable text, or upload a page as PNG or JPEG.')
             metadata['pages'] = len(reader.pages)

@@ -43,6 +43,11 @@ trap 'rm -rf -- "$staging"' EXIT
 cp --parents -- "${files[@]}" "$staging"
 cp -- PACKAGE.sha256 "$staging"
 (cd "$staging" && sha256sum --check --strict --status PACKAGE.sha256)
+if [[ -e voice/ggml-base.bin || -e voice/python ]]; then
+    sha256sum --check --strict --status APP.sha256
+    cp -a -- voice/ggml-base.bin voice/python "$staging/voice/"
+    (cd "$staging" && sha256sum --check --strict --status APP.sha256)
+fi
 mv -nT -- "$staging" "$destination"
 if [[ -e "$staging" ]]; then
     printf '配置中に同名のディレクトリが作られたため中止しました。 %s\n' "$destination" >&2

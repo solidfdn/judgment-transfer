@@ -2,11 +2,19 @@
 
 [日本語](README_ja.md) · [Architecture](ARCHITECTURE.md) · [Installation](README-SE100-Application-EN.md) · [Operator guide](README-SE100-Workspace-EN.md) · [Verification](VERIFICATION.md)
 
-**`1.0.98-se100.20` · SOLIFAN · Ubuntu Server 24.04 LTS (x86-64) · Python 3.12**
+**`1.0.98-se100.40` · SOLIFAN · Ubuntu Server 24.04 LTS (x86-64) · Python 3.12**
 
 A travel policy says that a hotel receipt is usually addressed to the company. Under what conditions may Finance accept one addressed to the employee? With Judgment Transfer (JT), a reviewer checks the originals and explains the missing condition. An approver authorizes a version. Applying the original and revised conditions to the same cases shows which decisions change and why.
 
 ## What changed after approval?
+
+Open the four-claim travel expense demo from the Japanese home page. Two receipts are both for ¥18,600 and both name the employee. Rei's folio confirms the employee payment. Ei's still needs a payment statement. Once the designated approver accepts the expense reviewer's clarification, only Rei's claim moves to manager review. The demo can also recheck Ei's claim with the additional statement.
+
+![SE100 .40 compares two hotel folios with the same total and different employee-payment evidence](screenshots/domestic-payment-comparison-ja.png)
+
+Local OpenVINO inference reads the two folios and provides applicable policy citations. The workspace explanation field and Ask JT accept Japanese and English dictation. The SE100 transcribes each recording and displays the editable text. [Example materials](app/fixtures/domestic_expense/) · [Help and dictation](README-SE100-Workspace-EN.md#help-and-dictation) · [Verification](VERIFICATION.md)
+
+### Saved comparison
 
 In the saved expense example, Sam is the only claimant whose document check moves from on hold to complete. The approved clarification specifies how to verify an employee-addressed receipt, including the guest, dates and employee payment. The expense then goes to the manager for approval.
 
@@ -20,7 +28,7 @@ In the meeting-room key return example, one document records zero minutes to ack
 
 ![A resumed key-return case shows its saved entries and references for the conflicting elapsed times of zero and eight minutes](screenshots/case-review-resumed-en.jpg)
 
-Both screenshots show the released `.20` application running in a development browser. The first displays an expense comparison originally saved on the Google Cloud edition. The second uses example documents submitted to the SE100 edition.
+The saved expense comparison and key-return screenshots show the released `.20` application in a development browser. The expense comparison was originally saved on the Google Cloud edition. The key-return originals were uploaded to the SE100 edition.
 
 ## What runs on the SE100?
 
@@ -34,4 +42,4 @@ The tested SE100 had an **Intel Core Ultra 5 225H and 32 GB of installed memory*
 
 ## Set up the SE100
 
-Follow the steps for a fresh installation or an update from `.18` or `.19`. The installation guide covers the model and package downloads to prepare in advance, starting the service and connecting from Windows. [Installation guide](README-SE100-Application-EN.md) · [Operator guide](README-SE100-Workspace-EN.md) · [Verification procedure and results](VERIFICATION.md)
+Follow the steps for a fresh installation or an update from `.39`. The installation guide covers the model and package downloads, starting the service and connecting from Windows. [Installation guide](README-SE100-Application-EN.md) · [Operator guide](README-SE100-Workspace-EN.md) · [Verification procedure and results](VERIFICATION.md)

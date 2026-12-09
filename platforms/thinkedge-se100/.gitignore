@@ -1,4 +1,9 @@
 wheels/
+models/
+voice/ggml-base.bin
+voice/python/
+app/web/se100-jp-travel*-acceptance.json
+.voice-preparation-*/
 .venv/
 __pycache__/
 *.pyc

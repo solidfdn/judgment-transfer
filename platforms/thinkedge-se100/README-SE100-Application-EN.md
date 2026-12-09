@@ -2,7 +2,7 @@
 
 [日本語](README-SE100-Application-JA.md) · [English overview](README_en.md) · [Workspace and backup](README-SE100-Workspace-EN.md)
 
-These instructions cover `1.0.98-se100.20`. For a new installation, prepare the dependencies below once. For a running `.18` or `.19` installation, start at “Update an existing installation”. Run the Linux examples in Bash as the regular user who owns the service. Start in the source directory `platforms/thinkedge-se100` unless a step specifies another directory.
+These instructions cover `1.0.98-se100.40`. Prepare the dependencies below for a new installation. For a running `.39` installation, start at “Update an existing installation”. Run the commands in Bash as the account that owns the service, from the source directory `platforms/thinkedge-se100`.
 
 ## Prepare a new installation
 
@@ -13,6 +13,7 @@ The SE100 uses Ubuntu Server 24.04 LTS (x86-64), Python 3.12 with `python3.12-ve
 | Text inference | OpenVINO GenAI `2026.4.1.0` and the Qwen2.5-7B-Instruct INT4 OpenVINO model, running on CPU |
 | Images | Tesseract with Japanese and English language data (`tesseract-ocr`, `tesseract-ocr-jpn`, `tesseract-ocr-eng`) |
 | MP4 | Image dependencies, FFmpeg and ffprobe (`ffmpeg`), and the Whisper Small INT8 OpenVINO model |
+| Japanese and English dictation | Whisper Base and the Python 3.12 voice runtime |
 | Optional visual descriptions | Qwen2.5-VL-7B-Instruct INT4 for local descriptions of images and selected video frames |
 
 **On a connected staging machine**, use the same OS, CPU architecture and Python version as the target. Prepare the Python wheels and model directories separately from the GitHub source.
@@ -36,7 +37,16 @@ For optional visual descriptions, also run the following on the staging machine.
   --revision 48494b1aceaf169fc276b912baa876aa0e43e535 --local-dir models/qwen25-vl-media
 ```
 
-Transfer the source directory, including `wheels/` and `models/`, to the SE100. When provisioning on a connected SE100, the [media preparation script](prepare-se100-media.sh) can also install the system media tools and download the Whisper and visual models after the OpenVINO environment and the `hf` command are installed.
+For dictation, prepare the Whisper Base model and the pinned voice wheels on the same staging machine. The preparation script checks each required file against `APP.sha256`.
+
+```bash
+"$prep/venv/bin/python" -m pip download --no-deps --only-binary=:all: --require-hashes \
+  -r requirements-se100-voice.lock -d "$prep/voice-wheels"
+"$prep/venv/bin/hf" download ggerganov/whisper.cpp ggml-base.bin --local-dir "$prep/whisper"
+python3.12 prepare-se100-voice.py "$prep/whisper/ggml-base.bin" "$prep/voice-wheels"
+```
+
+Transfer the source directory, including `wheels/`, `models/` and any prepared `voice/` files, to the SE100. On a connected SE100, the [media preparation script](prepare-se100-media.sh) can install the system media tools and download the OpenVINO Whisper and visual models once the OpenVINO environment and `hf` are available.
 
 ## Install and start the service
 
@@ -76,7 +86,7 @@ The two success markers are `SE100_LIVE_COMPARISON=PASS` and `SE100_JT_VERIFY=PA
 
 ## Update an existing installation
 
-A running `.18` or `.19` installation can update directly. Save open work, take a [backup](README-SE100-Workspace-EN.md#backup), and bring the service back up. On the SE100, run `systemctl show jt-se100-workspace -p ExecStart --no-pager` and identify the directory containing the displayed `launch-workspace.sh`.
+A running `.39` installation can update directly. Save open work, take a [backup](README-SE100-Workspace-EN.md#backup), and bring the service back up. On the SE100, run `systemctl show jt-se100-workspace -p ExecStart --no-pager` and identify the directory containing the displayed `launch-workspace.sh`.
 
 Change to the **newly downloaded source directory**. Replace `existing` with the installed directory you just identified. Its name may still refer to the original installation version.
 
@@ -86,18 +96,17 @@ Change to the **newly downloaded source directory**. Replace `existing` with the
   existing="/absolute/path/to/existing-installation"
   test -f "$existing/launch-workspace.sh"
   JT_SE100_INSTALL_DIR="$existing" bash apply-se100-update.sh
-  JT_SE100_INSTALL_DIR="$existing" bash verify-se100.sh
 )
 ```
 
-The updater checks the previous code identifier, replaces its listed files in place and restarts the standard service. If it cannot verify the new version, it attempts to restore the previous files and restart the previous service. The check covers the update inputs and selected files. Use the newly downloaded source directory’s `PACKAGE.sha256` to verify the package.
+The updater checks the source and running version, replaces the listed files and restarts the service. `SE100_JT_UPDATE=PASS` follows the checks for local inference, dictation, Help and four travel decisions. A failed check restores the previous files and restarts the previous service. Running the updater again verifies the installed version.
 
 ## Test alongside an existing service
 
 Install the new application in a separate directory and stop before the `install-se100-service.sh` step. The following procedure runs a separate test service with its own socket and temporary workspace data.
 
 ```bash
-app="$HOME/jt-se100-workspace-1.0.98-se100.20"
+app="$HOME/jt-se100-workspace-1.0.98-se100.40"
 data="$(mktemp -d "$HOME/.jt-se100-acceptance.XXXXXX")"
 sock=/run/jt-se100-acceptance/jt.sock
 sudo systemd-run --unit=jt-se100-acceptance --collect --uid="$(id -un)" \

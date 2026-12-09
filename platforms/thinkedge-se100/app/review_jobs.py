@@ -288,7 +288,8 @@ class Jobs:
                 return 'done', None
             if job.get('lease') and job['until'] > time.time():
                 return 'busy', None
-            if job.get('lease') and job.get('phase') == 'generating' and not job.get('model_checkpoint'):
+            if (self.service.adapter.mode != 'LOCAL_OV' and job.get('lease')
+                    and job.get('phase') == 'generating' and not job.get('model_checkpoint')):
                 # A terminated external request has an unknowable charge and response.
                 # Never start a duplicate generation solely because a lease expired.
                 stop(job, interrupted())
@@ -470,7 +471,27 @@ class ScopedReview:
                            'format validation. Correct the listed schema locations, return one valid JSON object, '
                            'and include each required aspect exactly once. Keep all original evidence restrictions. '
                            'The repair metadata gives format constraints only and supplies no business facts.')}
-        result, trace = self.service.adapter.invoke(purpose, payload, schema, sources, owner, admin)
+        if self.service.adapter.mode == 'LOCAL_OV' and purpose == 'extract' and payload.get('aspects'):
+            def review_stage(index, total, generate):
+                def renew(values):
+                    job = self.guard(values)
+                    job['until'] = time.time() + LEASE_SECONDS
+                    parts = job.setdefault('section_checkpoints', [])
+                    return parts[index] if index < len(parts) else None
+                part = self.service.repo.atomic([self.jk, self.wk], renew)
+                if part is not None:
+                    return part['result'], {'trace_id':part['trace_id']}
+                stage_result, stage_trace = generate()
+                def record(values):
+                    job = self.guard(values)
+                    assert len(job['section_checkpoints']) == index
+                    job['section_checkpoints'].append({'result':stage_result,'trace_id':stage_trace['trace_id']})
+                    job['until'] = time.time() + LEASE_SECONDS
+                self.service.repo.atomic([self.jk, self.wk], record)
+                return stage_result, stage_trace
+            result, trace = self.service.adapter.review(payload, sources, checkpoint=review_stage)
+        else:
+            result, trace = self.service.adapter.invoke(purpose, payload, schema, sources, owner, admin)
         attempts = trace.get('attempts') or []
         notes = (attempts[-1].get('observation_projection') or {}) if attempts else {}
         counts = {k:notes[k] for k in ('omitted', 'unbound', 'unreadable_observations')
@@ -495,7 +516,7 @@ class ScopedReview:
             job.update(status='completed', updated_at=now(), result_trace_id=result['trace_id'],
                        review_status=result.get('review_status', 'complete'),
                        retained_previous=result.get('retained_previous', False))
-            for key in ('lease', 'until', 'phase', 'model_checkpoint'):
+            for key in ('lease', 'until', 'phase', 'model_checkpoint', 'section_checkpoints'):
                 job.pop(key, None)
             return result
         return self.service.repo.atomic([*keys, self.jk, result_key], complete)

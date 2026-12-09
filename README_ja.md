@@ -77,6 +77,6 @@ v1.0.98で承認済みの説明と確認済みの案件情報を使って再検�
 
 ## オンプレミスで使う場合
 
-Lenovo ThinkEdge SE100版では、OpenVINOを使ってCPUで新しい資料を読み取り、原本・承認・判定を機器内に保存します。[日本語ガイドと画面例](platforms/thinkedge-se100/README_ja.md) · [構成図](platforms/thinkedge-se100/ARCHITECTURE_ja.md) · [実機の検証結果](platforms/thinkedge-se100/VERIFICATION_ja.md)
+Lenovo ThinkEdge SE100版 `1.0.98-se100.40` は、OpenVINOを使ってCPUで資料を読み取り、原本・承認・判定を機器内に保存します。日本の出張経費精算を題材に、4件の承認前後の判断と、支払明細が後から届いた場合の対応を確かめられます。担当者の説明とヘルプでの質問には、日英の機内音声入力を使えます。[SE100版ガイド](platforms/thinkedge-se100/README_ja.md) · [構成図](platforms/thinkedge-se100/ARCHITECTURE_ja.md) · [検証結果](platforms/thinkedge-se100/VERIFICATION_ja.md)
 
 [操作・ローカル起動ガイド](START_HERE_ja.md) · [アプリケーションソース](app/) · [テスト](tests/) · [初期の評価結果](evaluation/EVALUATION_REPORT.md) · [ソリファン](https://www.solid-fdn.co.jp/)

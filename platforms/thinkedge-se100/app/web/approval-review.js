@@ -156,11 +156,13 @@ window.JTApproval = (() => {
       };
       const actions = node('div');
       actions.className = 'row';
-      actions.append(copy, link);
+      actions.append(copy);
+      if(workspace.mode!=='LOCAL_OV')actions.append(link);
       const expiry = result.expires_at;
       const date = new Date(typeof expiry === 'number' && expiry < 1e12 ? expiry * 1000 : expiry);
       const validity = Number.isFinite(date.getTime()) ? node('p', text('Expires ', '期限：') + date.toLocaleString(document.documentElement.lang)) : node('p');
-      content.replaceChildren(node('p', text('Review recorded. Give this private link to the designated approver. The new conditions take effect after approval.', '担当者の確認を記録しました。指定した責任者にこのリンクを渡してください。新しい条件が有効になるのは承認後です。')), address, actions, validity, update, replace, status);
+      const sessionNote = workspace.mode==='LOCAL_OV' ? node('p', text('The designated approver opens the link in their own browser session.','指名された責任者が、ご自身のブラウザーセッションでリンクを開いて承認します。')) : document.createTextNode('');
+      content.replaceChildren(sessionNote, node('p', text('Review recorded. Give this private link to the designated approver. The new conditions take effect after approval.', '担当者の確認を記録しました。指定した責任者にこのリンクを渡してください。新しい条件が有効になるのは承認後です。')), address, actions, validity, update, replace, status);
     };
     const cached = issued.get(key);
     if (cached && cached.validUntil > Date.now()) {

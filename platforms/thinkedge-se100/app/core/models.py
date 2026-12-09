@@ -37,6 +37,30 @@ def scalar_ok(value, kind):
         return True
     return {'string': lambda: isinstance(value, str), 'number': lambda: type(value) in (int, float) and math.isfinite(value), 'boolean': lambda: type(value) is bool}[kind]()
 
+def validate_condition(condition, fields):
+    field = fields.get(condition['field_id'])
+    if not field:
+        raise JTError('INVALID_INPUT', 'Add and approve the new field before using it in a rule.')
+    op = condition['operator']
+    if 'rhs_field_id' in condition:
+        rhs = fields.get(condition['rhs_field_id'])
+        if not rhs:
+            raise JTError('INVALID_INPUT', 'The compared field must be declared and approved.')
+        if op not in ('eq', 'ne', 'gt', 'gte', 'lt', 'lte'):
+            raise JTError('INVALID_INPUT', 'Field comparisons support equality or numeric ordering only.')
+        if rhs['type'] != field['type'] or op in ('gt', 'gte', 'lt', 'lte') and field['type'] != 'number':
+            raise JTError('INVALID_INPUT', 'Compared fields require matching types; ordered comparisons require numbers.')
+        return
+    value = condition['value']
+    if op == 'exists' and value is not None and type(value) is not bool:
+        raise JTError('INVALID_INPUT', 'Exists requires true for presence or false for absence; null retains the legacy presence check.')
+    if op in ('gt', 'gte', 'lt', 'lte') and (field['type'] != 'number' or value is None or not scalar_ok(value, 'number')):
+        raise JTError('INVALID_INPUT', 'Ordered comparisons require numbers.')
+    if op == 'in' and (not isinstance(value, list) or not value or any(v is None or not scalar_ok(v, field['type']) for v in value)):
+        raise JTError('INVALID_INPUT', 'Membership requires a nonempty list of typed scalar values.')
+    if op in ('eq', 'ne') and (value is None or not scalar_ok(value, field['type'])):
+        raise JTError('INVALID_INPUT', 'Use exists for missing values; comparisons require a typed value.')
+
 def validate_domain(domain, source_check=None):
     check('DomainSpec', domain)
     from default_handoff import validate as validate_default_handoff
@@ -66,28 +90,7 @@ def validate_domain(domain, source_check=None):
             error.rejected_action_id = rule['action_id']
             raise error
         for condition in rule['when']['all'] + rule['when']['any']:
-            f = field_map.get(condition['field_id'])
-            if not f:
-                raise JTError('INVALID_INPUT', 'Add and approve the new field before using it in a rule.')
-            op = condition['operator']
-            if 'rhs_field_id' in condition:
-                rhs = field_map.get(condition['rhs_field_id'])
-                if not rhs:
-                    raise JTError('INVALID_INPUT', 'The compared field must be declared and approved.')
-                if op not in ('eq', 'ne', 'gt', 'gte', 'lt', 'lte'):
-                    raise JTError('INVALID_INPUT', 'Field comparisons support equality or numeric ordering only.')
-                if rhs['type'] != f['type'] or op in ('gt', 'gte', 'lt', 'lte') and f['type'] != 'number':
-                    raise JTError('INVALID_INPUT', 'Compared fields require matching types; ordered comparisons require numbers.')
-                continue
-            value = condition['value']
-            if op == 'exists' and value is not None and type(value) is not bool:
-                raise JTError('INVALID_INPUT', 'Exists requires true for presence or false for absence; null retains the legacy presence check.')
-            if op in ('gt', 'gte', 'lt', 'lte') and (f['type'] != 'number' or value is None or not scalar_ok(value, 'number')):
-                raise JTError('INVALID_INPUT', 'Ordered comparisons require numbers.')
-            if op == 'in' and (not isinstance(value, list) or not value or any(v is None or not scalar_ok(v, f['type']) for v in value)):
-                raise JTError('INVALID_INPUT', 'Membership requires a nonempty list of typed scalar values.')
-            if op in ('eq', 'ne') and (value is None or not scalar_ok(value, f['type'])):
-                raise JTError('INVALID_INPUT', 'Use exists for missing values; comparisons require a typed value.')
+            validate_condition(condition, field_map)
         signature = digest([rule['priority'], rule['when']])
         if signature in identical and identical[signature] != rule['action_id']:
             raise JTError('RULE_CONFLICT', 'Identical rules at the same priority prescribe different actions.', 422)

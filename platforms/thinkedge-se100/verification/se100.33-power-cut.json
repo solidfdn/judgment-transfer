@@ -1,0 +1,31 @@
+{
+  "version": "1.0.98-se100.33",
+  "code_hash": "bbee02e7c9b441efc5d9fed1ad11ba7fe7b8378cf1e88139500311de1dbab3a2",
+  "outcome": "DEVICE_POWER_CUT_PASS",
+  "workflow_files": 30,
+  "workflow_bytes": 104857600,
+  "case_originals": 100,
+  "decisions": 100,
+  "unique_receipts": 100,
+  "confirmed_before_cut": 50,
+  "approval_reopened": true,
+  "restored_originals": 130,
+  "expected_routes": {
+    "ready_for_approval": 50,
+    "return_for_correction": 50
+  },
+  "boot_id_changed": true,
+  "operator_observed_power_loss": true,
+  "interrupted_case": "cost_051",
+  "acceptance_at": 1796706068.5510643,
+  "elapsed_seconds": {
+    "source_seconds": 2.070850356000051,
+    "intake_seconds": 33.474590134999914,
+    "intake_p95_seconds": 0.5679690309999614,
+    "intake_max_seconds": 0.6360755059999974,
+    "before_cut_seconds": 101.89758935600003,
+    "lease_wait_seconds": 0,
+    "resumed_processing_seconds": 151.24751847100003,
+    "recovery_and_verification_seconds": 160.065394957
+  }
+}

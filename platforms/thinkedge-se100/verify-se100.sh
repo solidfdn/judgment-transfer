@@ -13,8 +13,8 @@ fi
 python="${JT_EDGE_PYTHON:-$HOME/jt-se100-venv/bin/python}"
 model="${JT_OV_MODEL_DIR:-$HOME/jt-se100-models/qwen25-7b}"
 sock="${JT_SE100_VERIFY_SOCKET:-/run/jt-se100-workspace/jt.sock}"
-version=1.0.98-se100.20
-expected_hash=33a1218ecd507900eb2521f810d8e82a35ec3d88fd9e60bc36a65f659720a945
+version="$(<"$package/VERSION")"
+expected_hash="$(<"$package/CODE_HASH")"
 
 if [[ ! -r "$install/app/comparison_questions.py" ]]; then
     printf 'FAIL JT application modules are missing from %s/app. Set JT_SE100_INSTALL_DIR to the installation directory.\n' "$install" >&2
@@ -26,7 +26,7 @@ curl --fail --silent --show-error --max-time 10 --unix-socket "$sock" http://loc
     "$python" -c 'import json,sys; d=json.load(sys.stdin); status=(d.get("status"),d.get("mode"),d.get("package_version"),d.get("code_hash")); wanted=("ok","LOCAL_OV",sys.argv[1],sys.argv[2]); sys.exit(0 if status==wanted else "FAIL Unexpected service health: "+repr(status[:3]))' "$version" "$expected_hash"
 printf 'PASS Running service: %s (LOCAL_OV)\n' "$version"
 curl --fail --silent --show-error --max-time 10 --unix-socket "$sock" http://localhost/api/v1/readiness |
-    "$python" -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if (d.get("status"), d.get("capabilities"))==("ready",{"text":True,"image":True,"video":True}) else "FAIL Readiness checks: "+repr(d))'
+    "$python" -c 'import json,sys; d=json.load(sys.stdin); caps=d.get("capabilities",{}); sys.exit(0 if d.get("status")=="ready" and all(caps.get(name) is True for name in ("text","image","video")) else "FAIL Readiness checks: "+repr(d))'
 printf '%s\n' 'PASS Storage and local media readiness'
 JT_SE100_VERIFY_SOCKET="$sock" "$python" "$package/verify-serving-comparison.py"
 

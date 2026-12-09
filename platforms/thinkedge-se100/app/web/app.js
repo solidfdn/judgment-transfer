@@ -9,6 +9,7 @@ let csrf='',admin='',ws=null,currentRun=null,beforeRun=null,afterRun=null,questi
 let operation=null,executingRun=false,stopRequested=false,cancelRequest=null,displayedWorkspace=null,savedWork=null,activeTab='sources';
 let caseDraft=null,caseEdits=null,savedRuns=[],verifiedComparison=null,activeCodeHash='';
 let selectedCaseIds=null,capacityPlan=null,capacitySequence=0;
+let localDraftTimer=null, localDraftGeneration=0;
 const escapeText=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reviewJobs=window.JTReviewJobs.controller({api,workspace:()=>ws,admin:()=>Boolean(admin),busy:()=>busy||Boolean(cancelRequest),
  paint:paintReviewJob,apply:fresh=>{
@@ -144,7 +145,9 @@ function serviceError(error={},status=null,path=''){
   text_encoding:['Save the text file in UTF-8 and select it again.','文字コードをUTF-8にして保存し、選び直してください。'],
   blank_text:['Enter the instructions in the text file and save it before selecting it again.','テキストに空白や改行しかありません。内容を記入して保存し、選び直してください。'],
   pdf_locked:['Choose a PDF that opens without a password.','パスワード保護のかかっていないPDFを選んでください。'],
-  pdf_pages:['Select a PDF containing 1 to 10 pages.','必要なページを1〜10ページのPDFにまとめて選び直してください。'],
+  pdf_pages:document.getElementById('se100-workspaces')
+    ? ['Select a PDF containing 1 to 100 pages.','必要なページを1〜100ページのPDFにまとめて選び直してください。']
+    : ['Select a PDF containing 1 to 10 pages.','必要なページを1〜10ページのPDFにまとめて選び直してください。'],
   pdf_text:['Select a PDF with selectable text, or upload a page as PNG or JPEG.','PDFから文字を読み取れません。文字を選択できるPDF、または該当ページのPNG・JPEGを選んでください。'],
   video_duration:['Select an MP4 video up to 60 seconds long.','必要な場面を60秒以内のMP4にして選び直してください。'],
   unreadable:['This file could not be read. Open the original, export a new copy and select it again.','ファイルを読み取れませんでした。元の資料を開き、新しいファイルとして保存して選び直してください。']
@@ -183,7 +186,7 @@ async function requestApi(path,data,method,key,token,permission,keepOnClose=fals
  if(method!=='GET'){headers['X-CSRF-Token']=token;headers['Idempotency-Key']=key;if(!(data instanceof FormData))headers['Content-Type']='application/json';}
  const body=method==='GET'?undefined:data instanceof FormData?data:JSON.stringify(data||{});
  const keepalive=keepOnClose&&typeof body==='string'&&new Blob([body]).size<=60*1024;
- let response;try{response=await fetch('/api/v1'+path,{method,headers,body,credentials:'same-origin',mode:'same-origin',redirect:'error',keepalive});}catch(error){throw serviceError({code:'CONNECTION_FAILED',message:error.message},null,path);}
+ let response;try{response=await fetch('/api/v1'+path,{method,headers,body,credentials:'same-origin',mode:'same-origin',redirect:'error',referrer:location.origin+'/',referrerPolicy:'same-origin',keepalive});}catch(error){throw serviceError({code:'CONNECTION_FAILED',message:error.message},null,path);}
  let result;try{result=await response.json();}catch(error){throw serviceError({code:'UNREADABLE_RESPONSE',message:error.message,request_id:response.headers?.get('X-Request-ID')},response.status,path);}
  const savedStepFailure = result.failed===true && result.task_id && /^\/runs\/[^/]+\/step$/.test(path);
  const savedReviewFailure = typeof result.job_id === 'string' && /^rj_[a-f0-9]{40}$/.test(result.job_id) &&
@@ -336,6 +339,7 @@ function updateNextStep(){
  if(ws){
   if(ws.status==='STALE')message=jtCopy('Next: review the changed instructions and approve an updated guide.');
   else if(ws.draft?.base_version===ws.version&&ws.draft?.input_review_issues?.length)message=jtCopy('Next: revise the flagged inputs. The previous draft stays saved; nothing is approved.');
+  else if(ws.draft?.base_version===ws.version&&ws.draft?.condition_review_issues?.length)message=readCopy('Check the flagged conditions against their sources before approval.','承認する前に、指摘された判断条件と原文を照合してください。');
   else if(ws.draft?.base_version===ws.version&&ws.draft?.action_completion_issues?.length)message=readCopy('Review where this case ends before requesting approval.','責任者に依頼する前に、案件の試行を終える箇所を確認してください。');
   else if(ws.draft&&ws.draft.base_version===ws.version)message=jtCopy('Next: check the work and its conditions below, then approve the conditions if they reflect the job.');
   else if(!ws.domain)message=ws.requirements_review?jtCopy('Review the questions below. Add an explanation, or prepare a practice test.'):jtCopy('Add a file or explanation, then choose “Organize the work”.');
@@ -349,6 +353,8 @@ function updateNextStep(){
  if(recorded)message=jtCopy('You are reading a saved result. No new case is being processed.');
  $('next-step').textContent=message;
  $('next-step').hidden=!ws&&!recorded;$('record-person').hidden=!ws||recorded;$('history-panel').hidden=!ws||recorded;
+ syncConditionFiles();
+ window.JTReasonComparison?.sync();
  $('workflow-card').hidden=!(ws?.domain||ws?.draft&&ws.draft.base_version===ws.version);
  $('cases-card').hidden=!ws?.domain;
  window.JTFreshChecks?.sync();
@@ -359,14 +365,14 @@ function updateNextStep(){
   if(!ws)primary=intakePrimaryAction();
   else if(ws.frozen)primary=null;
   else if(ws.status==='STALE')primary='analyse';
-  else if(ws.draft&&ws.draft.base_version===ws.version)primary=ws.draft.input_review_issues?.length?'revise-workflow':'approve-workflow';
+  else if(ws.draft&&ws.draft.base_version===ws.version)primary=ws.draft.input_review_issues?.length?'revise-workflow':ws.draft.condition_review_issues?.length?'edit-flagged-conditions':'approve-workflow';
   else if(!ws.domain)primary=ws.requirements_review?'prepare-test':intakePrimaryAction();
   else if(!ws.dev_cases.length)primary='add-case';
   else if(!currentRun)primary='baseline';
  }else if(activeTab==='teach'&&ws&&!ws.frozen&&!recorded&&currentRun){
   primary=teaching?.approval_state==='DRAFT'?'approve-teaching':teaching?.approval_state==='APPROVED'?'replay':question?'propose':'ask';
  }else if(activeTab==='results'&&ws&&!ws.frozen&&!recorded&&currentRun)primary='next-teach';
- for(const id of ['new','upload','analyse','prepare-test','revise-workflow','approve-workflow','add-case','baseline','ask','propose','approve-teaching','replay','next-teach'])$(id)?.classList.toggle('primary-action',id===primary);
+ for(const id of ['new','upload','analyse','prepare-test','revise-workflow','edit-flagged-conditions','approve-workflow','add-case','baseline','ask','propose','approve-teaching','replay','next-teach'])$(id)?.classList.toggle('primary-action',id===primary);
 }
 
 // Recover unsent intake text in the same tab. Files and administrator inputs never enter this cache.
@@ -408,6 +414,20 @@ $('initial-explanation').addEventListener('input',()=>{
  $('upload').classList.toggle('primary-action',primary==='upload');
  $('analyse').classList.toggle('primary-action',primary==='analyse');
 });
+function instructionMaterials(current){
+ if(!$('local-draft-status')||!current||ws.frozen||ws.sources.length<2)return '';
+ const previous=$('instruction-materials');
+ const edited=previous?.dataset.workspace===ws.workspace_id&&previous.dataset.edited==='1';
+ const selected=new Set(edited ? Array.from(previous.querySelectorAll('input:checked'),item=>item.value)
+                              : ws.draft?.instruction_source_ids||[]);
+ const choices=ws.sources.map(source=>'<div><label><input type="checkbox" value="'+escapeText(source.source_id)+'"'+
+  (selected.has(source.source_id)?' checked':'')+'> '+escapeText(source.name)+'</label></div>').join('');
+ return '<fieldset id="instruction-materials" data-workspace="'+escapeText(ws.workspace_id)+'"'+(edited?' data-edited="1"':'')+'><legend>'+
+  readCopy('Sources for the conditions','判断条件の根拠に使う資料')+'</legend><p class="muted">'+
+  readCopy('Select the policies and work instructions that define how to decide. Use case files when testing the conditions.',
+           '判断の基準が書かれた規程や手順書を選びます。申請書や領収書など、個別案件の資料は案件の試行で使います。')+
+  '</p>'+choices+'</fieldset>';
+}
 function renderRequirements(){
  const review=ws?.requirements_review,holder=$('requirements-review');holder.hidden=!review;$('wb-review').hidden=!review;
  if(!review){holder.innerHTML='';return;}
@@ -423,14 +443,23 @@ function renderRequirements(){
     'Checked entries are saved. Add an explanation or review these materials again. Test conditions still require review and approval.')+'</p>'+
   (current&&!ws.frozen?'<button type="button" id="review-partial-retry" class="secondary">'+
    (ja?'同じ資料を再整理する':'Review these materials again')+'</button>':'')+'</div>':'';
- const prepareLabel=partial?(ja?'保存した資料から判断条件案を作る':'Draft test conditions from saved materials'):jtCopy('Prepare a practice test');
- holder.innerHTML='<p>'+escapeText(review.summary)+'</p>'+reviewNotice+(current?'':jtCopy('<p class="warning">The materials changed. Organize the work again to update this review.</p>'))+(review.questions.length?'<ol class="review-questions">'+review.questions.map(q=>'<li><strong>'+escapeText(q.question)+'</strong><p>'+escapeText(q.why_needed)+'</p><div class="review-source">'+sourceReferences(q.source_refs,ws.sources)+'</div>'+(current&&!ws.frozen?jtCopy('<a href="#initial-explanation">Add an explanation for this review</a>'):'')+'</li>').join('')+'</ol>':jtCopy('<p>No clarification question was returned. This does not establish that the work can be automated.</p>'))+jtCopy('<details><summary>Review all six perspectives</summary>')+review.checks.map(c=>'<article><h3>'+escapeText(labels[c.aspect])+'</h3><p class="muted">'+escapeText(statuses[c.status])+'</p><p>'+escapeText(c.finding)+'</p>'+sourceReferences(c.source_refs,ws.sources)+'</article>').join('')+'</details>'+observationsGuide(review.observations,ws.domain,ws.sources)+'<button id="fix-review" class="secondary" '+(!current?'disabled':'')+jtCopy('>Finalize this review</button> <button id="prepare-test" class="secondary" ')+(!current||ws.frozen?'disabled':'')+'>'+prepareLabel+jtCopy('</button><p class="muted">Draft test conditions for your approval. Findings alone do not prove that AI can complete the work.</p>');
+ const hasLocalDraft=$('local-draft-status')&&ws.draft?.base_version===ws.version;
+ const prepareLabel=hasLocalDraft?readCopy('Regenerate conditions','判断条件案を作り直す'):
+  partial?(ja?'保存した資料から判断条件案を作る':'Draft test conditions from saved materials'):jtCopy('Prepare a practice test');
+ holder.innerHTML='<p>'+escapeText(review.summary)+'</p>'+reviewNotice+(current?'':jtCopy('<p class="warning">The materials changed. Organize the work again to update this review.</p>'))+(review.questions.length?'<ol class="review-questions">'+review.questions.map(q=>'<li><strong>'+escapeText(q.question)+'</strong><p>'+escapeText(q.why_needed)+'</p><div class="review-source">'+sourceReferences(q.source_refs,ws.sources)+'</div>'+(current&&!ws.frozen?jtCopy('<a href="#initial-explanation">Add an explanation for this review</a>'):'')+'</li>').join('')+'</ol>':jtCopy('<p>No clarification question was returned. This does not establish that the work can be automated.</p>'))+jtCopy('<details><summary>Review all six perspectives</summary>')+review.checks.map(c=>'<article><h3>'+escapeText(labels[c.aspect])+'</h3><p class="muted">'+escapeText(statuses[c.status])+'</p><p>'+escapeText(c.finding)+'</p>'+sourceReferences(c.source_refs,ws.sources)+'</article>').join('')+'</details>'+observationsGuide(review.observations,ws.domain,ws.sources)+instructionMaterials(current)+'<button id="fix-review" class="secondary" '+(!current?'disabled':'')+jtCopy('>Finalize this review</button> <button id="prepare-test" class="secondary" ')+(!current||ws.frozen?'disabled':'')+'>'+prepareLabel+jtCopy('</button><p class="muted">Draft test conditions for your approval. Findings alone do not prove that AI can complete the work.</p>');
+ const materials=$('instruction-materials');
+ if(materials)materials.onchange=()=>{materials.dataset.edited='1';};
  if($('review-partial-retry'))$('review-partial-retry').onclick=()=>{
   if(busy)return;
   $('analyse').dataset.retryReview='1';$('analyse').click();
  };
  bind('fix-review',async()=>{await api('/history/fix',{workspace_id:ws.workspace_id,...recordPerson()});clearRecordNote();await refresh();notify(jtCopy('Review finalized. Its evidence, name, note and timestamp are saved in Decision history.'));});
- bind('prepare-test',async()=>{notify(jtCopy('Drafting conditions for your review…'));await api('/domains/draft',{workspace_id:ws.workspace_id,goal:ws.goal});await refresh();notify(jtCopy('Draft ready. Review the conditions before approving.'));});
+ bind('prepare-test',async()=>{
+  if($('local-draft-status'))return submitLocalDraft({});
+  notify(jtCopy('Drafting conditions for your review…'));
+  await api('/domains/draft',{workspace_id:ws.workspace_id,goal:ws.goal});
+  await refresh();notify(jtCopy('Draft ready. Review the conditions before approving.'));
+ });
 }
 
 function caseInput(caseId,value,task){
@@ -452,6 +481,111 @@ let caseListTimer=null, caseListRequest=null;
 const caseEditDrafts=new Map();
 function caseReadPath(wid,did=''){
  return '/workspaces/'+encodeURIComponent(wid)+'/case-reads'+(did?'/'+encodeURIComponent(did):'');
+}
+async function submitLocalDraft(body){
+ const wid=ws.workspace_id;
+ const materials=$('instruction-materials');
+ const chosen=materials ? Array.from(materials.querySelectorAll('input:checked'), item=>item.value) :
+  ws.draft?.instruction_source_ids||ws.sources.map(source=>source.source_id);
+ if(!chosen.length){
+  $('wb-review').open=true;
+  materials?.querySelector('input')?.focus();
+  throw new Error(readCopy('Select the materials that define the decision conditions.', '判断条件の根拠となる規程や手順書を選択してください。'));
+ }
+ body={...body,instruction_source_ids:chosen};
+ const job=await api('/workspaces/'+wid+'/draft-job',body);
+ notify(readCopy('Condition draft request saved.','条件案の作成依頼を受け付けました。'));
+ watchLocalDraft(wid,job);
+}
+function localDraftElapsed(job){
+ let elapsed=job.elapsed_seconds;
+ if(!Number.isInteger(elapsed)&&job.status==='running'&&Number.isFinite(job.started_at)&&job.started_at>0){
+  elapsed=Math.floor(Date.now()/1000-job.started_at);
+ }
+ if(!Number.isInteger(elapsed)||elapsed<0)return '';
+ const min=Math.floor(elapsed/60),sec=elapsed%60;
+ return readCopy(`Elapsed ${min}m ${sec}s`,`経過 ${min}分${sec}秒`);
+}
+function localDraftProgress(job){
+ if(job.status==='queued')return readCopy('Condition draft queued.','条件案は処理待ちです。');
+ const parts=[readCopy('Preparing conditions','条件案を作成中')];
+ if(Number.isInteger(job.total_passages)&&job.total_passages>0&&
+    Number.isInteger(job.reviewed_passages)&&job.reviewed_passages>=0&&job.reviewed_passages<=job.total_passages){
+  parts.push(readCopy(`${job.reviewed_passages} of ${job.total_passages} source passages reviewed`,
+                      `原文${job.total_passages}区間のうち${job.reviewed_passages}区間を確認済み`));
+ }else if(Number.isInteger(job.completed)&&job.completed>=0){
+  parts.push(readCopy(`${job.completed} ${job.completed===1?'step':'steps'} complete (more may be added)`,
+                      `${job.completed}工程完了（必要に応じて工程を追加）`));
+ }
+ return parts.join(' · ');
+}
+function watchLocalDraft(wid,known=null){
+ const panel=$('local-draft-status');
+ if(!panel)return;
+ const message=$('local-draft-message'),clock=$('local-draft-elapsed');
+ clearTimeout(localDraftTimer);
+ const generation=++localDraftGeneration;
+ panel.hidden=true;
+ if(!wid)return;
+ async function poll(provided){
+  try{
+   const job=provided??(await api('/workspaces/'+wid+'/draft-job',null,'GET')).job;
+   if(generation!==localDraftGeneration||ws?.workspace_id!==wid)return;
+   if(!job){panel.hidden=true;return;}
+   const open=job.status==='running'||job.status==='queued';
+   const materials=$('instruction-materials');
+   if(materials && materials.dataset.edited!=='1' && Array.isArray(job.instruction_source_ids)){
+    for(const choice of materials.querySelectorAll('input'))choice.checked=job.instruction_source_ids.includes(choice.value);
+   }
+   panel.hidden=false;
+   const elapsed=localDraftElapsed(job);
+   clock.textContent=elapsed?' · '+elapsed:'';
+   if(open){
+    const progress=localDraftProgress(job);
+    if(message.textContent!==progress)message.textContent=progress;
+    localDraftTimer=setTimeout(poll,2400);
+   }else if(job.status==='completed'){
+    message.textContent=jtCopy('Draft ready. Review the conditions before approving.');
+    if(ws.draft?.draft_id!==job.draft_id){
+     const fresh=await api('/workspaces/'+wid,null,'GET');
+     if(generation===localDraftGeneration&&fresh.draft?.draft_id===job.draft_id){
+      ws=fresh;renderWorkspace(true);
+     }
+    }
+   }else{
+    let detail=job.status==='stale'
+      ?readCopy('The materials changed. Organize the current materials.','資料が変わりました。現在の資料を整理してください。')
+      :readCopy('Drafting stopped.','条件案の作成が中断しました。');
+    const error=job.error;
+    if(error?.step)detail+=' '+readCopy('Step ','工程 ')+error.step;
+    const phases={
+     generation:readCopy('Model generation','機内AIの生成'),
+     catalog_validation:readCopy('Field and action checks','項目・対応の確認'),
+     json_parse:readCopy('Reading the generated response','生成結果の読み取り'),
+     json_schema:readCopy('Checking the response format','生成形式の確認'),
+     rule_validation:readCopy('Checking condition values','条件値の確認'),
+     rule_merge:readCopy('Combining conditions','条件の統合'),
+     rule_coverage:readCopy('Checking for supported rules','根拠のある条件の確認'),
+     domain_validation:readCopy('Checking the workflow','業務全体の条件確認'),
+    };
+    if(error?.stage)detail+=' · '+(phases[error.stage]||error.stage);
+    if(error?.passage_range?.length===2){
+     const [first,last]=error.passage_range;
+     detail+=' · '+readCopy('Evidence ','根拠番号 ')+first+(last!==first?'–'+last:'');
+    }
+    if(error?.message)detail+=' · '+error.message;
+    if(error?.code)detail+=' ('+error.code+')';
+    message.textContent=detail;
+   }
+  }catch(error){
+   if(generation!==localDraftGeneration||ws?.workspace_id!==wid)return;
+   panel.hidden=false;
+   clock.textContent='';
+   message.textContent=readCopy('Reconnecting to the saved draft request…','保存済みの条件案の受付状況を確認中…');
+   localDraftTimer=setTimeout(poll,4800);
+  }
+ }
+ void poll(known);
 }
 function adoptDeviceCaseDraft(draft){
  const did=draft.case_draft_id;
@@ -580,7 +714,7 @@ function mountDeviceReads(anchor){
 function queueDeviceCase(files){
  const wid=ws.workspace_id,stratum=$('case-kind').value;
  return action(async()=>{
-  if(files.length>5)throw Error(readCopy('Select up to five files for one case.','1案件につき5ファイルまで選択できます。'));
+  if(files.length>10)throw Error(readCopy('Select up to ten files for one case.','1案件につき10ファイルまで選択できます。'));
   const storage='jt-device-upload:'+wid;
   const signature=JSON.stringify([stratum,files.map(f=>[f.name,f.size,f.lastModified])]);
   let previous;
@@ -748,13 +882,13 @@ function renderCaseEditor(){
  if(!sameDraft)caseDraft=null;
  if(caseEdits?.workspace_id!==ws.workspace_id)caseEdits=null;
  const control=(field,group,index)=>{const id=`case-${group}-${index}`;return `<div class="case-input"><label for="${id}">${escapeText(fieldLabel(ws.domain,field.field_id))}</label><p id="${id}-help" class="muted">${escapeText(JTUiCopy.field(ws.domain,field.field_id).description)}</p>${field.type==='boolean'?jtCopyTemplate`<select id="${id}" aria-describedby="${id}-help"><option value="">Not supplied</option><option value="true">Yes</option><option value="false">No</option></select>`:jtCopyTemplate`<input id="${id}" type="${field.type==='number'?'number':'text'}" ${field.type==='number'?'step="any"':''} aria-describedby="${id}-help" placeholder="Not supplied">`}</div>`;};
- holder.innerHTML=jtCopyTemplate`<input id="case-file" class="native-file-input" tabindex="-1" aria-hidden="true" type="file" accept="${escapeText($('file').accept)}"><button id="read-case-file" class="secondary">Read a case file</button><p class="muted">Upload one case and its supporting evidence in a single file. Review the extracted facts before saving.</p>${caseDraft&&!caseDraft.read_failure?'<p><strong>'+readCopy('Read: ','読取り済み：')+escapeText(caseDraft.sources.map(source=>source.name).join(' / '))+'</strong></p>':''}<details id="case-form" ${caseDraft?'open':''}><summary>${caseDraft?jtCopy('Review the facts and starting state'):jtCopy('Or enter an example manually')}</summary><label for="case-title">${readCopy('Case name or reference (optional)','案件名・案件番号（任意）')}</label><input id="case-title" type="text" maxlength="160"><label for="case-description">Describe the situation</label><textarea id="case-description" rows="2" maxlength="4000" placeholder="What has happened, and what needs deciding?"></textarea><label for="case-kind">What kind of example is this?</label><select id="case-kind"><option value="normal">A routine case</option><option value="transfer">A case the instructions may not cover</option><option value="must_hold">A case that should wait for more information</option></select><h4>Facts about this case</h4><p class="muted">Blank means not supplied. Inferences and unresolved values are left blank.</p><div class="case-form-grid">${ws.domain.input_fields.map((f,i)=>control(f,'fact',i)).join('')}</div>${caseDraft?observationsGuide(caseDraft.observations,ws.domain,caseDraft.sources,true):''}<h4>Before any action</h4><p class="muted">Enter the case’s current state. These values are not chosen for you.</p><div class="case-form-grid">${ws.domain.state_fields.map((f,i)=>control(f,'state',i)).join('')}</div><button id="add-case" class="secondary">${caseDraft?jtCopy('Confirm facts and save case'):jtCopy('Save this example case')}</button></details><p class="muted">Save up to 40 cases, then select a small set below for the before-and-after check.</p>`;
+ holder.innerHTML=jtCopyTemplate`<input id="case-file" class="native-file-input" tabindex="-1" aria-hidden="true" type="file" accept="${escapeText($('file').accept)}"><button id="read-case-file" class="secondary">Read a case file</button><p class="muted">Upload one case and its supporting evidence in a single file. Review the extracted facts before saving.</p>${caseDraft&&!caseDraft.read_failure?'<p><strong>'+readCopy('Read: ','読取り済み：')+escapeText(caseDraft.sources.map(source=>source.name).join(' / '))+'</strong></p>':''}<details id="case-form" ${caseDraft?'open':''}><summary>${caseDraft?jtCopy('Review the facts and starting state'):jtCopy('Or enter an example manually')}</summary><label for="case-title">${readCopy('Case name or reference (optional)','案件名・案件番号（任意）')}</label><input id="case-title" type="text" maxlength="160"><label for="case-description">Describe the situation</label><textarea id="case-description" rows="2" maxlength="4000" placeholder="What has happened, and what needs deciding?"></textarea><label for="case-kind">What kind of example is this?</label><select id="case-kind"><option value="normal">A routine case</option><option value="transfer">A case the instructions may not cover</option><option value="must_hold">A case that should wait for more information</option></select><h4>Facts about this case</h4><p class="muted">Blank means not supplied. Inferences and unresolved values are left blank.</p><div class="case-form-grid">${ws.domain.input_fields.map((f,i)=>control(f,'fact',i)).join('')}</div>${caseDraft?observationsGuide(caseDraft.observations,ws.domain,caseDraft.sources,true):''}<h4>Before any action</h4><p class="muted">Enter the case’s current state. These values are not chosen for you.</p><div class="case-form-grid">${ws.domain.state_fields.map((f,i)=>control(f,'state',i)).join('')}</div><button id="add-case" class="secondary">${caseDraft?jtCopy('Confirm facts and save case'):jtCopy('Save this example case')}</button></details><p class="muted">Select the saved cases to compare before and after the change.</p>`;
  if(device){
   $('case-file').multiple=true;
   const upload=$('read-case-file');
   upload.textContent=readCopy('Read case materials','案件資料を読み取る');
-  upload.nextElementSibling.textContent=readCopy('Select up to five files for the same case (20 MiB across case files in this workspace). Review and confirm your cases before starting a test.',
-    '同じ案件の資料を5ファイルまで選べます。案件資料はこの作業画面で合計20 MiBまでです。検証に使う案件は開始前に根拠を確認して確定します。');
+  upload.nextElementSibling.textContent=readCopy('Select up to 10 files (20 MiB) per case. This workspace holds up to 100 cases and 100 MiB of case files.',
+    '1案件につき10ファイル・合計20 MiBまで登録できます。この作業領域には最大100案件、案件資料を合計100 MiBまで保存できます。');
   mountDeviceReads(upload.nextElementSibling);
   const entry=caseDraft&&caseEditDrafts.get(caseDraft.case_draft_id);
   if(entry){
@@ -865,9 +999,16 @@ function renderWorkspace(preserveInputs=false){
  $('stale').hidden=ws.status!=='STALE';const isDraft=Boolean(ws.draft&&ws.draft.base_version===ws.version),d=isDraft?ws.draft.domain:ws.domain;
  syncWorkspaceSections(ws,isDraft);
  const inputIssues=isDraft?(ws.draft.input_review_issues||[]):[];
- $('approve-workflow').hidden=!isDraft||inputIssues.length>0||Boolean(ws.draft?.action_completion_issues?.length);
+ const conditionIssues=isDraft?(ws.draft.condition_review_issues||[]):[];
+ $('approve-workflow').hidden=!isDraft||conditionIssues.length>0||inputIssues.length>0||Boolean(ws.draft?.action_completion_issues?.length);
  $('revise-workflow').hidden=!isDraft||!inputIssues.length;
- if(d){$('workflow').innerHTML=(inputIssues.length?jtCopy('<div class="guide-stop"><h3>Revise these inputs first</h3>')+inputIssues.map(x=>'<p>'+escapeText(document.documentElement.lang==='ja' && x.message_ja ? x.message_ja : x.message)+'</p>').join('')+'</div>':'')+workflowGuide(d,isDraft);$('domain-json').value=JSON.stringify(d,null,2);}else{$('workflow').textContent=jtCopy('Add instructions and organize them to create a guide for review.');$('domain-json').value='';}
+ if(d){$('workflow').innerHTML=conditionFindings(conditionIssues)+(inputIssues.length?jtCopy('<div class="guide-stop"><h3>Revise these inputs first</h3>')+inputIssues.map(x=>'<p>'+escapeText(document.documentElement.lang==='ja' && x.message_ja ? x.message_ja : x.message)+'</p>').join('')+'</div>':'')+workflowGuide(d,isDraft);$('domain-json').value=JSON.stringify(d,null,2);}else{$('workflow').textContent=jtCopy('Add instructions and organize them to create a guide for review.');$('domain-json').value='';}
+ if($('edit-flagged-conditions'))$('edit-flagged-conditions').onclick=()=>{
+   const editor=$('domain-json');
+   editor.closest('details').open=true;
+   const location=editor.value.indexOf(JSON.stringify(conditionIssues[0].rule_id));
+   editor.focus();if(location>=0)editor.setSelectionRange(location,location+conditionIssues[0].rule_id.length+2);
+ };
  window.JTActionDispositions?.editor(ws,isDraft);
  window.JTActionDispositions?.completionEditor(ws,isDraft);
  window.JTGuidedEdit?.render(ws,isDraft);
@@ -875,9 +1016,9 @@ function renderWorkspace(preserveInputs=false){
  $('dev-cases').innerHTML='<p class="muted">'+ws.dev_cases.length+jtCopy(' example cases ready.</p>')+ws.dev_cases.map((c,i)=>jtCopyTemplate`<details><summary>Case ${i+1}: ${escapeText(caseSummary(c,jtCopy('Example case')))}</summary>${caseFacts(c,d)}<p><strong>Starting state:</strong> ${escapeText(stateDescription(c.initial_state,d))}</p><details><summary>Original case data</summary><pre>${escapeText(JSON.stringify(c,null,2))}</pre></details></details>`).join('');
  question=ws.questions.at(-1)?.question||null;teaching=teachingForQuestion(question);renderTeaching();renderRequirements();renderCaseEditor();renderCaseSelection();updateNextStep();
  if(!evaluationLogin)sessionStorage.setItem('jt-workspace',ws.workspace_id);
- $('saved-work').hidden=true;reviewJobs.select(ws);
+ $('saved-work').hidden=true;reviewJobs.select(ws);watchLocalDraft(ws.workspace_id);
 }
-function resetWorkspaceView(preserveInputs=false){clearTimeout(caseListTimer);reviewJobs.reset();document.getElementById('wizard-retry')?.remove();savedTestOpening++;clearOwnedComparison();$('wb-materials').open=true;delete $('wb-materials').dataset.phase;window.JTConditionChat?.reset();visibleRunSnapshot=null;$('handover-reference').replaceChildren();currentRun=beforeRun=afterRun=question=teaching=null;savedRuns=[];verifiedComparison=null;selectedCaseIds=null;capacityPlan=null;capacitySequence++;$('case-selection').innerHTML='';$('run-capacity').textContent='';$('saved-tests').hidden=true;recorded=false;stopRequested=false;displayedWorkspace=null;caseDraft=null;caseEdits=null;$('history-list').innerHTML='';$('history-comparison').innerHTML='';$('requirements-review').hidden=true;$('wb-review').hidden=true;$('answer').value='';$('cases-json').value='';if(!preserveInputs){$('goal').value='';$('file').value='';$('initial-explanation').value='';syncUploadControl();}$('source-list').innerHTML='';$('dev-cases').innerHTML='';$('stale').hidden=true;$('recorded').value='';$('run-status').textContent='';$('comparison').innerHTML='';$('results-table').innerHTML='';if(!evaluationLogin)sessionStorage.removeItem('jt-run');renderTeaching();}
+function resetWorkspaceView(preserveInputs=false){watchLocalDraft(null);clearTimeout(caseListTimer);reviewJobs.reset();document.getElementById('wizard-retry')?.remove();savedTestOpening++;clearOwnedComparison();$('wb-materials').open=true;delete $('wb-materials').dataset.phase;window.JTConditionChat?.reset();visibleRunSnapshot=null;$('handover-reference').replaceChildren();currentRun=beforeRun=afterRun=question=teaching=null;savedRuns=[];verifiedComparison=null;selectedCaseIds=null;capacityPlan=null;capacitySequence++;$('case-selection').innerHTML='';$('run-capacity').textContent='';$('saved-tests').hidden=true;recorded=false;stopRequested=false;displayedWorkspace=null;caseDraft=null;caseEdits=null;$('history-list').innerHTML='';$('history-comparison').innerHTML='';$('requirements-review').hidden=true;$('wb-review').hidden=true;$('answer').value='';$('cases-json').value='';if(!preserveInputs){$('goal').value='';$('file').value='';$('initial-explanation').value='';syncUploadControl();}$('source-list').innerHTML='';$('dev-cases').innerHTML='';$('stale').hidden=true;$('recorded').value='';$('run-status').textContent='';$('comparison').innerHTML='';$('results-table').innerHTML='';if(!evaluationLogin)sessionStorage.removeItem('jt-run');renderTeaching();}
 function teachingForQuestion(q){
  if(!q?.question_id)return null;
  return [...(ws?.teachings||[])].reverse().find(entry=>entry.teaching.question_id===q.question_id)?.teaching||null;
@@ -1151,16 +1292,28 @@ bind('continue-saved',async()=>{
  await loadSavedTests();if(runId&&ws.run_ids.includes(runId))await openSavedTest(runId);
  tab('sources');notify(jtCopy('Saved work opened. Review the instructions and results before choosing what to do next. No case has been started.'));
 });
+async function saveSelectedFiles(input,files){
+ const remaining=Array.from(files);
+ while(remaining.length){
+  await registerMaterial(remaining[0]);
+  remaining.shift();
+  const selection=new DataTransfer();
+  remaining.forEach(file=>selection.items.add(file));
+  input.files=selection.files;
+  syncUploadControl();
+ }
+}
 function uploadSelectedFile(){
- const file=$('file').files[0];
- if(!file){syncUploadControl();return;}
+ const input=$('file'), files=Array.from(input.files);
+ if(!files.length){syncUploadControl();return;}
  return action(async()=>{
   const button=$('upload');
   button.setAttribute('aria-busy','true');
   syncUploadControl();
   try{
-   await saveFile(file);
-   notify(jtCopy('File saved. Add more information or organize the work.'));
+   await saveSelectedFiles(input,files);
+   notify(files.length===1?jtCopy('File saved. Add more information or organize the work.')
+         :readCopy(files.length+' files saved.',files.length+'件の資料を保存しました。'));
   }finally{
    button.removeAttribute('aria-busy');
    syncUploadControl();
@@ -1176,12 +1329,68 @@ bind('analyse',async()=>{
  delete $('analyse').dataset.retryReview;
  const file=$('file').files[0],text=$('initial-explanation').value,goal=$('goal').value;
  if(!file&&!text.trim()&&!ws?.sources.length)throw Error(jtCopy('Add a file or explanation first.'));
- await ensureWorkspace();if(file)await saveFile(file);if(text.trim())await saveExplanation(text);
+ await ensureWorkspace();
+ await saveSelectedFiles($('file'),$('file').files);
+ if(text.trim())await saveExplanation(text);
  const job=await reviewJobs.submit(ws,goal,retryReview);
  if(job)notify(readCopy('See the material review status in this workspace.','この作業画面で資料整理の進捗と結果を確認できます。'));
 });
+function conditionFindings(items){
+ if(!items.length)return '';
+ const details=items.map(item=>{
+   const fields=item.field_ids.map(id=>fieldLabel(ws.draft.domain,id)).join(' / ');
+   const issue=readCopy(item.message,item.message_ja);
+   return '<li><strong>'+escapeText(item.rule_id)+'</strong> '+escapeText(issue)+
+     (fields?' ('+escapeText(fields)+')':'')+sourceReferences(item.source_refs,ws.sources)+'</li>';
+ }).join('');
+ return '<section class="guide-stop"><h3>'+readCopy('Conditions to correct before approval','承認前に修正する判断条件')+
+   '</h3><ul>'+details+'</ul><button type="button" class="secondary" id="edit-flagged-conditions">'+
+   readCopy('Edit the conditions','該当する条件を編集する')+'</button></section>';
+}
+function syncConditionFiles(){
+ if(!$('condition-files'))return;
+ $('condition-files').hidden=!(ws?.sources?.length&&!ws.frozen&&!recorded);
+ $('condition-file-label').textContent=readCopy('Use saved conditions for these materials','同じ資料の保存済み条件を使う');
+ $('load-conditions').textContent=readCopy('Open as an unapproved draft','未承認の条件案として開く');
+ $('export-conditions').textContent=readCopy('Download these conditions','現在の判断条件を保存する');
+ $('export-conditions').hidden=!(ws?.draft||ws?.domain);
+ $('guidance-files').hidden=!(ws&&!ws.frozen&&!recorded&&question&&questionIsCurrent());
+ $('guidance-file-label').textContent=readCopy('Use saved task-owner guidance','保存した担当者の補足条件を使う');
+ $('load-guidance').textContent=readCopy('Open as an unapproved proposal','未承認の補足案として開く');
+}
+async function readConditionFile(id){
+ const file=$(id).files[0];
+ if(!file)throw Error(readCopy('Choose a JSON file.','JSONファイルを選択してください。'));
+ try{return JSON.parse(await file.text());}
+ catch{throw Error(readCopy('The file must contain JSON.','JSONファイルの内容を確認してください。'));}
+}
+if($('condition-files')){
+ bind('load-conditions',async()=>{
+   const packet=await readConditionFile('condition-file');
+   await api('/domains/draft',{workspace_id:ws.workspace_id,workflow_file:packet});
+   $('condition-file').value='';await refresh();$('workflow-card').open=true;
+   notify(readCopy('Conditions loaded for review.','保存済み条件を未承認案として読み込みました。'));
+ });
+ bind('export-conditions',async()=>{
+   const domain=ws.draft?.base_version===ws.version?ws.draft.domain:ws.domain;
+   const url=URL.createObjectURL(new Blob([JSON.stringify({format:'jt-workflow-draft/1',domain},null,2)],
+     {type:'application/json'}));
+   const link=document.createElement('a');link.href=url;link.download='JT-workflow-draft.json';link.click();
+   setTimeout(()=>URL.revokeObjectURL(url),1000);
+ });
+ bind('load-guidance',async()=>{
+   const packet=await readConditionFile('guidance-file');
+   const note=$('answer').value||packet.human_text;
+   if(!note)throw Error(readCopy('Enter the task owner’s explanation.','担当者の補足を入力してください。'));
+   const author=$('explanation-author').value.trim();
+   const result=await api('/teachings',{question_id:question.question_id,human_text:note,
+     guidance_file:packet,...(author?{explanation_author_name:author}:{})});
+   $('answer').value=note;$('guidance-file').value='';teaching=result.teaching;await refresh(true);
+   notify(readCopy('Guidance loaded for review.','補足条件を未承認案として読み込みました。'));
+ });
+}
 bind('save-domain',async()=>{await api('/domains/draft',{workspace_id:ws.workspace_id,domain:JSON.parse($('domain-json').value)});await refresh();notify(jtCopy('Edited conditions saved as a draft. Review them before approving.'));});
-bind('revise-workflow',async()=>{notify(jtCopy('Revising the flagged inputs from your sources…'));await api('/domains/draft',{workspace_id:ws.workspace_id,revise_draft_id:ws.draft.draft_id});await refresh();notify(ws.draft.input_review_issues?.length?jtCopy('The revised draft still needs correction. Review the flagged inputs.'):jtCopy('Revised draft saved. Review all conditions before approving.'));});
+bind('revise-workflow',async()=>{if($('local-draft-status'))return submitLocalDraft({revise_draft_id:ws.draft.draft_id});notify(jtCopy('Revising the flagged inputs from your sources…'));await api('/domains/draft',{workspace_id:ws.workspace_id,revise_draft_id:ws.draft.draft_id});await refresh();notify(ws.draft.input_review_issues?.length?jtCopy('The revised draft still needs correction. Review the flagged inputs.'):jtCopy('Revised draft saved. Review all conditions before approving.'));});
 bind('approve-workflow',async()=>{if(ws.approval_process==='review_then_approve')return window.JTApproval.review('workflow',ws.draft.draft_id,ws.version);await api('/domains/approve',{draft_id:ws.draft.draft_id,base_version:ws.version,...recordPerson()});clearRecordNote();await refresh();notify(jtCopy('Conditions approved. Try the original instructions on the example cases.'));});
 bind('import-cases',async()=>{await api('/cases/import',{workspace_id:ws.workspace_id,cases:JSON.parse($('cases-json').value),...recordPerson()});clearRecordNote();await refresh();notify(jtCopy('Cases imported.'));});
 bind('rollback',async()=>{if(ws.approval_process==='review_then_approve'){const value=$('rollback-version').value.trim();return window.JTApproval.review('reuse',value?Number(value):NaN,ws.version);}await api('/domains/rollback',{workspace_id:ws.workspace_id,target_version:Number($('rollback-version').value),base_version:ws.version,...recordPerson()});clearRecordNote();await refresh();notify(jtCopy('The earlier guidance is now saved as a new approved version.'));});
@@ -1953,7 +2162,22 @@ async function loadHistory(){
  if(!records.length){$('history-list').textContent=jtCopy('No finalized records in this workspace.');return;}
  const opts=records.map(r=>'<option value="'+escapeText(r.record_id)+'">'+escapeText((historyKinds[r.kind]||r.kind)+' · '+r.reviewer_name+' · '+r.recorded_at)+'</option>').join('');
  $('history-list').innerHTML=jtCopy('<label for="history-current">Record</label><select id="history-current">')+opts+jtCopy('</select><label for="history-previous">Compare with (optional)</label><select id="history-previous"><option value="">No comparison</option>')+opts+jtCopy('</select><div class="history-actions"><button id="compare-history" class="secondary">Read selected records</button><button id="delete-history" class="text-button danger">Delete selected record</button><button id="reset-history" class="text-button danger">Reset history</button></div>');
- bind('compare-history',async()=>{const left=await api('/history/'+$('history-current').value,null,'GET');const previous=$('history-previous').value;const right=previous?await api('/history/'+previous,null,'GET'):null;$('history-comparison').innerHTML='<div class="history-compare '+(right?'two-records':'')+'"><article>'+fixedRecordView(left)+'</article>'+(right?'<article>'+fixedRecordView(right)+'</article>':'')+'</div>';bindHistorySources();notify(jtCopy('Finalized records opened. No evidence, decision or AI result has been changed.'));});
+ const currentRecord=$('history-current'), comparisonRecord=$('history-previous');
+ comparisonRecord.value='';
+ const syncComparisonOptions=()=>{
+  if(comparisonRecord.value===currentRecord.value)comparisonRecord.value='';
+  for(const option of comparisonRecord.options)option.disabled=option.value===currentRecord.value;
+ };
+ currentRecord.onchange=syncComparisonOptions;
+ syncComparisonOptions();
+ bind('compare-history',async()=>{
+  const currentId=currentRecord.value, comparisonId=comparisonRecord.value;
+  const left=await api('/history/'+currentId,null,'GET');
+  const right=comparisonId&&comparisonId!==currentId?await api('/history/'+comparisonId,null,'GET'):null;
+  $('history-comparison').innerHTML='<div class="history-compare '+(right?'two-records':'')+'"><article>'+fixedRecordView(left)+'</article>'+(right?'<article>'+fixedRecordView(right)+'</article>':'')+'</div>';
+  bindHistorySources();
+  notify(jtCopy('Finalized records opened. No evidence, decision or AI result has been changed.'));
+ });
  bind('delete-history',async()=>{
   const selected=records.find(r=>r.record_id===$('history-current').value);if(!selected)throw Error(jtCopy('Select a record first.'));
   if(!window.confirm(jtCopy('Delete this finalized record?\n\n')+(historyKinds[selected.kind]||humanize(selected.kind))+' · '+selected.reviewer_name+'\n'+selected.recorded_at+jtCopy('\n\nThis cannot be undone. Current materials, approved conditions and test results will remain.')))return;

@@ -54,7 +54,7 @@ def main():
     api = new_client()
     reviewer_api = new_client()
     health = api('/health')
-    assert health['mode'] == 'LOCAL_OV' and health['package_version'] == '1.0.98-se100.20', health
+    assert health['mode'] == 'LOCAL_OV' and health['package_version'] == Path(__file__).with_name('VERSION').read_text().strip(), health
     print(f"PASS {health['package_version']} LOCAL_OV")
 
     wid = api('/workspaces', body={'goal': GOAL, 'approval_process': 'review_then_approve'})['workspace_id']

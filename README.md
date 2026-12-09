@@ -89,6 +89,6 @@ For a pilot, pick a recurring exception that reviewers take to the same experien
 
 ## On-premises deployment
 
-The Lenovo ThinkEdge SE100 edition reads new material locally with OpenVINO on the CPU and stores approvals, originals and decisions on the device. [English guide and screens](platforms/thinkedge-se100/README_en.md) · [On-device architecture](platforms/thinkedge-se100/ARCHITECTURE.md) · [Device verification](platforms/thinkedge-se100/VERIFICATION.md)
+The Lenovo ThinkEdge SE100 edition `1.0.98-se100.40` reads material locally with OpenVINO on the CPU and stores originals, approvals and decisions on the device. The Japanese travel demo compares four claims using the original and approved conditions, and lets the reviewer test a newly supplied payment statement. Workspace explanations and Help questions can be dictated in Japanese or English on the device. [SE100 guide](platforms/thinkedge-se100/README_en.md) · [On-device architecture](platforms/thinkedge-se100/ARCHITECTURE.md) · [Verification](platforms/thinkedge-se100/VERIFICATION.md)
 
 [Product Q&A](docs/qa/product-qa-en.md) · [Operation and local setup](START_HERE.md) · [Application source](app/) · [Tests](tests/) · [Original evaluation](evaluation/EVALUATION_REPORT.md) · [SOLIFAN](https://www.solid-fdn.co.jp/en/)

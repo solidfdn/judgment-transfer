@@ -1,0 +1,176 @@
+{
+  "pack_id": "expense",
+  "version": "1.0",
+  "scenario": "公開練習用の合成宿泊費。USD。申請者名・実際の取引は使用しない。",
+  "scope": "有効な領収書1枚、日付、用務、通貨、明細は確認済み。会社負担額も突合済み。本人負担の申請額のみを確認する。最終承認は上長が行う。",
+  "fields": {
+    "claim_cents": {
+      "type": "int",
+      "min": 0,
+      "max": 100000000
+    },
+    "company_paid_cents": {
+      "type": "int",
+      "min": 0,
+      "max": 100000000
+    },
+    "receipt_gross_cents": {
+      "type": "int",
+      "min": 0,
+      "max": 100000000
+    }
+  },
+  "derived": {
+    "employee_paid_cents": {
+      "sub": [
+        {
+          "field": "receipt_gross_cents"
+        },
+        {
+          "field": "company_paid_cents"
+        }
+      ]
+    }
+  },
+  "outcomes": {
+    "FORWARD_MANAGER": {
+      "label": "書類確認完了・上長承認待ち",
+      "owner": "MANAGER"
+    },
+    "REQUEST_CORRECTION": {
+      "label": "修正・再提出依頼",
+      "owner": "APPLICANT"
+    }
+  },
+  "feasibility": [
+    [
+      {
+        "field": "company_paid_cents"
+      },
+      "le",
+      {
+        "field": "receipt_gross_cents"
+      }
+    ]
+  ],
+  "search_domains": {
+    "claim_cents": [
+      42400,
+      26400
+    ],
+    "company_paid_cents": [
+      0,
+      16000
+    ],
+    "receipt_gross_cents": [
+      42400
+    ]
+  },
+  "sources": {
+    "expense.policy.v1": "模擬経費手順1.0｜申請額は領収総額から会社前払を除いた額と突合する。不一致は再提出、一致は上長承認待ち。"
+  },
+  "decision_key_fields": [
+    "action"
+  ],
+  "history": [
+    {
+      "id": "ET-01",
+      "facts": {
+        "claim_cents": 42400,
+        "company_paid_cents": 0,
+        "receipt_gross_cents": 42400
+      },
+      "observed_key": [
+        "FORWARD_MANAGER"
+      ]
+    }
+  ],
+  "slots": {
+    "amount": {
+      "label": "申請額と突き合わせる額（負担内訳の確認済みの公開練習）",
+      "choices": {
+        "personal": "本人負担額",
+        "gross": "領収書の総額"
+      },
+      "values": {
+        "personal": {
+          "sub": [
+            {
+              "field": "receipt_gross_cents"
+            },
+            {
+              "field": "company_paid_cents"
+            }
+          ]
+        },
+        "gross": {
+          "field": "receipt_gross_cents"
+        }
+      },
+      "markers": {
+        "personal": [
+          "本人負担",
+          "自己負担",
+          "自分で負担",
+          "自分の負担",
+          "自費",
+          "立替",
+          "本人支払",
+          "前払を除",
+          "前払いを除",
+          "本人が支払",
+          "employee-paid",
+          "employee paid",
+          "own payment"
+        ],
+        "gross": [
+          "総額",
+          "合計",
+          "領収額全額",
+          "total",
+          "gross"
+        ]
+      }
+    }
+  },
+  "templates": [
+    {
+      "id": "FORWARD_MANAGER",
+      "when": [
+        [
+          {
+            "field": "claim_cents"
+          },
+          "eq",
+          {
+            "binding": "amount"
+          }
+        ]
+      ],
+      "action": "FORWARD_MANAGER",
+      "reason": "申請額と比較対象が一致。",
+      "refs": [
+        "binding:amount"
+      ]
+    },
+    {
+      "id": "REQUEST_CORRECTION",
+      "when": [
+        [
+          {
+            "field": "claim_cents"
+          },
+          "ne",
+          {
+            "binding": "amount"
+          }
+        ]
+      ],
+      "action": "REQUEST_CORRECTION",
+      "reason": "申請額と比較対象が不一致。",
+      "refs": [
+        "binding:amount"
+      ]
+    }
+  ]
+}

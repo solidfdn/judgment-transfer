@@ -3,7 +3,7 @@
 | What you are checking | Version or location |
 |---|---|
 | Application source in this checkout | **1.0.107** |
-| Repository documentation and tools | **1.0.107+docs.3** |
+| Repository distribution | **1.0.107+se100.40** |
 | Application SHA-256 | `783cffde009d99338828a6c9abd53a8ade264ef41d3ab4df7cbf7dc45fecab9a` |
 | Hosted demonstrations | [Arrange access with SOLIFAN](https://www.solid-fdn.co.jp/en/#contact) |
 
@@ -44,7 +44,7 @@ A fresh local database starts without the published expense record. The hosted w
 
 ## Lenovo ThinkEdge SE100
 
-The on-device edition has its own version, source manifest and verification record. See the [Japanese guide](../platforms/thinkedge-se100/README_ja.md) or [English guide](../platforms/thinkedge-se100/README_en.md) for local processing, offline provisioning, and the measurements taken on the device.
+The on-device edition is `1.0.98-se100.40`. In `platforms/thinkedge-se100`, run `sha256sum --check --strict PACKAGE.sha256` to verify its GitHub source. [APP.sha256](../platforms/thinkedge-se100/APP.sha256) covers the full device application and the separately prepared dictation files. The SHA-256 of that manifest is the [device code identifier](../platforms/thinkedge-se100/CODE_HASH). See the [Japanese guide](../platforms/thinkedge-se100/README_ja.md) or [English guide](../platforms/thinkedge-se100/README_en.md) for provisioning and version-specific verification.
 
 ## Earlier installations
 

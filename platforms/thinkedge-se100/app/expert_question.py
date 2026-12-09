@@ -1,5 +1,6 @@
 """Open an expert's teaching question against selected, completed practice cases."""
 import re
+import config
 
 from core.models import JTError, check, digest
 from service import ident, now
@@ -15,7 +16,7 @@ COPY = {
 def open_question(service, body, ctx, run, ws):
     wid, run_id = ws['workspace_id'], run['run_id']
     ids = body.get('case_ids')
-    if (not isinstance(ids,list) or not 1<=len(ids)<=40
+    if (not isinstance(ids,list) or not 1<=len(ids)<=config.case_limit(service.adapter.mode)
             or any(not isinstance(cid,str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,63}',cid) for cid in ids)
             or len(set(ids))!=len(ids)):
         raise JTError('INVALID_INPUT','Choose one or more distinct practice cases from this run.')

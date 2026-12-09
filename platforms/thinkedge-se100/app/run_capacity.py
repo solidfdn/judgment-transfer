@@ -69,7 +69,8 @@ def plan(service, body, ctx, inputs):
     limited = service.adapter.mode == 'LIVE' and not ctx['admin']
     remaining = service.adapter.budget.public_allowance(ctx['owner']) if limited else None
     can_start = not limited or all(required[key] <= remaining[key] for key in required)
-    max_cases = (40 if can_start else 0) if engine else (max(0, min(40, remaining['judgment_calls'] // calls_per_case,
+    limit = config.case_limit(service.adapter.mode)
+    max_cases = (limit if can_start else 0) if engine else (max(0, min(limit, remaining['judgment_calls'] // calls_per_case,
                           (remaining['model_calls'] - preparation_attempts) // calls_per_case)) if limited else None)
     scope = 'this comparison' if pair else 'this test'
     message = ('Select up to '+str(max_cases)+' cases for '+scope+'.' if max_cases else

@@ -39,7 +39,96 @@
       "next_guide": "次のガイド",
       "on_this_page": "このページの内容",
       "related": "関連するガイド",
-      "local_review_limits": "SE100で一度に照合できる根拠は合計11,000文字・220箇所までです。利用できるファイル形式は作業画面のファイル欄に表示されます。"
+      "local_review_limits": "業務資料は区間ごとに読み取ります。案件資料などを1回で照合する処理は合計11,000文字・220箇所までです。",
+      "skip": "本文へ移動",
+      "product_home": "Judgment Transferのトップへ",
+      "home_short": "トップ",
+      "close_help": "ヘルプのタブを閉じる",
+      "return_workspace": "作業を続けるには、元の作業画面のタブに戻ってください。",
+      "return_demo": "実演の続きは、元の実演画面のタブで確認できます。",
+      "ask": {
+        "title": "JTに質問する",
+        "description": "SE100版の使い方や、国内出張の練習案件の判断理由を、根拠とともに確認できます。",
+        "label": "JTについての質問",
+        "placeholder": "例　PDFは何ページまで登録できますか？",
+        "submit": "質問する",
+        "examples_label": "質問例",
+        "examples": [
+          {
+            "id": "Q01",
+            "label": "資料にない判断条件はどう確認する？"
+          },
+          {
+            "id": "Q05",
+            "label": "どの資料を登録できる？"
+          },
+          {
+            "id": "Q10",
+            "label": "同じ18,600円で次の対応が分かれる理由は？"
+          }
+        ],
+        "loading": "SE100版のヘルプから回答を探しています…",
+        "sources": "回答の根拠",
+        "choices": "知りたい内容に近い質問を選んでください",
+        "unavailable": "この質問に答える根拠がSE100版のヘルプに見つかりませんでした。",
+        "error": "回答を読み込めませんでした。「同じ質問を再送する」でもう一度お試しください。",
+        "explain": "この質問に対する回答の選び方",
+        "outcomes": {
+          "answered": "入力内容に対応する公開済みの回答が見つかりました。",
+          "choices": "質問に近い候補を表示しています。",
+          "unavailable": "質問に対応する公開済みの回答を特定できませんでした。"
+        },
+        "rules": "適用した検索ルール",
+        "policy": "検索ルールの版",
+        "single_choice": "この質問の回答を見ますか？",
+        "refine_hint": "案件については人名や金額、仕組みについては確認したい操作を加えてみてください。",
+        "edit": "質問を書き直す",
+        "return_choices": "質問の候補に戻る",
+        "lines": "行",
+        "retry": "同じ質問を再送する",
+        "static_hint": "質問例を選ぶと、回答と参照元を開けます。",
+        "permalink": "この回答へのリンク",
+        "copy_link": "リンクをコピー",
+        "copied": "回答へのリンクをコピーしました。"
+      },
+      "browse": {
+        "title": "質問一覧",
+        "link": "テーマから質問を探す",
+        "intro": "知りたいテーマを選ぶと、質問とその回答を確認できます。",
+        "back": "テーマ一覧に戻る",
+        "choose": "質問のテーマ",
+        "count": "{n}問"
+      },
+      "scenario": {
+        "title": "条件を変えて判断を試す",
+        "description": "国内出張の宿泊費の例で、案件と申請額を選び、補足の前後で次の対応がどう変わるかを確かめます。",
+        "family": "試したい業務",
+        "placeholder": "業務を選んでください",
+        "facts": "案件の条件",
+        "submit": "この条件で試す",
+        "sources": "判定の根拠資料",
+        "case": "試算した条件",
+        "outcome": "この条件での判断",
+        "reason": "理由",
+        "rules": "適用ルール",
+        "code": "判定コード",
+        "default_rule": "この判定で返された個別のルールIDはありません。",
+        "loading": "ケースを読み込んでいます…",
+        "evaluating": "選んだ条件を照合しています…",
+        "error": "ケースを読み込めませんでした。もう一度お試しください。",
+        "retry": "再試行",
+        "permalink": "この条件へのリンク",
+        "choose": "条件を選んでください",
+        "before": "補足前の判定",
+        "after": "補足後の判定",
+        "changed": "補足後に判定が変わりました。",
+        "same": "補足の前後で判定は同じです。",
+        "count": "選べる条件の組み合わせは{count}通りです。",
+        "handoff": "この条件で判断を試す",
+        "incomplete": "業務の例で条件を指定すると、判定を試算できます。",
+        "static_link": "国内出張の練習用ケースを開く",
+        "example_link": "例を試す（麗 登さんの申請額を18,600円のまま比較）"
+      }
     },
     "topics": {
       "materials": {
@@ -62,8 +151,10 @@
             "id": "limits",
             "title": "使える資料と上限",
             "paragraphs": [
-              "業務の根拠資料は合計5ファイル・20 MiB。TXTは1 MiB、文字情報を含むPDFは5 MiB・10ページ、PNG・JPEGは2 MiB、MP4は10 MiB・60秒までです。入力欄の担当者説明も1ファイルに数えます。",
-              "案件ファイルは案件欄から1点ずつ読み取ります。案件ファイルは業務資料の枠とは別に、1作業スペースで40ファイル、合計20 MiBまでです。"
+              "SE100の業務資料は合計30ファイル・100 MiBです。TXTは1 MiB、文字情報を含むPDFは5 MiB・100ページ、PNG・JPEGは2 MiB、MP4は10 MiB・60秒までです。担当者説明も1ファイルに数えます。",
+              "案件資料は1案件10点・1回20 MiBまで、PDFは1点100ページまでです。1作業スペースに100案件、案件原本は合計100 MiBまで登録できます。",
+              "業務資料は区間ごとに読み取ります。案件資料などを1回で照合する処理は合計11,000文字・220箇所までです。",
+              "画像・録画は、必要な読み取り機能がSE100に導入されている場合に登録できます。使える形式は作業画面の資料欄に表示されます。"
             ]
           },
           {
@@ -78,6 +169,21 @@
             "title": "整理結果から原文へ戻る",
             "paragraphs": [
               "結果を開き、引用を選んで手順書の該当行、PDFのページ、録画の箇所を確かめます。資料から確認できない項目は、担当者の説明を追加するか、未確認のまま残します。"
+            ]
+          },
+          {
+            "id": "questions",
+            "title": "資料だけでは判断できないとき",
+            "paragraphs": [
+              "手順書などを取り込んで「業務を整理する」と、読み取れた内容と不足している条件が示されます。確認事項を読み、業務担当者が普段の判断の仕方を説明欄に追加します。原文と補足を見比べて業務要件を整理します。"
+            ]
+          },
+          {
+            "id": "voice",
+            "title": "マイクで業務の説明を入力する",
+            "paragraphs": [
+              "業務画面の説明欄や「判断条件を機内AIに相談」、ヘルプの質問欄で「音声入力」を開きます。日本語・英語を選び、1回45秒まで話せます。「停止して文字にする」を押し、文字起こしを確認・修正してから「入力欄に反映」を選びます。",
+              "「説明を追加する」や「質問する」を押すと、確認したテキストがその操作に使われます。録音の文字起こしはSE100内で行い、録音データは保存しません。"
             ]
           }
         ]
@@ -98,7 +204,8 @@
             "id": "reviewer",
             "title": "責任者に承認を依頼する",
             "paragraphs": [
-              "担当者は「確認を記録して承認リンクを作成」。責任者は自身の端末か別のブラウザプロファイルでリンクを開き、指名された氏名、条件、根拠を確認して承認します。練習で両方を試す場合も、通常のウィンドウとプライベートウィンドウなど、セッションを分けます。"
+              "担当者は「確認を記録して承認リンクを作成」を選びます。指名された責任者が別のブラウザセッションで氏名・条件・根拠を確認し、承認します。",
+              "承認リンクが localhost を指している場合は、JTを開いているPCの別のブラウザプロファイルかプライベートウィンドウで開きます。別の端末で承認するときは、その端末にも同じSE100へのSSH接続を用意し、リンクと同じローカルポートを転送してください。"
             ]
           },
           {
@@ -141,6 +248,14 @@
             "title": "未使用の案件を確かめる",
             "paragraphs": [
               "「新しい案件で確かめる」で事実、想定する対応と理由を入力します。承認済みの条件を適用し、自分の判断との一致・相違を確認します。"
+            ]
+          },
+          {
+            "id": "travel-samples",
+            "title": "国内出張の経費4件を比較する",
+            "paragraphs": [
+              "麗 登さんと永 愛さんはいずれも18,600円の申請です。麗さんの精算明細では、本人名義・本人カード支払額・決済完了を確認でき、補足条件に基づいて上長承認へ回せます。永さんの精算明細にはそれらの記載がないため、追加の支払明細を依頼します。",
+              "これは書類確認の結果です。経費の最終承認と支払手続きは人が行います。"
             ]
           }
         ]
@@ -200,7 +315,8 @@
             "id": "approval-link",
             "title": "承認リンクを開けない・承認できない",
             "paragraphs": [
-              "依頼を作ったセッションとは別のブラウザプロファイルを使い、リンクが最新か確認します。資料や案を変更した場合は担当者が新しい承認リンクを作ります。"
+              "依頼を作ったセッションとは別のブラウザプロファイルを使い、リンクが最新か確認します。資料や案を変更した場合は担当者が新しい承認リンクを作ります。",
+              "承認リンクが localhost を指している場合は、JTを開いているPCの別のブラウザプロファイルかプライベートウィンドウで開きます。別の端末で承認するときは、その端末にも同じSE100へのSSH接続を用意し、リンクと同じローカルポートを転送してください。"
             ]
           },
           {
@@ -215,6 +331,14 @@
             "title": "利用枠の上限・エラーが続く",
             "paragraphs": [
               "追加のAI処理が受け付けられない場合も、保存した結果を閲覧できます。管理者に、画面・何をしたか・受付番号または技術情報のリクエストIDを知らせます。機密の原本を添えずに状況を伝えてください。"
+            ]
+          },
+          {
+            "id": "microphone",
+            "title": "マイクを使えないとき",
+            "paragraphs": [
+              "WindowsのChromeまたはEdgeで、既存のSSH接続を通して http://127.0.0.1:8090/ を開きます。「音声入力」で求められたら、このサイトへのマイク利用を許可してください。社内のHTTPS接続でも録音に対応したブラウザーを使えます。",
+              "音声を聞き取れない場合は、選んだ入力機器と言語を確認します。録音をやり直すか、同じ欄に直接入力できます。"
             ]
           }
         ]
@@ -646,7 +770,96 @@
       "next_guide": "Next guide:",
       "on_this_page": "On this page",
       "related": "Related guides",
-      "local_review_limits": "Each SE100 review can use up to 11,000 characters and 220 passages. The file picker in the workspace lists the formats available on this device."
+      "local_review_limits": "SE100 reads workflow materials in sections. Single-pass checks such as case reading are limited to 11,000 characters and 220 passages.",
+      "skip": "Skip to content",
+      "product_home": "Judgment Transfer home",
+      "home_short": "Home",
+      "close_help": "Close help tab",
+      "return_workspace": "Return to your original workspace tab to continue.",
+      "return_demo": "Return to the original demo tab to continue.",
+      "ask": {
+        "title": "Ask JT",
+        "description": "Find cited instructions for the SE100 edition and reasons for decisions in its sample travel cases.",
+        "label": "Your question about JT",
+        "placeholder": "Example: How many pages can a PDF have?",
+        "submit": "Ask",
+        "examples_label": "Example questions",
+        "examples": [
+          {
+            "id": "Q01",
+            "label": "What if the instructions omit a decision rule?"
+          },
+          {
+            "id": "Q05",
+            "label": "What files can I upload?"
+          },
+          {
+            "id": "Q10",
+            "label": "Why do two claims for ¥18,600 take different paths?"
+          }
+        ],
+        "loading": "Looking up the SE100 help…",
+        "sources": "Sources",
+        "choices": "Which question is closest to yours?",
+        "unavailable": "The SE100 help does not contain a source for this question.",
+        "error": "The answer didn’t load. Select “Retry this question” to try again.",
+        "explain": "How this response was selected",
+        "outcomes": {
+          "answered": "Your question matched a published answer.",
+          "choices": "These published questions are the closest matches.",
+          "unavailable": "No published answer matched the question closely enough."
+        },
+        "rules": "Matching rules",
+        "policy": "Search policy version",
+        "single_choice": "Is this the question you meant?",
+        "refine_hint": "For a case, include the person or amount. For a workflow, name the step you want to check.",
+        "edit": "Edit my question",
+        "return_choices": "Back to possible questions",
+        "lines": "lines",
+        "retry": "Retry this question",
+        "static_hint": "Select a sample question to open its answer and sources.",
+        "permalink": "Link to this answer",
+        "copy_link": "Copy link",
+        "copied": "Link to this answer copied."
+      },
+      "browse": {
+        "title": "Browse questions",
+        "link": "Browse questions by topic",
+        "intro": "Choose a topic, then open a question to read its answer and sources.",
+        "back": "Back to all topics",
+        "choose": "Question topics",
+        "count": "{n} questions"
+      },
+      "scenario": {
+        "title": "Test a sample case",
+        "description": "Choose a sample travel claim and amount. Compare the next action before and after the task owner’s clarification.",
+        "family": "Sample workflow",
+        "placeholder": "Choose a workflow",
+        "facts": "Case facts",
+        "submit": "Test these facts",
+        "sources": "Source material",
+        "case": "Facts used in this simulation",
+        "outcome": "Outcome for these facts",
+        "reason": "Reason",
+        "rules": "Applied rules",
+        "code": "Decision code",
+        "default_rule": "The evaluator returned no individual rule ID.",
+        "loading": "Loading cases…",
+        "evaluating": "Checking the selected facts…",
+        "error": "The case could not be loaded. Please try again.",
+        "retry": "Try again",
+        "permalink": "Link to this case",
+        "choose": "Select a value",
+        "before": "Before clarification",
+        "after": "After clarification",
+        "changed": "The clarification changes the outcome.",
+        "same": "The outcome is the same before and after clarification.",
+        "count": "{count} combinations of facts.",
+        "handoff": "Test these facts in a sample case",
+        "incomplete": "You can test this question by choosing facts for a sample workflow.",
+        "static_link": "Open the sample domestic travel cases",
+        "example_link": "Try an example (Noboru Rei, original ¥18,600 claim)"
+      }
     },
     "topics": {
       "materials": {
@@ -669,8 +882,10 @@
             "id": "limits",
             "title": "File formats and limits",
             "paragraphs": [
-              "Workflow materials can total 5 files and 20 MiB. TXT files can be up to 1 MiB, text PDFs up to 5 MiB and 10 pages, PNG/JPEG up to 2 MiB, and MP4 up to 10 MiB and 60 seconds. A typed explanation counts as one file.",
-              "In the cases section, read one file at a time. The separate limit for case files is 40 files and 20 MiB per workspace."
+              "SE100 workflow materials can total 30 files and 100 MiB. TXT files can be up to 1 MiB, text PDFs up to 5 MiB and 100 pages, PNG/JPEG up to 2 MiB, and MP4 up to 10 MiB and 60 seconds. A typed explanation counts as one file.",
+              "Upload up to ten files per case and 20 MiB per submission. Each case PDF can have up to 100 pages. Each workspace can hold 100 cases and 100 MiB of case originals.",
+              "SE100 reads workflow materials in sections. Single-pass checks such as case reading are limited to 11,000 characters and 220 passages.",
+              "Images and recordings are available when their readers are installed on the SE100. Check the file formats shown in your workspace."
             ]
           },
           {
@@ -685,6 +900,21 @@
             "title": "Follow a result to its source",
             "paragraphs": [
               "Open a citation and check the cited line, PDF page, or location in the recording. Add the task owner’s explanation for facts that still need evidence, or keep those facts marked as unresolved."
+            ]
+          },
+          {
+            "id": "questions",
+            "title": "Clarify a condition missing from the materials",
+            "paragraphs": [
+              "Select “Organize the work” after adding the instructions. Review what the on-device AI could read and which conditions it needs clarified. Add the task owner’s explanation, then check the source text and the explanation together."
+            ]
+          },
+          {
+            "id": "voice",
+            "title": "Dictate an explanation",
+            "paragraphs": [
+              "Open “Voice input” beside the explanation or discussion field, or in Help. Choose Japanese or English and speak for up to 45 seconds. Select “Stop & transcribe”, review or edit the result, then use “Insert into field”.",
+              "Choose “Add explanation” or “Ask” when you are ready to use the edited text. SE100 transcribes the recording locally and does not retain the audio."
             ]
           }
         ]
@@ -705,7 +935,8 @@
             "id": "reviewer",
             "title": "Request approval",
             "paragraphs": [
-              "The task owner records the review and creates an approval link. The designated approver opens the link on their device or in a different browser profile and checks the name, conditions, and evidence. For practice, use separate sessions, such as a normal and a private window."
+              "The task owner records the review and creates the approval link. The designated approver opens a separate browser session, checks the name, conditions and evidence, and approves the draft.",
+              "If the approval link uses localhost, open it in a separate browser profile or private window on the PC connected to JT. To approve on another device, set up an SSH tunnel on that device to the same SE100, using the local port shown in the link."
             ]
           },
           {
@@ -748,6 +979,14 @@
             "title": "Check a case you have not used",
             "paragraphs": [
               "Open “Check a new case” and enter the facts, the action you expect, and your reason. Compare your judgment with the result under the approved conditions."
+            ]
+          },
+          {
+            "id": "travel-samples",
+            "title": "Compare four domestic travel claims",
+            "paragraphs": [
+              "Noboru Rei and Ai Ei each claim ¥18,600. Rei’s folio shows the employee’s payment name, card amount and completed payment. After the clarification, that claim can proceed to manager approval. Ei’s folio lacks those details, so the reviewer requests further payment evidence.",
+              "These outcomes describe document checks. Final expense approval and payment remain with people."
             ]
           }
         ]
@@ -807,7 +1046,8 @@
             "id": "approval-link",
             "title": "An approval link does not work",
             "paragraphs": [
-              "Use a different browser profile from the one that created the request and confirm the link is current. After changes to the draft or its materials, the task owner needs to create a new link."
+              "Use a different browser profile from the one that created the request and confirm the link is current. After changes to the draft or its materials, the task owner needs to create a new link.",
+              "If the approval link uses localhost, open it in a separate browser profile or private window on the PC connected to JT. To approve on another device, set up an SSH tunnel on that device to the same SE100, using the local port shown in the link."
             ]
           },
           {
@@ -822,6 +1062,14 @@
             "title": "A limit was reached or an error keeps returning",
             "paragraphs": [
               "You can still read saved results. Tell the application administrator which screen you were on, what you did, and the review receipt or request ID under technical details. Keep confidential source files out of the report."
+            ]
+          },
+          {
+            "id": "microphone",
+            "title": "When the microphone is unavailable",
+            "paragraphs": [
+              "In Chrome or Edge on Windows, open http://127.0.0.1:8090/ through the existing SSH tunnel. Allow microphone access when prompted. A trusted internal HTTPS connection also supports recording in browsers that provide microphone access.",
+              "Check the selected microphone and spoken language if no speech is recognized. You can record again or type in the same field."
             ]
           }
         ]

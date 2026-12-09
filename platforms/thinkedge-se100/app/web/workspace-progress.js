@@ -50,6 +50,9 @@ window.JTWorkspaceProgress = (() => {
     const reviewed = Boolean(review && review.goal === w.goal && w.sources.length === Object.keys(review.source_hashes || {}).length &&
       w.sources.every(source => review.source_hashes?.[source.source_id] === source.version_hash));
     const hasDraft = draft && w.sources.every(source => draft.domain?.source_hashes?.[source.source_id] === source.version_hash);
+    if (draft?.condition_review_issues?.length)
+      return phase(1,label('Some proposed conditions need correction', '原文を確認して修正する判断条件があります'),
+        label('Review the flagged conditions','該当する判断条件を確認する'),'edit-flagged-conditions','sources','attention');
     if ((w.status === 'STALE' || !w.domain) && !hasDraft && !reviewed)
       return phase(0, w.status === 'STALE' ? label('The materials have changed. Review the current version.', '資料が更新されました。現在の版を確認してください。') :
         label('Saved materials: ', '登録済みの業務資料　') + w.sources.length + label(' · Ready for review', '点 ・ 整理待ち'),

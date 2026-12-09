@@ -14,16 +14,17 @@ def verify():
     assert standard and from_ocr and from_ocr.groups() == standard.groups()
     app=create_app(testing=True)
     client=app.test_client()
-    csrf=client.get('/api/v1/session').get_json()['csrf']
+    signer=app.test_client()
 
     def call(path, *, body=None, form=None):
-        headers={'X-CSRF-Token':csrf,'Idempotency-Key':uuid4().hex,'X-JT-Language':'ja'}
+        actor=signer if path=='/approval-requests/confirm' else client
+        headers={'X-CSRF-Token':actor.get('/api/v1/session').get_json()['csrf'],'Idempotency-Key':uuid4().hex,'X-JT-Language':'ja'}
         if form is not None:
-            r=client.post('/api/v1'+path,headers=headers,data=form)
+            r=actor.post('/api/v1'+path,headers=headers,data=form)
         elif body is not None:
-            r=client.post('/api/v1'+path,headers=headers,json=body)
+            r=actor.post('/api/v1'+path,headers=headers,json=body)
         else:
-            r=client.get('/api/v1'+path,headers=headers)
+            r=actor.get('/api/v1'+path,headers=headers)
         return r.status_code,r.get_json()
 
     goal='請求書と発注書を照合する'

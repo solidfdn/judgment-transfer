@@ -2,11 +2,21 @@
 
 [日本語](VERIFICATION_ja.md) · [SE100 overview](README_en.md) · [Architecture](ARCHITECTURE.md)
 
-**Judgment Transfer `1.0.98-se100.20` · 1 December 2026 (JST)**
+## Travel expense and operational verification
 
-## Physical device
+| Check | Environment | Result |
+| --- | --- | --- |
+| `.33` Power interruption and recovery | Physical ThinkEdge SE100 | Registered 30 workflow files totalling 100 MiB and 100 case originals. The device lost power after 50 confirmed decisions. After restart, the approval and all 130 originals reopened. The final record contained 100 decisions with 100 unique receipt IDs. [Result JSON](verification/se100.33-power-cut.json) |
+| `.39` On-device AI, dictation and Help | Physical ThinkEdge SE100 | OpenVINO completed the passage lookup in 40.063 seconds and both citations matched the stored procedure. Japanese and English dictation and Help passed their checks. |
+| `.40` Upgrade and comparison | Local rehearsal using actual OpenVINO and Whisper, with simulated service management and socket transport | Verified four decisions before and after approval, 19 originals, release of a held claim after a payment statement, and correction of a claim changed to ¥18,601. Reopened an existing workspace and approval, and recovered the previous version after a model timeout. |
 
-The physical SE100 was updated from `.18` to `.20`. Its running service returned `LOCAL_OV` and the expected release identifier. The Windows browser also opened the same edition through the SSH tunnel.
+The `.40` updater runs the [device acceptance check](device_acceptance.py) against the running service. It verifies the running build, local model citations, Japanese and English dictation, the four decisions and Help. [Update steps](README-SE100-Application-EN.md#update-an-existing-installation)
+
+<a id="physical-device"></a>
+
+## 1 December measurements on the physical device
+
+On 1 December 2026 (JST), the SE100 was updated from `.18` to `.20`. Its running service returned `LOCAL_OV` and the expected release identifier. The Windows browser also opened the same edition through the SSH tunnel.
 
 | Question submitted in Japanese | Answer checked | Response time |
 | --- | --- | ---: |

@@ -20,23 +20,29 @@ After SSH connects, the launcher opens JT in Japanese. Choose the English link b
 
 The four-claim expense comparison opens a record originally saved on Google Cloud and bundled on the SE100. Ask why Sam’s claim was held or how much Sam claimed to see the saved decision or amount and its source. Questions about the number of changed cases can also be answered from the saved comparison. Reading new material uses a separate inference path. You can stop waiting for a local inference response and resend a question after a connection failure. “Explore all examples” also opens invoice routing, inquiry routing and the expense handover walkthrough.
 
+## Help and dictation
+
+**Ask JT** answers questions about procedures and decisions and opens the sources it cites. **Try a case** lets you change a fact and inspect the resulting action.
+
+Select **Voice input** in the task owner's explanation field or the Help question field. Choose Japanese or English and record for up to 45 seconds. The SE100 transcribes the recording. You can edit the text before adding the explanation or sending the question. [Prepare the voice model and libraries](README-SE100-Application-EN.md#prepare-a-new-installation)
+
 ## Run your own workflow
 
 1. Describe the decision you want to support. Add procedures, recordings and the task owner’s explanation. Select “Organize the work”.
 2. Check the proposed conditions and exceptions against cited text, pages or recording timestamps. When written and recorded instructions differ, the reviewer selects which condition to use.
 3. The reviewer checks the conditions and the designated approver approves that version. JT applies the approved version to new cases.
-4. Add up to five original files for one new case. Reopen the same workspace to follow a queued or running read. Select “Review this case” and check the suggestions against the originals. If values conflict, open both sources. Leave any value you cannot confirm blank. A required value that remains unknown leads to a hold.
+4. Add up to ten original files for one new case. Reopen the same workspace to follow a queued or running read. Select “Review this case” and check the suggestions against the originals. If values conflict, open both sources. Leave any value you cannot confirm blank. A required value that remains unknown leads to a hold.
 5. JT saves the case title and unfinished review entries on the SE100. After the saved confirmation appears, reopen the case in the same browser to resume. Tests use confirmed cases. Originals for unfinished cases remain accessible after a test has started.
 6. Compare the expected outcome with JT’s decision, cited evidence and reason for any hold. When an explanation is added and approved, compare the same cases again. When an authoritative source is replaced, review and reapprove the revised conditions. History links each earlier decision to the version and originals used at the time.
 
 | Material | Per-file limits |
 | --- | --- |
 | TXT | UTF-8, up to 1 MiB |
-| PDF | Unencrypted PDF with extractable text, 1–10 pages, up to 5 MiB |
+| PDF | Unencrypted PDF with extractable text, 1–100 pages, up to 5 MiB |
 | PNG or JPEG | Up to 2 MiB and 16 million pixels |
 | MP4 | Video track required, up to 60 seconds and 10 MiB |
 
-For a scanned PDF with no extractable text, upload the relevant page as PNG or JPEG. Workflow materials allow up to five files and 20 MiB combined. Case evidence has a separate allowance of five files per case, up to 40 cases and 20 MiB of case originals per workspace. A local evidence review accepts up to 11,000 characters and 220 passages. OCR reads text in images. Recordings use on-screen text and time-aligned speech. Compare extracted observations with the original material before confirming them.
+For a scanned PDF with no extractable text, upload the relevant page as PNG or JPEG. Workflow materials allow 30 files and 100 MiB combined. Case evidence allows ten files per case and 20 MiB per submission, with up to 100 cases and 100 MiB per workspace. Long procedures are reviewed and drafted in sections. A case read accepts up to 11,000 characters and 220 passages. OCR reads text in images. Recordings use on-screen text and time-aligned speech. Compare extracted observations with the original material before confirming them.
 
 ## Check service status
 
