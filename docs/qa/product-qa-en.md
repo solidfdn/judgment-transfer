@@ -2157,7 +2157,7 @@ Setting the public-session call limit to zero lifts the per-browser ceilings. Th
 
 The Cloud edition stores originals privately and uses Vertex AI’s global model location. For customer records, the permitted processing locations, retention and access requirements must be agreed with the customer before deployment. Private storage alone does not establish a country-only processing guarantee.
 
-**Sources** [Access to source documents and processing locations](jury-qa-en.md#L124-L138)
+**Sources** [Access to source documents and processing locations](jury-qa-en.md#q16)
 
 <a id="e43"></a>
 

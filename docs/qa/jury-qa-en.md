@@ -255,7 +255,7 @@ The timing and token-cost estimates come from SOLIFAN’s live review records, 2
 
 [Answer and sources in the product Q&A](product-qa-en.md#q24)
 
-[Invoice comparison](../../docs/screenshots/07-invoice-on-hold-en.jpg) · [Invoice-routing starter kit](../../app/fixtures/invoice_routing) · [50-request test](https://medium.com/@okada.shinji/designing-and-validating-judgment-transfer-3eff7c8b5069)
+[Invoice comparison](../../docs/screenshots/07-invoice-on-hold-en.jpg) · [Invoice-routing starter kit](../../app/fixtures/invoice_routing) · [50-request test and scope](product-qa-en.md#q23)
 
 ## When two cases look alike
 

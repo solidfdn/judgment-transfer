@@ -38,4 +38,4 @@ All 216 formal decisions used the same streamed response protocol and API respon
 
 ## Evidence
 
-The [saved evaluation viewer](https://judgment-transfer-unql76xapq-an.a.run.app/review/) provides the original arm results and case evidence. This study used application version **1.0.15** and a different protocol from the [current six-case expense example](finale-recheck.md).
+The [measured results for the three arms](measured-summary.json) include the number of attempts, completion rates, failures and model costs. The [continuation record](continuation-provenance.json) documents how the study resumed. This study used application version **1.0.15** and a different protocol from the [current six-case expense example](finale-recheck.md).

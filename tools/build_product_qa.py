@@ -80,8 +80,9 @@ def render(entries, lang):
             )
             if not primary and published:
                 ref = published[0]
-                document_and_anchor = ref["url"].rsplit("/", 1)[-1]
-                sources = f"[{md_text(ref['label'])}]({document_and_anchor})"
+                # Q16 is the public answer on access to originals and processing locations.
+                url = f"jury-qa-{lang}.md#q16" if key == "E29" else ref["url"].rsplit("/", 1)[-1]
+                sources = f"[{md_text(ref['label'])}]({url})"
             if not sources:
                 raise ValueError(f"Missing sources for {lang}/{key}")
             answer = "\n\n".join(md_text(line) for line in item["answer"].splitlines())

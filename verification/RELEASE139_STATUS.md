@@ -2,7 +2,7 @@
 
 ## Published record checked on 17 October 2026
 
-The [public comparison record](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/demo/expense) contains the **PERSONAL_RECEIPT_139** scenario from application **v1.0.39**.
+The **PERSONAL_RECEIPT_139** comparison was recorded on application **v1.0.39**. Its run identifiers and decisions are listed below. The [subsequent public recheck](../evaluation/finale-recheck.json) identifies the same recorded exhibit and the version used to re-evaluate the six claims.
 
 - Recorded comparison timestamp: `2026-10-16T06:21:09.225441+00:00`.
 - Reviewer: **Shinji Okada**; approved guidance version **1**.

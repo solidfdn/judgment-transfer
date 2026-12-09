@@ -30,4 +30,4 @@ Sam's claim has one payer and a USD348 total. Split payments are checked separat
 
 The comparison shows how the approved explanation changes these documented cases. Its scope is six fictional claims, rather than a measurement of general AI accuracy or handover-time savings.
 
-[Recorded evidence](RELEASE139_STATUS.md) · [Published comparison record](https://judgment-transfer-unql76xapq-an.a.run.app/api/v1/demo/expense)
+[Recorded run identifiers and outcomes](RELEASE139_STATUS.md) · [Published recheck of the same six claims](../evaluation/finale-recheck.json)

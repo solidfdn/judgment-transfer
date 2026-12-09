@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.107+docs.5 — 9 December 2026 (JST)
+
+- The English and Japanese reviewer PDFs link to public answers, original documents and recorded comparisons. Their QR codes open the corresponding public Q&A, and the demonstration link opens the Singapore video.
+- The processing-location answer links to the matching section of the reviewer guide. Historical verification notes link to archived results in this repository.
+
 ## 1.0.107+docs.4 — 9 December 2026 (JST)
 
 - The public repository and bilingual help cover the Google Cloud edition.

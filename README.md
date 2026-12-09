@@ -79,7 +79,7 @@ Open Ask JT from the workspace. Look up how approvals work, see why a case was h
 
 A new workflow supplies its own fields, conditions and actions to the same engine. A team can start with one task, have its owner approve the conditions, and test them on additional cases before handing the work to someone else. [Workflow contract](app/contracts/jt_contracts.schema.json)
 
-[Questions about the demonstration (English PDF)](docs/qa/JT_Singapore_Jury_QA_EN.pdf) · [Read the questions and follow their sources](docs/qa/jury-qa-en.md)
+The Singapore Grand Finale guide (v1.0.106) answers 31 questions and links to the policies, receipts and verification records used in the demonstration. [English PDF](docs/qa/JT_Singapore_Jury_QA_EN.pdf) · [Read the questions and follow their sources](docs/qa/jury-qa-en.md)
 
 ## Capacity and a first pilot
 

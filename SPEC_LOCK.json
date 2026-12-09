@@ -37,8 +37,8 @@
   },
   "distribution_revision": {
     "application_code_sha256": "b59c28481b44f2b181c450557c723513e33282ee5daf33b5368dc20c50261ccd",
-    "scope": "Publish the Google Cloud source distribution and its bilingual help.",
-    "source_commit": "8e468ff81d26941341d4fcad46f378f40726718e"
+    "scope": "Publish durable links to the Singapore Q&A, demonstration and verification evidence.",
+    "source_commit": "de37e5ccf61fdd10b97ea4b40f4e35cdcd119a79"
   },
   "fixed": {
     "approval": "explicit human approval, immutable versions, CAS",
@@ -84,7 +84,7 @@
     "report": "evaluation/EVALUATION_REPORT.md"
   },
   "owner": "SOLIFAN",
-  "package_version": "1.0.107+docs.4",
+  "package_version": "1.0.107+docs.5",
   "product": "Judgment Transfer",
   "spec_version": "1.0"
 }
