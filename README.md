@@ -8,6 +8,17 @@
 
 Access to the live Judgment Transfer application is restricted following the conclusion of the Google Cloud AI Builder Cup 2026. If you would like to see it in operation, please [contact SOLIFAN](https://www.solid-fdn.co.jp/en/#contact) to arrange an individual demonstration.
 
+## Deployment options
+
+Judgment Transfer has two implementations built around the same process: clarify decisions from source documents, obtain approval for the conditions, and compare decisions on the same cases.
+
+| Deployment | Where the work takes place |
+| --- | --- |
+| Google Cloud | Cloud Run, Cloud Tasks, private Cloud Storage and Firestore support the hosted workspace. Gemini on Vertex AI reviews source material and proposes conditions. |
+| [Lenovo ThinkEdge SE100](https://github.com/solifan-llc/judgment-transfer-se100/blob/main/README_en.md) | A local AI model reads source material on the SE100. The approved-rule engine, original documents, approvals and case history stay within the organization's network. |
+
+SOLIFAN works with each organization to determine the deployment and operating conditions appropriate for its workflow and information-handling requirements. [See the SE100 verification results](https://github.com/solifan-llc/judgment-transfer-se100/blob/main/VERIFICATION.md) · [Google Cloud development record](https://www.solid-fdn.co.jp/en/readinessops/judgment-transfer-development.html) · [Discuss your workflow](https://www.solid-fdn.co.jp/en/#contact)
+
 ## What the evidence shows
 
 | Question | What happened | Open the evidence |

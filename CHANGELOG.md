@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.107+docs.6 — 30 December 2026 (JST)
+
+- Document the two deployment options and link the Google Cloud and ThinkEdge SE100 editions in English and Japanese.
+- Clarify the processing location and how deployment discussions relate to the organization's workflow and information-handling requirements.
+
 ## 1.0.107+docs.5 — 9 December 2026 (JST)
 
 - The English and Japanese reviewer PDFs link to public answers, original documents and recorded comparisons. Their QR codes open the corresponding public Q&A, and the demonstration link opens the Singapore video.

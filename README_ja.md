@@ -8,6 +8,17 @@
 
 Google Cloud AI Builder Cup 2026の終了に伴い、現在、Judgment Transferの実機は閲覧を制限しています。実機をご覧になりたい方には個別にご案内いたします。気兼ねなく[ソリファンまでご連絡ください](https://www.solid-fdn.co.jp/#contact)。
 
+## 業務環境に応じた構成
+
+Judgment Transferには、原本をもとに判断条件を整理し、責任者が承認した条件で同じ案件の判断を比較するという共通の考え方に基づく、2つの実装があります。
+
+| 構成 | 処理・記録の場所 |
+| --- | --- |
+| Google Cloud版 | Cloud Run、Cloud Tasks、非公開のCloud Storage、Firestoreで作業環境を構成し、Vertex AI上のGeminiが資料の確認と判断条件の提案を担当します。 |
+| [Lenovo ThinkEdge SE100版](https://github.com/solifan-llc/judgment-transfer-se100) | SE100上で機内AIが資料を読み取り、承認済み条件の適用、原本・承認・案件履歴の保存を社内ネットワーク内で行います。 |
+
+対象業務や情報の取り扱いに応じた導入・運用条件は、ソリファンが個別にご案内します。[SE100版の実機検証](https://github.com/solifan-llc/judgment-transfer-se100/blob/main/VERIFICATION_ja.md) · [Google Cloud版の開発記録](https://www.solid-fdn.co.jp/readinessops/judgment-transfer-development.html) · [導入のご相談](https://www.solid-fdn.co.jp/#contact)
+
 ## 原票と検証結果
 
 | 確かめたこと | 入力と結果 | 根拠 |
